@@ -21,7 +21,7 @@ export const profile = {
 };
 
 export const stats = [
-  { value: "16,000+", label: "partners in 30+ countries on a platform I co-built" },
+  { value: "17,000+", label: "partners in 30+ countries on a platform I co-built" },
   { value: "6,000+", label: "delegates on a conference registration platform I built" },
   { value: "2", label: "startup software engineering internships" },
   { value: "4", label: "hackathon wins in 2026" },
@@ -44,7 +44,7 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Co-built and launched the organization's partner management platform, now holding 16,000+ partners across 30+ countries and used by admins at 117 regional hubs (TypeScript, Next.js, Supabase).",
+      "Co-built and launched the organization's partner management platform, now holding 17,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
       "Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.",
       "Built a grounded, read-only AI assistant over partner data: code computes every figure, the model only explains it.",
       "Archived 26,000+ legacy records with zero loss, then took the hub platform from Ghana to 30+ countries in a month.",
@@ -88,10 +88,10 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Built a physics simulator of the rover (MuJoCo) so the team's self-driving code could be tested before the rover could drive, with simulated GPS, IMU, wheels and stereo camera, and 20 repeats of every full-rover test.",
-      "Wrote the rover's route planning and following (A*, pure pursuit); keeping routes clear of steep ground cut failed drives from 36 to 2 across 162 random routes.",
-      "Used the simulator to settle a hardware question: a low camera caused most failures, a higher mount raised hard tests from 60 to 79 of 80, and the mechanical team adopted an adjustable tilt.",
-      "Built the ROS 2 mission coordinator for both autonomy missions (91 tests) and the team's dev containers and CI.",
+      "Built the rover's autonomy in ROS 2 (route planning, path following, camera-guided final approach, mission runner) and a MuJoCo simulator that runs the same code; whole two-target missions went from 33 to 64 of 80 passes.",
+      "Tested it on survey data of the real competition site: 1,807 of 1,811 routes arrived across 225 tiles, and rule-based missions stopped within 0.9 m of the target post in 23 of 24 runs.",
+      "Built a test harness with a strict referee and same-seed old-vs-new comparisons, and used it to trace a slow-speed failure to the camera counting one view many times, raising passes from 1 to 16 of 20.",
+      "Used the simulator to settle the camera mount (hard tests from 60 to 79 of 80), which the mechanical team adopted, and merged 70+ pull requests as Autonomy Lead.",
     ],
     stack: ["ROS 2", "Python", "MuJoCo", "Path planning", "Docker", "GitHub Actions"],
   },
@@ -104,9 +104,9 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Made the swarm's drone simulator 1,600x faster (from 50x to 80,000x real time) by rewriting its flight loop in JAX to run thousands of worlds at once, fast enough to train with reinforcement learning.",
-      "Got four drones through obstacles without colliding by having them share and update their planned paths, raising safe arrivals from 10 of 55 to 50 of 55 on a 220-run benchmark I built.",
-      "Caught a learning drone gaming its test (flying around obstacles instead of through them) and redesigned the task from measurements, including a sensing model that never misses the nearest obstacle.",
+      "Trained a drone with reinforcement learning (PPO, JAX) to cross obstacle fields using only four narrow distance sensors and a drifting position estimate; it reaches the goal in 94.9% of 10,000 unseen worlds, vs 87.2% for a classic planner with the same sensors.",
+      "Made the drone simulator 1,600x faster (from 50x to 80,000x real time) by rewriting its flight loop as one compiled JAX program that runs thousands of worlds at once.",
+      "Caught the first learning result gaming its test, redesigned the task from measurements, and ran an audit that traced about 880 reported numbers to their result files.",
     ],
     stack: ["Python", "JAX", "MuJoCo", "Reinforcement learning", "Crazyflie"],
   },
@@ -234,11 +234,11 @@ export const projects = [
     title: "BENMP Partner Platform",
     slug: "benmp-partner-platform",
     year: 2026,
-    cover: { replica: "PartnerImport", note: "The real platform holds 16,000+ people's records and phone numbers, so this copy of its interface runs on sample data.", scene: "hubs", host: "benmp partners · hub workspace" },
+    cover: { replica: "PartnerImport", note: "The real platform holds 17,000+ people's records and phone numbers, so this copy of its interface runs on sample data.", scene: "hubs", host: "benmp partners · hub workspace" },
     case: cases["benmp-partner-platform"],
     featured: 4,
     category: "product",
-    metric: "16,000+ partners · 117 hubs",
+    metric: "17,000+ partners · 110+ hubs",
     description:
       "The partner management system for an international organization. Hub admins upload spreadsheets through a validating import wizard; the office reconciles giving and messages partners from one console.",
     highlights: [
@@ -253,11 +253,11 @@ export const projects = [
     year: 2026,
     cover: { video: "/videos/rover/sim-lab.mp4", img: "/videos/rover/sim-lab.jpg", alt: "Rover Sim Lab replaying a full simulated drive: the planner map fills in as the rover explores, beside the synced 3D view and telemetry", host: "rover sim lab · across the yard (simulation)", note: "A full simulated drive in Rover Sim Lab, which I built: the planner's map fills in as the rover explores, next to the synced 3D view and telemetry. Six minutes of driving at 12x speed." },
     case: cases["mars-rover-autonomy"],
-    featured: 1,
+    featured: 2,
     category: "robotics",
     metric: "URC 2027 · Autonomy Lead",
     description:
-      "Autonomy for Yale's Mars rover: a MuJoCo simulator that runs the team's real navigation code on Mars-like terrain, plus the route planning, path following and camera-guided approach it tests. A camera-mount sweep in simulation raised hard tests from 60 to 79 of 80, and the mechanical team adopted the change.",
+      "Autonomy for Yale's Mars rover: planning, driving and mission code in ROS 2, and a MuJoCo simulator that runs that same code on survey data of the real competition site. 1,807 of 1,811 routes arrived across the site, and whole missions went from 33 to 64 of 80 passes.",
     tags: ["ROS 2", "Python", "MuJoCo", "Path planning", "Simulation"],
   },
   {
@@ -307,13 +307,13 @@ export const projects = [
     title: "Crazyflie Drone Swarm",
     slug: "drone-swarm",
     year: 2026,
-    cover: { video: "/videos/drone/squad-pillars.mp4", img: "/videos/drone/squad-pillars.jpg", alt: "Four simulated Crazyflie drones flying past a field of pillars", host: "sim lab · 4 drones through pillars (simulation)" },
+    cover: { video: "/videos/drone/what-it-knows.mp4", img: "/videos/drone/what-it-knows.jpg", alt: "A simulated drone with four narrow sensor beams crossing an obstacle field, beside its own fading memory of what it has seen", host: "sim lab · four beams and a fading memory (simulation)", note: "What the drone works with: four narrow beams, a memory of recent hits and empty squares that fades, and a position estimate (red dashes) that drifts away from where it really is." },
     case: cases["drone-swarm"],
-    featured: 2,
+    featured: 3,
     category: "robotics",
     metric: "O'Hern Lab · Yale",
     description:
-      "Simulation and reinforcement learning for an O'Hern Lab Crazyflie swarm. Made the simulator 1,600x faster in JAX, got four drones through obstacles without colliding by sharing their plans (50 of 55 safe vs 10 of 55), and caught a learning drone gaming its test, then redesigned the task from measurements.",
+      "Reinforcement learning for an O'Hern Lab Crazyflie swarm. A drone with four narrow distance sensors and a drifting position reaches its goal in 94.9% of 10,000 unseen worlds, vs 87.2% for a classic planner with the same sensors, in a JAX simulator I made 1,600x faster.",
     tags: ["Python", "JAX", "MuJoCo", "Reinforcement learning", "Crazyflie"],
   },
   {
@@ -322,9 +322,10 @@ export const projects = [
     category: "ai",
     award: "1st place · Yale Computer Society x SpaceX Super Intelligence Grokathon",
     description:
-      "An agent for Yale campus life, built in under 3 hours. It reads club emails, the events calendar and every dining hall menu, then keeps a live 3D map of campus showing tonight's events, free food, open dining halls and closing deadlines. Every card links back to its source.",
+      "An agent for Yale campus life, built in under 3 hours, that won the Grokathon out of 150+ students and was covered by the Yale Daily News. It reads club emails, the events calendar and every dining hall menu, then keeps a live 3D map of campus showing tonight's events, free food, open dining halls and closing deadlines. Every card links back to its source.",
     tags: ["Next.js", "TypeScript", "Grok", "Agents", "MapLibre"],
     code: "https://github.com/Alienware2000/Eli",
+    press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" },
   },
   {
     title: "Ocura",
@@ -341,7 +342,7 @@ export const projects = [
     year: 2026,
     cover: { img: "/work/yais.jpg", alt: "Yale Africa Innovation Symposium homepage", host: "yaleafricainnovation.org" },
     case: cases["yais-platform"],
-    featured: 3,
+    featured: 1,
     category: "product",
     metric: "Ticket sales live",
     description:
@@ -468,11 +469,11 @@ export const projects = [
 // Update the list and `updated` whenever the work changes; agents read `updated` as "current as of".
 export const updated = "2026-11-20";
 export const building = [
-  { tag: "Drone swarm", slug: "drone-swarm", text: "Training a drone in the redesigned obstacle worlds, then a fair comparison with planners that get the same 1 m sensing, then several learning drones at once." },
+  { tag: "Drone swarm", slug: "drone-swarm", text: "Teaching the drone walls, rooms and doorways, and a real stop at the goal, then fixing the multi-drone planner ahead of a first real flight." },
   { tag: "YAIS", slug: "yais-platform", text: "Ticket sales for YAIS V are open: keeping registration, payments and receipts steady through Early Bird." },
   { tag: "YMAU", slug: "ymau-registration-desk", text: "Running the YMAU VI registration platform as 6,000+ delegates sign up: payments, financial aid review, and keeping the database fast under load." },
-  { tag: "Mars Rover", slug: "mars-rover-autonomy", text: "Teaching the rover to plan from its own camera map and a real elevation map of the competition site, then driving the real rover and comparing it with the simulator." },
-  { tag: "BENMP", slug: "benmp-partner-platform", text: "Office tools for the partner platform as it grows past 117 hubs, starting with one admin view across every region." },
+  { tag: "Mars Rover", slug: "mars-rover-autonomy", text: "Getting the rover's first drive under its own code as the chassis comes together, and longer routes for the two narrow hills on the competition site." },
+  { tag: "BENMP", slug: "benmp-partner-platform", text: "Keeping the partner data trustworthy: reconciled 18,000+ live records against the 26,000-record archive after admins questioned the count." },
   { tag: "muSim", org: "Saxena Lab", text: "Generalizing the lab's reinforcement-learning controllers for musculoskeletal models to new bodies, and making the code modular and faster to train." },
 ];
 
@@ -486,7 +487,7 @@ export const categories = [
 
 // tier: gold = competition wins, silver = fellowships and selections
 export const achievements = [
-  { tier: "gold", title: "1st Place", event: "Yale Computer Society x SpaceX Super Intelligence Grokathon", year: "2026", detail: "Eli" },
+  { tier: "gold", title: "1st Place", event: "Yale Computer Society x SpaceX Super Intelligence Grokathon", year: "2026", detail: "Eli · out of 150+ students", press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" } },
   { tier: "gold", title: "1st Place", event: "YaleAI x SpaceXAI Cursor Build Challenge", year: "2026", detail: "Better Office Hours" },
   { tier: "gold", title: "Best Use of Cursor", event: "Ramp Builders Cup", year: "2026", detail: "TicketDodge" },
   { tier: "gold", title: "2nd Place", event: "Google x Yale SOM Build with AI Hackathon", year: "2026", detail: "Ocura" },

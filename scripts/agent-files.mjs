@@ -26,7 +26,7 @@ const CURRENT = [
   ...data.leadership.filter((g) => g.active).map((g) => `${g.role}, ${g.org}`),
 ];
 const range = (dates) => dates.split("→").map((d) => d.trim());
-const links = (p) => [p.live && `[live](${p.live})`, p.code && `[code](${p.code})`].filter(Boolean).join(" · ");
+const links = (p) => [p.live && `[live](${p.live})`, p.code && `[code](${p.code})`, p.press && `[${p.press.name}](${p.press.url})`].filter(Boolean).join(" · ");
 
 export function toMarkdown() {
   const { profile: p, experience, leadership, projects, achievements, skills, education, about } = data;
@@ -50,7 +50,7 @@ export function toMarkdown() {
     if (pr.case) out.push(`Case study: ${SITE}/work/${pr.slug} (Markdown: ${SITE}/work/${pr.slug}.md)`, "");
     out.push(`Tech: ${pr.tags.join(", ")}${links(pr) ? `. Links: ${links(pr)}` : ""}`, "");
   }
-  out.push("## Awards", "", ...achievements.map((a) => `- ${a.title}, ${a.event} (${a.year}): ${a.detail}`), "");
+  out.push("## Awards", "", ...achievements.map((a) => `- ${a.title}, ${a.event} (${a.year}): ${a.detail}${a.press ? ` ([${a.press.name}](${a.press.url}))` : ""}`), "");
   out.push("## Skills", "", ...skills.map((s) => `- ${s.title}: ${s.items.join(", ")}`), "- Spoken languages: English (native), French (working)", "");
   out.push("## Education", "", ...education.map((e) => `- ${e.school}, ${e.degree} (${e.dates})${e.detail ? `. ${e.detail}` : ""}`), "");
   out.push("## About", "", ...about, "");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Github, Play } from "lucide-react";
+import { ExternalLink, Github, Newspaper, Play } from "lucide-react";
 import { projects, categories } from "../data/profile.js";
 import SectionHeading from "./SectionHeading.jsx";
 import PreviewModal from "./PreviewModal.jsx";
@@ -60,6 +60,11 @@ export default function Archive() {
               {p.live && (
                 <a href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} live site`} title="Live site" className="grid h-10 w-10 place-items-center hover:text-ember">
                   <ExternalLink size={15} aria-hidden="true" />
+                </a>
+              )}
+              {p.press && (
+                <a href={p.press.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} in the ${p.press.name}`} title={p.press.name} className="grid h-10 w-10 place-items-center hover:text-ember">
+                  <Newspaper size={15} aria-hidden="true" />
                 </a>
               )}
               {p.code && (

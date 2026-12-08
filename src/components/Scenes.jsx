@@ -131,7 +131,7 @@ function HubsScene({ playing }) {
     <div className="flex h-full flex-col bg-night p-4 font-mono">
       <div className="flex items-center justify-between">
         <p className="label !text-[0.8em]">Import wizard · partners.xlsx</p>
-        <p className="text-gold">{t >= ROWS.length ? "16,000+ partners · 30+ countries" : `row ${shown} of ${ROWS.length}`}</p>
+        <p className="text-gold">{t >= ROWS.length ? "17,000+ partners · 30+ countries" : `row ${shown} of ${ROWS.length}`}</p>
       </div>
       <div className="mt-3 flex-1 divide-y divide-line border border-line">
         {ROWS.slice(0, shown).map(([hub, phone, s]) => (

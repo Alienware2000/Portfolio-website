@@ -1,4 +1,4 @@
-import { Trophy } from "lucide-react";
+import { Newspaper, Trophy } from "lucide-react";
 import { achievements } from "../data/profile.js";
 import SectionHeading from "./SectionHeading.jsx";
 
@@ -16,6 +16,11 @@ export default function Awards() {
               <p className="font-semibold text-gold">{a.title}</p>
               <p className="text-sm text-ink/85">{a.event}</p>
               <p className="mt-0.5 font-mono text-[11px] text-mute">{a.year} · {a.detail}</p>
+              {a.press && (
+                <a href={a.press.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-[32px] items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-ember hover:text-gold">
+                  <Newspaper size={12} aria-hidden="true" /> In the {a.press.name}
+                </a>
+              )}
             </div>
           </li>
         ))}

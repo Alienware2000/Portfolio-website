@@ -5,7 +5,7 @@
 
 export const cases = {
   "benmp-partner-platform": {
-    oneLiner: "The partner management platform an international organization runs on: admins at 117 hubs upload, clean, and manage partner records across 30+ countries.",
+    oneLiner: "The partner management platform an international organization runs on: admins at 110+ hubs upload, clean, and manage partner records across 30+ countries.",
     scope: "Software Engineer (part-time volunteer) · Jul 2026 to now",
     problem:
       "BENMP's partners span 30+ countries, but their records lived in spreadsheets kept by hub leaders, with inconsistent names, phone formats, and church lists. The office could not reliably tell who had given, reach partners, or trust the legacy data.",
@@ -18,9 +18,9 @@ export const cases = {
     hardPart:
       "Getting clean data from more than a hundred non-technical admins who type phone numbers the way people in their own country do. The first Malawi upload failed row after row because numbers were read as Ghanaian, so a local number could silently become a wrong +233 number. I made the hub's country drive phone parsing, accepted every shape Excel produces (stripped '+', dropped leading 0), and ran the exact same checks in the browser preview and on save, so admins fix rows in place and nothing invalid is ever written.",
     results: [
-      { value: "16,000+", label: "partners on the platform" },
+      { value: "17,000+", label: "partners on the platform" },
       { value: "30+", label: "countries" },
-      { value: "117", label: "regional hubs using it" },
+      { value: "110+", label: "regional hubs using it" },
       { value: "26,000+", label: "legacy records archived with zero loss" },
     ],
     decisions: [
@@ -143,42 +143,43 @@ export const cases = {
   },
 
   "mars-rover-autonomy": {
-    oneLiner: "Autonomy for Yale's Mars rover. The rover couldn't drive yet, so I built a physics simulator that runs the team's real navigation code on Mars-like terrain, then wrote the route planning and driving it tests.",
-    scope: "Autonomy Lead · Yale Mars Rover Team · Sep 2026 to now · tested in simulation",
+    oneLiner: "Autonomy for Yale's Mars rover: the planning, driving and mission code, and a simulator that runs that same code on survey data of the real competition site, so it's tested before the rover can drive.",
+    scope: "Autonomy Lead · Yale Mars Rover Team · Sep 2026 to now · 70+ merged PRs · tested in simulation",
     problem:
-      "In the University Rover Challenge the rover has to cross hilly desert on its own and stop within 1 m of each target, sometimes without precise RTK GPS. Our rover couldn't drive under computer control yet, so none of the autonomy code had ever been tested, and design questions like where the camera goes were guesses.",
+      "In the University Rover Challenge the rover crosses hilly desert on its own and has to stop within 1 m of each target post. Our rover's chassis is still being built, so the autonomy code couldn't be tested on hardware, and nobody knew whether it could handle the real Utah hills.",
     built: [
-      "A physics simulator of our rover in MuJoCo: swerve drive and rocker suspension sized from the team's CAD, and simulated GPS, IMU, wheel odometry and a stereo camera with tag detection, all driving the team's real planning, following and localization code.",
-      "Sim Lab, a results page with a test grid, top-down maps and synced 3D replays, and a runner that repeats every full-rover test 20 times so a pass means something.",
-      "Route planning and following: A* search with rules for steep ground and ditches, a clearance cost that keeps routes off slopes, path smoothing, and a pure pursuit follower.",
-      "A camera-guided final approach to the target post, for when GPS alone can't get within 1 m.",
-      "In progress: planning from the rover's own camera map instead of a given one, and from a real elevation map of the competition site.",
-      "Earlier: the mission coordinator for both autonomy missions (91 tests), diagnostics, localization startup fixes, and the team's dev containers and CI.",
+      "The rover's autonomy as ROS 2 nodes: route planning (A* with rules for steep ground and ditches, and a clearance cost), a pure pursuit follower, a camera-guided final approach to the target post, a keep-in boundary, and a mission runner with GPS goals, cancel, and abort-and-return.",
+      "A MuJoCo simulator of our rover (swerve drive, rocker suspension, simulated GPS, IMU, wheel odometry and stereo camera) that drives through those same nodes, so what passes in simulation is the code that will run on the rover.",
+      "Sim Lab, an app on top of it: a Plan screen that proposes rule-accurate missions on the real site's survey, a strict referee that scores runs from the rover's true position, and same-seed comparisons of old code against new.",
+      "One-command startup for the rover, and CI that runs the simulator tests on every pull request.",
+      "Earlier: a camera-mount study in simulation (hard tests from 60 to 79 of 80) that the mechanical team adopted, and the mission coordinator (91 tests).",
     ],
     hardPart:
-      "The rover kept boxing itself in: its map showed walls that weren't there. I traced it to the camera sitting 0.33 m off the ground. From that low it can't see a slope falling away, so ground it never saw was drawn as obstacles, one cell too thick. I made each camera look count as a separate vote, had the rover stop and look before driving onto ground it hadn't seen, and swept 12 camera mounts in simulation. Moving the camera to about 1 m up, tilted 20 degrees down, raised the hard tests from 60 of 80 to 79 of 80, and the mechanical team agreed to make the camera tilt adjustable.",
+      "Driving slower made the rover worse. At 0.3 m/s it passed 1 of 20 runs on the hardest course, far fewer than at full speed, which made no sense. I added a decision log and found the camera was counting the same view up to 15 times as the rover crept along, until sensor noise added up to walls that weren't there. Counting one vote per new viewpoint fixed it: 1 to 16 of 20 on that course and 3 to 13 on the other. Separately, I worked out from the motor and gearbox specs that the 0.3 m/s limit was only a software cap, and the hardware should manage about 2.3 m/s.",
     results: [
-      { value: "36 → 2", label: "failed drives across 162 random routes after keeping routes off steep ground" },
-      { value: "60 → 79", label: "of 80 hard tests passed after moving the camera, a change the mechanical team adopted" },
-      { value: "4 of 4", label: "routes finished within 1 m with the camera approach, vs 2 of 4 on GPS alone" },
-      { value: "40 of 40", label: "runs up a hill from the real competition site, with no map given" },
+      { value: "33 → 64", label: "of 80 whole two-target missions passed after two fixes" },
+      { value: "1,807 of 1,811", label: "routes arrived across all 225 tiles of the real competition site" },
+      { value: "23 of 24", label: "rule-based missions on the real site stopped within 0.9 m of the post" },
+      { value: "1 → 16", label: "of 20 slow-speed runs passed after the camera fix" },
     ],
     media: [
-      { video: "/videos/rover/crater-wall.mp4", poster: "/videos/rover/crater-wall.jpg", caption: "The 3D view of a full mission at 10x speed: the rover plans a route (blue) around a crater wall, drives it (yellow) and stops at the goal (green)." },
-      { video: "/videos/rover/own-map.mp4", poster: "/videos/rover/own-map.jpg", caption: "No map given: the rover builds one from its own camera as it goes, so it has to look at the terrain before it trusts it." },
-      { img: "/videos/rover/planner-map.jpg", alt: "Top-down map of the yard with steep ground shaded red and the planned and driven routes drawn around a crater", caption: "The planner's view: red is ground too steep or rough to drive, blue is the planned route, yellow the drive. Terrain: Marsyard 2022 from the open-source LeoRover simulator (MIT)." },
+      { img: "/videos/rover/plan-mission.jpg", alt: "Sim Lab Plan screen showing a two-target mission on survey data of the competition site, with steep ground shaded red", caption: "The Plan screen: a rule-accurate mission on the real site's survey, with ground too steep to drive in red and stretches out of radio range marked." },
+      { img: "/videos/rover/site-mission-pass.jpg", alt: "Sim Lab result for a passing two-target mission, stopping 0.82 m and 0.87 m from the posts", caption: "A passing mission on the real site: the referee scores it from the rover's true position, 0.82 m and 0.87 m from the two posts." },
+      { img: "/videos/rover/site-coverage.jpg", alt: "Grid of 225 tiles over the competition site, nearly all green", caption: "Every 100 m tile of the competition site: 1,807 of the 1,811 drivable routes arrived." },
+      { img: "/videos/rover/missions-before-after.jpg", alt: "Bar chart of whole-mission passes per course before and after two fixes", caption: "Whole missions before and after two fixes, 20 runs per course: 33 to 64 of 80." },
+      { video: "/videos/rover/crater-wall.mp4", poster: "/videos/rover/crater-wall.jpg", caption: "The 3D view at 10x speed: the rover plans a route (blue) around a crater wall, drives it (yellow) and stops at the goal (green). Terrain: Marsyard 2022 from the open-source LeoRover simulator (MIT)." },
     ],
-    next: "Drive the real rover under computer control and compare it with the simulator, then run full missions on the competition-site terrain.",
+    next: "The rover's first drive under its own code once the chassis is assembled, the camera on the onboard computer, and longer routes for the two narrow hills.",
     decisions: [
-      "Test the team's real code, not a copy: the simulator drives the same planner, follower and localization nodes the rover will run.",
-      "Every full-rover test runs 20 times, because a single pass in simulation can be luck.",
+      "Test the real code, not a copy: the simulator drives the same ROS 2 nodes the rover will run.",
+      "A referee scores every run from the rover's true position, and new code is compared with old on the same seeds, so a better number means better code, not a luckier run.",
       "Settle hardware questions in simulation early: the camera mount came from a sweep of 12 positions, not a guess.",
     ],
     arch: {
       nodes: [
         { id: "sim", label: "Rover simulator", tech: "MuJoCo + sensors", mine: true },
         { id: "map", label: "Terrain map", tech: "camera votes" },
-        { id: "mission", label: "Mission coordinator", tech: "ROS 2, 91 tests", mine: true },
+        { id: "mission", label: "Mission runner", tech: "GPS goals, abort", mine: true },
         { id: "plan", label: "Route planner", tech: "A*, clearance", mine: true },
         { id: "follow", label: "Path follower", tech: "pure pursuit", mine: true },
         { id: "approach", label: "Final approach", tech: "camera to post", mine: true },
@@ -192,7 +193,7 @@ export const cases = {
         { from: "follow", to: "approach", label: "last metres" },
         { from: "approach", to: "chassis", label: "drive" },
       ],
-      caption: "The terrain mapper, localization and chassis are teammates' work; the simulator runs all of it together, so every part is tested against the others before the rover drives.",
+      caption: "The terrain mapper, localization and chassis are teammates' work; the simulator runs everything together, so each part is tested against the others before the rover drives.",
     },
   },
 
@@ -337,12 +338,13 @@ export const cases = {
       "One signed QR pass per attendee across every purchase, with a PDF download, confirmation emails, and partial refunds that keep the rest of someone's access.",
       "A staff workspace: a registration desk, role-based access for Director, Finance, Registration and Check-in with an audit log, and a QR scanner that runs in a phone browser.",
       "A timed release: ticket links opened automatically at midnight on Nov 15, with a stop switch and a one-step rollback, so nobody had to deploy at midnight.",
+      "After launch: recovery for stalled checkouts and passes, a scheduled switch from Early Bird to regular pricing that keeps quoted prices on existing reservations, and audited dashboard access for the board.",
     ],
     hardPart:
       "Launch day looks like an attack. A whole campus registering from one Wi-Fi network looks like a single abuser, so the first rate limit locked groups out after ten sign-ups. The email provider caps how fast receipts can go out, so a rush of 300 purchases would have taken more than 100 runs to confirm. And Stripe can report the same payment twice. I gave attendees their own limits and tested a 375-person burst from one network, moved receipts to bounded parallel workers so 300 clear in 5 runs, and made fulfillment idempotent in Postgres, so a repeated payment notice finds the ticket it already created instead of making a second one.",
     results: [
-      { value: "65", label: "merged pull requests" },
-      { value: "462", label: "automated tests, plus database race checks" },
+      { value: "75", label: "merged pull requests" },
+      { value: "476", label: "automated tests, plus database race checks" },
       { value: "375", label: "people signing up from one network, tested without lockouts" },
       { value: "100+ → 5", label: "runs to send a 300-receipt rush" },
     ],
@@ -375,48 +377,47 @@ export const cases = {
   },
 
   "drone-swarm": {
-    oneLiner: "Simulation and reinforcement learning for a Yale drone swarm. I made the simulator fast enough to train in, got four drones through obstacles without colliding, and caught a learning drone gaming its test before it became a result.",
+    oneLiner: "Reinforcement learning for a Yale drone swarm: a drone with only four narrow distance sensors and a drifting sense of where it is learns to cross obstacle fields it has never seen, and beats a classic planner with the same sensors.",
     scope: "Undergraduate Researcher, O'Hern Lab · Sep 2026 to now · simulation so far",
     problem:
-      "The lab wants a swarm of small Crazyflie drones to fly through cluttered spaces on their own. Real drones are fragile and slow to test, so the behavior has to be learned and proven in simulation first. That takes a simulator fast enough to train in, a fair way to compare methods, and results that hold up when you look closely.",
+      "The lab wants small Crazyflie drones to fly through cluttered spaces on their own. A real Crazyflie carries very little: four narrow distance beams and a position estimate that drifts. Real drones are fragile and slow to test, so the flying has to be learned and proven in simulation first, against fair baselines, with results that hold up when someone checks them.",
     built: [
-      "A simulation bench on Crazyflow (JAX + MuJoCo) for the Crazyflie 2.1 Brushless: obstacle worlds, plug-in slots for controllers and planners, and Sim Lab, a local app that replays and re-runs every flight.",
-      "Multi-drone flight where drones share their planned paths and re-plan as they go (after EGO-Swarm), and a 220-run benchmark across 11 mission types that compares it with each drone planning alone.",
-      "A rewrite of the flight loop as one compiled JAX program that runs thousands of worlds in parallel: 1,600x faster, and within 0.14 micrometres of the original simulator.",
-      "Reinforcement learning (PPO) on top of it: a drone that learns to reach a goal through obstacles using only what it senses within 1 m, with no map.",
-      "A redesign of the learning task from evidence: random worlds with obstacles everywhere, each checked to have a route, and a sensing model chosen by measuring what each option misses.",
+      "A simulator fast enough to learn in: the Crazyflow flight loop (JAX + MuJoCo) rewritten as one compiled JAX program that runs thousands of worlds at once, 1,600x faster and within 0.14 micrometres of the original.",
+      "A reinforcement learning task (PPO) built to match the real drone: four narrow beams, a short-term memory of what it has seen that marks empty space as well as obstacles, a nose it turns to look, and a position estimate that drifts.",
+      "Fair baselines with the same sensors and the same drifting position: a classic replanning grid planner and a hand-written rule.",
+      "A position estimator that uses landmarks to correct drift, in NumPy and in JAX with identical results.",
+      "Earlier: multi-drone flight where drones share their planned paths, a 220-run benchmark, and Sim Lab, a local app that replays and re-runs every flight.",
     ],
     hardPart:
-      "The first learning runs looked great: up to 92% of test flights reached the goal. Then I watched the replays. The obstacles never reached the edges of the arena, so there was always an empty lane, and the drone had learned to swing around the obstacle field instead of flying through it; 39 to 48 of 64 test flights left the obstacle area. I withdrew the number and rebuilt the task one piece at a time, measuring each choice. Obstacles now fill the whole arena and past its edges, every world is checked to have a route, and training and test worlds never overlap. For sensing I compared options over 11,442 positions: 16 thin rays miss the nearest obstacle 3.3% of the time, 16 slices of the circle never do, and the real drone's 4-laser layout misses it 38% of the time.",
+      "Keeping the results honest. The first learning runs scored 92%, until the replays showed the drone flying around the obstacle field through an empty lane instead of through it. I withdrew the number and rebuilt the task one piece at a time, measuring each choice. Later audits caught a crash rule that was too lenient and comparisons that flattered the policy, so I fixed both and had seven independent reviewers trace about 880 reported numbers back to their result files. Since then, a number only goes in the write-up if a saved script produced it.",
     results: [
+      { value: "94.9%", label: "of 10,000 unseen worlds reached, vs 87.2% for a planner with the same sensors" },
+      { value: "82.8%", label: "with a drifting position, vs 73.4% for the planner" },
       { value: "1,600x", label: "faster simulation, from 50x to 80,000x real time" },
-      { value: "50 of 55", label: "multi-drone runs arrived safely with shared plans, vs 10 of 55 planning alone" },
-      { value: "0.14 µm", label: "difference from the original simulator after the rewrite" },
-      { value: "0%", label: "nearest obstacles missed by the new sensing model, vs 38% for 4 lasers" },
+      { value: "880", label: "reported numbers traced to result files by an independent audit" },
     ],
     media: [
-      { video: "/videos/drone/alone-vs-shared.mp4", poster: "/videos/drone/alone-vs-shared.jpg", caption: "Four drones, two ways. Planning alone, they collide (red). Sharing their plans and re-planning, they don't. On the full benchmark this took safe arrivals from 10 of 55 to 50 of 55." },
-      { video: "/videos/drone/before-after.mp4", poster: "/videos/drone/before-after.jpg", caption: "The same missions before and after my fixes to shared planning: drones that crawled for 41 to 55 s, and sometimes touched, now finish in 20 s with no contact." },
+      { video: "/videos/drone/old-vs-new.mp4", poster: "/videos/drone/old-vs-new.jpg", caption: "The same world with far less to go on: the earlier version sensed everything within 1 m and knew exactly where it was; the new one carries only what a real Crazyflie does." },
+      { video: "/videos/drone/rl-pilot.mp4", poster: "/videos/drone/rl-pilot.jpg", caption: "The withdrawn first result: the drone reached the goal by swinging wide around the obstacles. Catching this in the replays is what started the redesign." },
+      { img: "/videos/drone/worlds.jpg", alt: "Before: obstacles only in the middle with empty lanes at the edges. Now: obstacles everywhere", caption: "The fix: obstacles everywhere, including past the edges, so there is no empty lane to exploit." },
+      { video: "/videos/drone/alone-vs-shared.mp4", poster: "/videos/drone/alone-vs-shared.jpg", caption: "Earlier multi-drone work: planning alone, four drones collide (red); sharing plans and re-planning, they don't. Safe arrivals went from 10 of 55 to 50 of 55." },
       { img: "/videos/drone/speed.jpg", alt: "Chart of simulation speed: the Python loop at 50x real time, the compiled JAX loop near 80,000x with 4,096 parallel worlds", caption: "Rewriting the flight loop in JAX: from 50x real time (dashed line) to about 80,000x across 4,096 worlds on 8 CPU cores." },
-      { video: "/videos/drone/rl-pilot.mp4", poster: "/videos/drone/rl-pilot.jpg", caption: "The first learning drone in four test worlds it had never seen. Notice the wide arcs: it reached the goal by going around the obstacles, which is the loophole the replays exposed." },
-      { img: "/videos/drone/worlds.jpg", alt: "Before: obstacles only in the middle with empty lanes at the edges. Now: obstacles everywhere, in a sparse and a crowded world", caption: "The fix: obstacles everywhere, including past the edges, so there is no empty lane to exploit." },
-      { img: "/videos/drone/sensing.jpg", alt: "Two sensing models: 16 thin rays that miss obstacles between them, and 16 slices that report the closest obstacle in each", caption: "Choosing what the drone senses: thin rays miss obstacles that fall between them, while slices always report the closest one." },
     ],
-    next: "Train in the redesigned worlds, give the planners the same 1 m sensing so the comparison is fair, then several learning drones at once and the first real Crazyflies.",
+    next: "Walls, rooms and doorways, with a real stop at the goal; then fixing the multi-drone planner; then a first flight on a real Crazyflie.",
     decisions: [
-      "A number counts only after I've watched the flights behind it. The 92% looked right in a table and was wrong in the replays.",
-      "Training and test worlds come from separate seeds, so a policy is always scored on worlds it has never seen.",
-      "Every method is traced to its paper and labeled faithful, simplified or my own, so a result is trusted for exactly what it is.",
+      "A number counts only after I've watched the flights behind it and a saved script can reproduce it.",
+      "The baselines get exactly what the policy gets: the same four beams and the same drifting position, so the comparison is fair.",
+      "Training and test worlds come from separate seeds, so every score is on worlds the policy has never seen.",
     ],
     arch: {
       nodes: [
         { id: "worlds", label: "World generator", tech: "solvable random worlds", mine: true },
-        { id: "sense", label: "Sensing", tech: "16 slices, 1 m", mine: true },
+        { id: "sense", label: "Four beams + memory", tech: "drifting position", mine: true },
         { id: "policy", label: "Learning policy", tech: "PPO on JaxDEM", mine: true },
         { id: "ctrl", label: "Flight controller", tech: "Mellinger" },
         { id: "sim", label: "Physics", tech: "Crazyflow" },
         { id: "loop", label: "Compiled loop", tech: "JAX, 4,096 worlds", mine: true },
-        { id: "lab", label: "Sim Lab", tech: "replay + benchmark", mine: true },
+        { id: "exam", label: "Exam + baselines", tech: "10,000 unseen worlds", mine: true },
       ],
       edges: [
         { from: "worlds", to: "sense", label: "obstacles" },
@@ -424,11 +425,12 @@ export const cases = {
         { from: "policy", to: "ctrl", label: "waypoint" },
         { from: "ctrl", to: "sim", label: "commands" },
         { from: "sim", to: "loop", label: "compiled" },
-        { from: "loop", to: "lab", label: "every flight" },
+        { from: "loop", to: "exam", label: "every flight" },
       ],
-      caption: "The compiled loop runs sensing, policy, controller and physics as one program, so thousands of worlds train at once.",
+      caption: "The compiled loop runs sensing, policy, controller and physics as one program, so thousands of worlds train and get tested at once.",
     },
   },
+
 
   ticketdodge: {
     oneLiner: "A map that scores parking-ticket risk street by street from real NYC violation data, for how long you plan to park.",

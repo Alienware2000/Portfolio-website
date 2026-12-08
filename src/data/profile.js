@@ -9,7 +9,8 @@ export const profile = {
   focus: "AI agents · Full-stack products · Robotics autonomy",
   school: "Yale University, EECS, Class of 2028",
   location: "New Haven, CT",
-  status: "Open to software engineering internships",
+  status: "Seeking Summer 2027 software engineering internships",
+  prev: "Prev: SWE Intern at Beakr · SynovAI",
   tagline:
     "I build AI systems and full-stack products that real people use, from a platform running in 30+ countries to the autonomy stack for Yale's Mars rover.",
   email: "david.antwi@yale.edu",

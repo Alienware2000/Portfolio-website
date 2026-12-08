@@ -31,7 +31,7 @@ const links = (p) => [p.live && `[live](${p.live})`, p.code && `[code](${p.code}
 export function toMarkdown() {
   const { profile: p, experience, leadership, projects, achievements, skills, education, about } = data;
   const out = [];
-  out.push(`# ${p.name}`, "", `> ${p.role}. ${p.focus}. ${p.school}. ${p.status}.`, "", p.tagline, "", `Last updated: ${UPDATED}`, "");
+  out.push(`# ${p.name}`, "", `> ${p.role}. ${p.focus}. ${p.school}. ${p.status}. ${p.prev}.`, "", p.tagline, "", `Last updated: ${UPDATED}`, "");
   out.push("## Currently", "", ...CURRENT.map((n) => `- ${n}`), "");
   out.push("## Contact", "", `- Email: ${p.email}`, `- Website: ${SITE}`, `- GitHub: ${p.github}`, `- LinkedIn: ${p.linkedin}`, `- X: ${p.x}`, `- Resume (PDF): ${SITE}${p.resume}`, `- Location: ${p.location}`, "");
   out.push("## Experience", "");
@@ -64,7 +64,7 @@ export function toLlmsTxt() {
   return [
     `# ${p.name}`,
     "",
-    `> ${p.role}, ${p.school}. ${p.status}. ${p.tagline}`,
+    `> ${p.role}, ${p.school}. ${p.status}. ${p.prev}. ${p.tagline}`,
     "",
     `Current as of ${UPDATED}. Everything here is generated from the data that renders the site. Contact: ${p.email}.`,
     "",

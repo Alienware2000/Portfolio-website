@@ -33,10 +33,13 @@ function Buttons({ onResume, center }) {
 
 function Status() {
   return (
-    <p className="font-mono text-xs text-mint">
-      <span className="blink mr-2 inline-block h-2 w-2 bg-mint" aria-hidden="true" />
-      {profile.status}
-    </p>
+    <div className="space-y-1.5 font-mono text-xs">
+      <p className="text-mint">
+        <span className="blink mr-2 inline-block h-2 w-2 bg-mint" aria-hidden="true" />
+        {profile.status}
+      </p>
+      <p className="text-ink/75">{profile.prev}</p>
+    </div>
   );
 }
 

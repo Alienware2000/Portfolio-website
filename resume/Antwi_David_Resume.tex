@@ -86,7 +86,7 @@
       {Yale University}{New Haven, CT}
       {B.S. Electrical Engineering and Computer Science}{Expected May 2028}
       \resumeItemListStart
-        \resumeItem{\textbf{Coursework:} Data Structures, Systems Programming, Software Engineering, Full-Stack Web, Intro to Machine Learning, Intro to AI, HCI, Linear Algebra, Discrete Math}
+        \resumeItem{\textbf{Coursework:} Data Structures, Systems Programming, Software Engineering, Intro to ML, Intro to AI, Linear Algebra}
       \resumeItemListEnd
   \resumeSubHeadingListEnd
 
@@ -94,42 +94,44 @@
   \resumeSubHeadingListStart
 
     \resumeSubheading
-      {BENMP}{Jul 2026 -- Present}
-      {Software Engineer, Tech Team (AI and Full-Stack)}{International organization, 30+ countries}
-      \resumeItemListStart
-        \resumeItem{Built and launched the organization's partner management platform, now holding 17,000+ partners across 30+ countries and used by admins at 110+ regional hubs.}
-        \resumeItem{Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.}
-        \resumeItem{Built a grounded, read-only AI assistant over partner data: code computes every figure, the model only explains it.}
-        \resumeItem{Archived 26,000+ legacy records with count verification and zero loss, then expanded the hub platform from Ghana to 30+ countries in under a month.}
-      \resumeItemListEnd
-
-    \resumeSubheading
-      {Beakr, Inc. (Stealth)}{May 2026 -- Aug 2026}
+      {Beakr, Inc. (Stealth Startup)}{May 2026 -- Aug 2026}
       {Software Engineering Intern, AI memory platform for life sciences research}{New York, NY}
       \resumeItemListStart
-        \resumeItem{Designed and shipped Beakr Interviews, an AI system that finds gaps in a lab's knowledge base, interviews the right researcher by text or voice, and turns their answers into cited wiki entries.}
-        \resumeItem{Led the computer-use desktop agent: rebuilt search over 80K+ files, made every answer cite its source file, and got it running reliably on Windows by fixing 35 release-blocking defects (Rust).}
-        \resumeItem{Extended the desktop agent to launch and supervise coding agents (Claude Code, Codex) on the user's computer, with explicit approval before each run and a full audit log.}
-        \resumeItem{Built the agent's write access to 19 external services, with scoped permissions and user confirmation before every action.}
+        \resumeItem{Designed and shipped Beakr Interviews: an AI system that finds gaps in a lab's knowledge base, interviews the right scientist by voice or text, and writes cited wiki entries (Python, Next.js, Postgres).}
+        \resumeItem{Built the agent's action layer: confirmation-gated writes across 19 external services and local coding agents (Claude Code, Codex), with audit logs.}
+        \resumeItem{Rebuilt the desktop agent's file search in Rust (parallel indexing, frecency ranking, live file watching) for 80K+ files.}
+        \resumeItem{Took the desktop agent (Rust, Tauri) from buggy to client-ready on Windows, fixing 35 release-blocking defects.}
       \resumeItemListEnd
 
     \resumeSubheading
       {SynovAI}{Oct 2025 -- May 2026}
       {Software Engineering Intern, AI retrosynthesis startup}{New Haven, CT}
       \resumeItemListStart
-        \resumeItem{Designed and built a vendor-aware stock filtering feature that shows researchers only routes whose starting materials are purchasable, across 5 vendor catalogs of 2.5M+ compounds.}
-        \resumeItem{Built a chemical-safety layer that pulls GHS hazard data from PubChem and flags hazards on each molecule in a route.}
-        \resumeItem{Built a self-serve fine-tuning pipeline (PyTorch, QLoRA) covering validation, training, and automated evaluation.}
-        \resumeItem{Led a UI/UX overhaul of the researcher platform (React, Next.js), redesigning the settings and results views.}
+        \resumeItem{Built vendor-aware stock filtering that shows chemists only routes with purchasable starting materials, across 5 vendor catalogs of 2.5M+ compounds.}
+        \resumeItem{Built a QLoRA fine-tuning pipeline (PyTorch, Hugging Face PEFT) that validates customer reaction data, trains per-customer adapters and evaluates them against the base model.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+\section{Research and Leadership}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {O'Hern Lab, Yale Mechanical Engineering}{Sep 2026 -- Present}
+      {Undergraduate Researcher, industry-sponsored autonomous drone swarm project}{New Haven, CT}
+      \resumeItemListStart
+        \resumeItem{Lead sim-to-real for autonomous drone swarms, from simulation and RL training toward real Crazyflie drones.}
+        \resumeItem{Designed the RL environment and trained PPO navigation policies in a JAX simulator I built, reaching the goal in 92\% of never-seen obstacle courses, where flying straight succeeds in 32\%.}
+        \resumeItem{Built an EKF-SLAM estimator that corrects odometry drift, raising success from 83\% to 94\% with 5 known landmarks.}
       \resumeItemListEnd
 
     \resumeSubheading
-      {Yale Model African Union}{Nov 2025 -- Present}
-      {Lead Developer}{New Haven, CT}
+      {Yale Undergraduate Robotics, Mars Rover Team}{Sep 2026 -- Present}
+      {Autonomy Lead, University Rover Challenge 2027}{New Haven, CT}
       \resumeItemListStart
-        \resumeItem{Replaced the Squarespace site with a custom Next.js rebuild of yalemodelau.org, plus a registration platform with Stripe payments now used by 6,000+ delegate applicants.}
-        \resumeItem{Built the board's review desk for delegate applications and financial aid, with blind review and role-based access.}
-        \resumeItem{Built the previous conference's delegate training platform, serving 335+ users.}
+        \resumeItem{Built the rover's ROS 2 navigation stack: mission state machine, slope-aware A*, camera-based replanning, pure pursuit and visual servoing to targets.}
+        \resumeItem{Built a bespoke software-in-the-loop MuJoCo simulator on a laser survey of the 1-square-mile competition site that runs full missions through the rover's own code.}
+        \resumeItem{Set up the team's Docker dev environment and GitHub Actions CI, which runs simulator tests on every pull request.}
       \resumeItemListEnd
 
   \resumeSubHeadingListEnd
@@ -138,35 +140,40 @@
     % \kern0pt in "Office" stops the ff ligature, which some resume parsers misread
     \resumeSubHeadingListStart
       \resumeProjectHeading
-          {\textbf{Intentionality} $|$ \emph{AI-Powered Gamified Productivity Platform}}{2026}
+          {\textbf{Yale Model African Union Platform} $|$ \emph{Next.js, TypeScript, Supabase, Stripe}}{2026}
           \resumeItemListStart
-            \resumeItem{Launched a gamified productivity app with streaks and friend accountability, used by 300+ people.}
-            \resumeItem{Built an AI planner grounded in users' calendars and coursework, with failover across two LLMs.}
+            \resumeItem{Replaced the Squarespace site and manual registration with a platform for 6,000+ delegates from 170+ delegations.}
+            \resumeItem{Built the board's review desk for applications and 1,300+ financial aid requests, with blind review.}
           \resumeItemListEnd
       \resumeProjectHeading
           {\textbf{Better Of\kern0ptfice Hours} $|$ \emph{1st Place, YaleAI x SpaceXAI Cursor Build Challenge}}{2026}
           \resumeItemListStart
-            \resumeItem{Built a real-time multimodal voice agent tutor that talks students through concepts and problems while drawing diagrams and equations on a live whiteboard or highlighting their uploaded notes.}
-            \resumeItem{Built a custom SVG whiteboard engine with local LaTeX rendering and keyframe animations timed to the agent's speech.}
-            \resumeItem{Built the voice loop: on-device speech detection, ElevenLabs transcription and speech, and interruption-safe turn-taking.}
+            \resumeItem{Built a real-time multimodal voice agent tutor that reads a student's problem set, talks them through it and draws on a live whiteboard.}
+            \resumeItem{Built the voice loop with interruption-safe turn-taking and an SVG whiteboard synced to the tutor's speech.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{BENMP Partner Platform} $|$ \emph{Next.js, TypeScript, Supabase}}{2026}
+          \resumeItemListStart
+            \resumeItem{Built and launched the partner platform for an international nonprofit, scaling to 30+ countries and 17,000+ partners.}
+            \resumeItem{Built an AI assistant over partner data, mobile money reconciliation, and a zero-loss migration of 26,000+ records.}
           \resumeItemListEnd
     \resumeSubHeadingListEnd
 
 \section{Technical Skills}
  \begin{itemize}[leftmargin=0.15in, label={}]
     \small{\item{
-     \textbf{Languages}{: Python, Java, JavaScript/TypeScript, C++, C, Rust} \\
-     \textbf{Frameworks \& Libraries}{: React, Next.js, React Native, FastAPI, Flask, Spring Boot, PyTorch, Anthropic SDK} \\
-     \textbf{Tools}{: PostgreSQL, Supabase, Redis, Docker, Git, CI/CD, Linux, Hugging Face, Claude Code, Cursor}
+     \textbf{Languages}{: Python, TypeScript/JavaScript, Rust, C++, C, SQL} \\
+     \textbf{ML \& Robotics}{: PyTorch, JAX, Hugging Face (PEFT), ROS 2, Nav2, MuJoCo, Gazebo, EKF-SLAM} \\
+     \textbf{Web \& Infrastructure}{: Next.js, FastAPI, PostgreSQL, Supabase, Redis, Stripe, Tauri, Docker, Linux, GitHub Actions}
     }}
  \end{itemize}
 
 \section{Honors}
  \begin{itemize}[leftmargin=0.15in, label={}]
     \small{\item{
-     \textbf{Ramp Builders Cup (2026):} Best Use of Cursor for TicketDodge, which predicts parking ticket odds across New York. \\
-     \textbf{Google x Yale SOM Build with AI Hackathon (2026):} 2nd place for Ocura, glasses for the visually impaired. \\
-     \textbf{Prometheus X Catapult Fellow:} \$5,000 grant. \quad \textbf{YC Startup School 2026:} selected from 30,000+ applicants.
+     \textbf{YC Startup School 2026:} selected from 30,000+ applicants. \quad \textbf{y/CS x SpaceX Grokathon (2026):} Winner. \\
+     \textbf{Ramp Builders Cup (2026):} Best Use of Cursor. \quad \textbf{Google x Yale SOM Build with AI (2026):} 2nd place. \\
+     \textbf{Prometheus X Catapult Fellow:} \$5,000 grant. \quad \textbf{Yale Africa Innovation Symposium (2026):} Best Innovation Lab.
     }}
  \end{itemize}
 

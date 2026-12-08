@@ -3,9 +3,10 @@ import { ExternalLink, Github, Newspaper, Play } from "lucide-react";
 import { projects, categories } from "../data/profile.js";
 import SectionHeading from "./SectionHeading.jsx";
 import PreviewModal from "./PreviewModal.jsx";
+import { navigate } from "../lib/route.js";
 
-// Everything without a case study (those already have a card in Selected work), newest first
-const more = projects.filter((p) => !p.case).sort((a, b) => (b.year || 0) - (a.year || 0));
+// Everything not featured in Selected work, newest first
+const more = projects.filter((p) => !(p.case && p.featured)).sort((a, b) => (b.year || 0) - (a.year || 0));
 const SHOWN = 8;
 
 /** The rest of what I've built: one line each, filterable, short until expanded */
@@ -45,9 +46,13 @@ export default function Archive() {
           <li key={p.title} className="grid items-baseline gap-x-6 gap-y-1 border-b border-line py-3.5 sm:grid-cols-[3rem_1fr_auto]">
             <p className="font-mono text-xs text-mute">{p.year}</p>
             <div className="min-w-0">
-              <h3 className="inline font-semibold text-ink">{p.title}</h3>
+              <h3 className="inline font-semibold text-ink">
+                {p.case ? (
+                  <a href={`/work/${p.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); navigate(`/work/${p.slug}`); }} className="hover:text-ember">{p.title} <span className="font-mono text-[11px] uppercase tracking-wider text-ember">Case study</span></a>
+                ) : p.title}
+              </h3>
               {p.award && <span className="ml-3 font-mono text-[11px] uppercase tracking-wider text-gold">{p.award.split(" · ")[0]}</span>}
-              <p className="mt-0.5 text-sm leading-relaxed text-mute sm:truncate" title={p.description}>
+              <p className="mt-0.5 text-sm leading-relaxed text-mute sm:line-clamp-2" title={p.description}>
                 {p.description}
               </p>
             </div>

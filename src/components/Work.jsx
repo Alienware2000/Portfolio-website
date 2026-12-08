@@ -34,11 +34,11 @@ export default function Work() {
         Click any project for the full story: the problem, what I built, the hard part, and how it fits together.
       </SectionHeading>
 
-      {/* One lead project, six in pairs, then a row of three smaller ones */}
+      {/* One lead project, four in pairs, then a row of three smaller ones */}
       <div className="grid gap-x-8 gap-y-14 md:grid-cols-6">
         {featured.map((p, i) => {
           const lead = i === 0;
-          const small = i >= 7;
+          const small = i >= 5;
           return (
             <article
               key={p.slug}
@@ -64,6 +64,7 @@ export default function Work() {
                       Live <ExternalLink size={12} aria-hidden="true" />
                     </a>
                   )}
+                  {!p.code && !p.live && <span className="inline-flex min-h-[44px] items-center text-mute/80">Code private</span>}
                   {p.code && (
                     <a href={p.code} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1.5 text-mute hover:text-ink">
                       Code <Github size={12} aria-hidden="true" />

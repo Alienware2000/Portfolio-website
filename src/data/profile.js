@@ -36,22 +36,6 @@ export const now = [
 
 export const experience = [
   {
-    org: "BENMP",
-    caseSlug: "benmp-partner-platform",
-    role: "Software Engineer, Tech Team (AI and Full-Stack)",
-    context: "Part-time volunteer · International organization, 30+ countries",
-    start: "Jul 2026",
-    end: "Present",
-    active: true,
-    bullets: [
-      "Co-built and launched the organization's partner management platform, now holding 17,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
-      "Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.",
-      "Built a grounded, read-only AI assistant over partner data: code computes every figure, the model only explains it.",
-      "Archived 26,000+ legacy records with zero loss, then took the hub platform from Ghana to 30+ countries in a month.",
-    ],
-    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "WhatsApp/SMS"],
-  },
-  {
     org: "Beakr, Inc. (Stealth Startup)",
     role: "Software Engineering Intern",
     context: "AI memory platform for life sciences research · New York, NY",
@@ -109,6 +93,22 @@ export const experience = [
       "Caught the first learning result gaming its test, redesigned the task from measurements, and ran an audit that traced about 880 reported numbers to their result files.",
     ],
     stack: ["Python", "JAX", "MuJoCo", "Reinforcement learning", "Crazyflie"],
+  },
+  {
+    org: "BENMP",
+    caseSlug: "benmp-partner-platform",
+    role: "Software Engineer, Tech Team (AI and Full-Stack)",
+    context: "Part-time volunteer · International organization, 30+ countries",
+    start: "Jul 2026",
+    end: "Present",
+    active: true,
+    bullets: [
+      "Co-built and launched the organization's partner management platform, now holding 17,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
+      "Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.",
+      "Built a grounded, read-only AI assistant over partner data: code computes every figure, the model only explains it.",
+      "Archived 26,000+ legacy records with zero loss, then took the hub platform from Ghana to 30+ countries in a month.",
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "WhatsApp/SMS"],
   },
   {
     org: "Saxena Lab, Yale",
@@ -236,7 +236,7 @@ export const projects = [
     year: 2026,
     cover: { replica: "PartnerImport", note: "The real platform holds 17,000+ people's records and phone numbers, so this copy of its interface runs on sample data.", scene: "hubs", host: "benmp partners · hub workspace" },
     case: cases["benmp-partner-platform"],
-    featured: 4,
+    featured: 3,
     category: "product",
     metric: "17,000+ partners · 110+ hubs",
     description:
@@ -253,7 +253,7 @@ export const projects = [
     year: 2026,
     cover: { video: "/videos/rover/sim-lab.mp4", img: "/videos/rover/sim-lab.jpg", alt: "Rover Sim Lab replaying a full simulated drive: the planner map fills in as the rover explores, beside the synced 3D view and telemetry", host: "rover sim lab · across the yard (simulation)", note: "A full simulated drive in Rover Sim Lab, which I built: the planner's map fills in as the rover explores, next to the synced 3D view and telemetry. Six minutes of driving at 12x speed." },
     case: cases["mars-rover-autonomy"],
-    featured: 2,
+    featured: 4,
     category: "robotics",
     metric: "URC 2027 · Autonomy Lead",
     description:
@@ -266,7 +266,7 @@ export const projects = [
     year: 2026,
     cover: { img: "/work/ticketdodge.jpg", alt: "TicketDodge map showing ticket risk near Broadway" },
     case: cases["ticketdodge"],
-    featured: 10,
+
     category: "product",
     award: "Best Use of Cursor · Ramp Builders Cup",
     description: "A map that scores parking-ticket risk street by street from NYC Open Data, for as long as you plan to park.",
@@ -281,7 +281,7 @@ export const projects = [
     year: 2026,
     cover: { img: "/work/emberrun.jpg", alt: "Ember Run character select screen" },
     case: cases["ember-run"],
-    featured: 9,
+
     category: "game",
     description:
       "A 2D anime parkour game about flow and momentum. Six characters with distinct kits, three chapters, boss fights, and music synthesized in code.",
@@ -295,7 +295,7 @@ export const projects = [
     year: 2026,
     cover: { replica: "RegistrationDesk", note: "The real desk holds delegates' personal data, so this copy of it runs on sample data.", img: "/work/ymau.jpg", alt: "Yale Model African Union VI homepage", host: "secretariat desk · yalemodelau.org" },
     case: cases["ymau-registration-desk"],
-    featured: 5,
+    featured: 1,
     category: "product",
     description:
       "Conference site, Stripe registration, and a blind-review desk for delegate applications and financial aid. 6,000+ delegates and 171 delegations signed up for YMAU VI so far.",
@@ -309,7 +309,7 @@ export const projects = [
     year: 2026,
     cover: { video: "/videos/drone/what-it-knows.mp4", img: "/videos/drone/what-it-knows.jpg", alt: "A simulated drone with four narrow sensor beams crossing an obstacle field, beside its own fading memory of what it has seen", host: "sim lab · four beams and a fading memory (simulation)", note: "What the drone works with: four narrow beams, a memory of recent hits and empty squares that fades, and a position estimate (red dashes) that drifts away from where it really is." },
     case: cases["drone-swarm"],
-    featured: 3,
+    featured: 5,
     category: "robotics",
     metric: "O'Hern Lab · Yale",
     description:
@@ -342,7 +342,7 @@ export const projects = [
     year: 2026,
     cover: { img: "/work/yais.jpg", alt: "Yale Africa Innovation Symposium homepage", host: "yaleafricainnovation.org" },
     case: cases["yais-platform"],
-    featured: 1,
+    featured: 2,
     category: "product",
     metric: "Ticket sales live",
     description:
@@ -473,7 +473,7 @@ export const building = [
   { tag: "YAIS", slug: "yais-platform", text: "Ticket sales for YAIS V are open: keeping registration, payments and receipts steady through Early Bird." },
   { tag: "YMAU", slug: "ymau-registration-desk", text: "Running the YMAU VI registration platform as 6,000+ delegates sign up: payments, financial aid review, and keeping the database fast under load." },
   { tag: "Mars Rover", slug: "mars-rover-autonomy", text: "Getting the rover's first drive under its own code as the chassis comes together, and longer routes for the two narrow hills on the competition site." },
-  { tag: "BENMP", slug: "benmp-partner-platform", text: "Keeping the partner data trustworthy: reconciled 18,000+ live records against the 26,000-record archive after admins questioned the count." },
+  { tag: "BENMP", slug: "benmp-partner-platform", text: "Keeping the partner data trustworthy: reconciled every live record against the 26,000-record archive after admins questioned the count." },
   { tag: "muSim", org: "Saxena Lab", text: "Generalizing the lab's reinforcement-learning controllers for musculoskeletal models to new bodies, and making the code modular and faster to train." },
 ];
 
@@ -502,9 +502,9 @@ export const achievements = [
 ];
 
 export const skills = [
-  { title: "Languages", items: ["Python", "Java", "JavaScript/TypeScript", "C++", "C", "Rust"] },
-  { title: "Frameworks & Libraries", items: ["React", "Next.js", "React Native", "FastAPI", "Flask", "Spring Boot", "PyTorch", "Anthropic SDK", "ROS 2"] },
-  { title: "Tools", items: ["PostgreSQL", "Supabase", "Redis", "Docker", "Git", "CI/CD", "Linux", "Hugging Face", "Claude Code", "Cursor"] },
+  { title: "Languages", items: ["Python", "TypeScript/JavaScript", "Rust", "C++", "C", "SQL"] },
+  { title: "ML & Robotics", items: ["PyTorch", "JAX", "Hugging Face (PEFT)", "ROS 2", "Nav2", "MuJoCo", "Gazebo", "EKF-SLAM"] },
+  { title: "Web & Infrastructure", items: ["Next.js", "FastAPI", "PostgreSQL", "Supabase", "Redis", "Stripe", "Tauri", "Docker", "Linux", "GitHub Actions"] },
 ];
 
 export const education = [

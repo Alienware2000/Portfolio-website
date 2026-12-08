@@ -233,14 +233,19 @@ export default function ParticlesBackground() {
     };
 
     // Draws one frame; integrates motion only when dt > 0
+    // Particles belong to the hero: they fade out over the first screen so they never sit behind body text
+    const heroFade = () => Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.8));
+
     const render = (dt) => {
       ctx.clearRect(0, 0, state.width, state.height);
+      ctx.globalAlpha = 0.75 * heroFade();
       const parts = particlesRef.current;
       const linkDist2 = state.linkDist * state.linkDist;
       if (!prefersReduced && dt > 0) {
         for (let i = 0; i < parts.length; i++) integrate(parts[i], dt);
       }
       drawLinksAndNodes(parts, linkDist2);
+      ctx.globalAlpha = 1;
     };
 
     const loop = (ts) => {
@@ -275,7 +280,7 @@ export default function ParticlesBackground() {
       !document.hidden &&
       !pausedRef.current &&
       document.documentElement.dataset.overlay !== "open" &&
-      window.scrollY < window.innerHeight * 1.5;
+      heroFade() > 0;
 
     // Guarded so resize, pageshow, scroll, and overlay events can never stack loops
     const start = () => {
@@ -287,7 +292,11 @@ export default function ParticlesBackground() {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
-    const sync = () => (shouldRun() ? start() : stop());
+    const sync = () => {
+      if (shouldRun()) return start();
+      stop();
+      render(0);
+    };
 
     const drawLinksAndNodes = (parts, linkDist2) => {
       // Draw links

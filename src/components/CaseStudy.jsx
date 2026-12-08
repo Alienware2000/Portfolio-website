@@ -166,7 +166,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {c.results.map((r) => (
               <li key={r.label} className="border-l-2 border-ember pl-4">
-                <p className="stat-value font-mono text-2xl font-semibold">{r.value}</p>
+                <p className={`stat-value whitespace-nowrap font-mono font-semibold ${r.value.length > 9 ? "text-lg" : "text-2xl"}`}>{r.value}</p>
                 <p className="mt-1 text-sm text-mute">{r.label}</p>
               </li>
             ))}

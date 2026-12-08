@@ -44,12 +44,12 @@ export default function Media({ project, eager = false, full = false, badge = nu
 
   return (
     <div ref={ref} className="media-frame">
-      <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+      <div className="flex h-10 items-center gap-1.5 border-b border-line px-3">
         <span className="h-2 w-2 rounded-full bg-line" aria-hidden="true" />
         <span className="h-2 w-2 rounded-full bg-line" aria-hidden="true" />
         <span className="h-2 w-2 rounded-full bg-line" aria-hidden="true" />
         <span className="ml-2 min-w-0 truncate font-mono text-[11px] text-mute">{host}</span>
-        {badge && <span className="ml-auto shrink-0 pl-3">{badge}</span>}
+        {badge && <span className="ml-auto shrink-0 pl-3 leading-none">{badge}</span>}
       </div>
       {/* On cards the cover is a picture: inert, so its buttons can't be tabbed to or announced */}
       <div className="relative aspect-[16/10] overflow-hidden bg-black" inert={!full}>
@@ -69,7 +69,7 @@ export default function Media({ project, eager = false, full = false, badge = nu
             muted
             loop
             playsInline
-            preload="metadata"
+            preload={full ? "metadata" : "none"}
             poster={cover.img}
             aria-label={cover.alt}
           >

@@ -9,8 +9,8 @@ export default function Awards() {
     <section id="awards" className="py-16">
       <SectionHeading id="awards" title="Awards" />
       <ul className="grid gap-4 sm:grid-cols-2">
-        {wins.map((a) => (
-          <li key={a.title + a.event} className="panel flex items-center gap-4 p-4">
+        {wins.map((a, i) => (
+          <li key={a.title + a.event} className={`panel flex items-center gap-4 p-4 ${i === 0 && wins.length % 2 ? "sm:col-span-2" : ""}`}>
             <Trophy size={22} className="shrink-0 text-gold" aria-hidden="true" />
             <div className="min-w-0">
               <p className="font-semibold text-gold">{a.title}</p>

@@ -36,7 +36,7 @@ export default function Hud({ onResume, inert }) {
                 active === s.id ? "bg-raised text-ember" : "text-mute hover:text-ink"
               }`}
             >
-              <span aria-hidden="true" className="mr-1 hidden text-line lg:inline">{i + 1}</span>
+              <span aria-hidden="true" className="mr-1 hidden text-mute lg:inline">{i + 1}</span>
               {s.label}
             </a>
           ))}

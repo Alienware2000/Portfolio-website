@@ -73,9 +73,9 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Built the rover's autonomy in ROS 2 (route planning, path following, camera-guided final approach, mission runner) and a MuJoCo simulator that runs the same code; whole two-target missions went from 33 to 64 of 80 passes.",
-      "Tested it on survey data of the real competition site: 1,807 of 1,811 routes arrived across 225 tiles, and rule-based missions stopped within 0.9 m of the target post in 23 of 24 runs.",
-      "Built a test harness with a strict referee and same-seed old-vs-new comparisons, and used it to trace a slow-speed failure to the camera counting one view many times, raising passes from 1 to 16 of 20.",
+      "Built the rover's autonomy in ROS 2 (route planning, path following, camera-guided final approach, mission runner) and a MuJoCo simulator that runs that same code on survey data of the real competition site.",
+      "Tested it across the site: 1,807 of 1,811 routes arrived over 225 tiles, and long-route planning took the hardest fair mission from 1 of 3 to 3 of 3, stopping within 0.87 m of the post.",
+      "Built a test harness with a strict referee, same-seed old-vs-new comparisons, and a fairness check that flags impossible courses; used it to trace a slow-speed failure to the camera counting one view many times, raising passes from 1 to 16 of 20.",
       "Used the simulator to settle the camera mount (hard tests from 60 to 79 of 80), which the mechanical team adopted, and merged 70+ pull requests as Autonomy Lead.",
     ],
     stack: ["ROS 2", "Python", "MuJoCo", "Path planning", "Docker", "GitHub Actions"],
@@ -258,7 +258,7 @@ export const projects = [
     category: "robotics",
     metric: "URC 2027 · Autonomy Lead",
     description:
-      "Autonomy for Yale's Mars rover: planning, driving and mission code in ROS 2, and a MuJoCo simulator that runs that same code on survey data of the real competition site. 1,807 of 1,811 routes arrived across the site, and whole missions went from 33 to 64 of 80 passes.",
+      "Autonomy for Yale's Mars rover: planning, driving and mission code in ROS 2, and a MuJoCo simulator that runs that same code on survey data of the real competition site. 1,807 of 1,811 routes arrived across the site, and long-route planning took the hardest fair mission from 1 of 3 to 3 of 3.",
     tags: ["ROS 2", "Python", "MuJoCo", "Path planning", "Simulation"],
   },
   {
@@ -470,10 +470,10 @@ export const projects = [
 // Update the list and `updated` whenever the work changes; agents read `updated` as "current as of".
 export const updated = "2026-11-20";
 export const building = [
-  { tag: "Drone swarm", slug: "drone-swarm", text: "Teaching the drone walls, rooms and doorways, and a real stop at the goal, then fixing the multi-drone planner ahead of a first real flight." },
+  { tag: "Drone swarm", slug: "drone-swarm", text: "Training the drone in building floors with walls, rooms and doorways, where lidar now corrects its drift; then a first flight on a real Crazyflie." },
   { tag: "YAIS", slug: "yais-platform", text: "Ticket sales for YAIS V are open: keeping registration, payments and receipts steady through Early Bird." },
   { tag: "YMAU", slug: "ymau-registration-desk", text: "Running the YMAU VI registration platform as 6,000+ delegates sign up: payments, financial aid review, and keeping the database fast under load." },
-  { tag: "Mars Rover", slug: "mars-rover-autonomy", text: "Getting the rover's first drive under its own code as the chassis comes together, and longer routes for the two narrow hills on the competition site." },
+  { tag: "Mars Rover", slug: "mars-rover-autonomy", text: "A fixed benchmark of 36 fair missions on 12 hills of the competition site, half held out, then the rover's first drive under its own code." },
   { tag: "BENMP", slug: "benmp-partner-platform", text: "Keeping the partner data trustworthy: reconciled every live record against the 26,000-record archive after admins questioned the count." },
   { tag: "muSim", org: "Saxena Lab", text: "Generalizing the lab's reinforcement-learning controllers for musculoskeletal models to new bodies, and making the code modular and faster to train." },
 ];

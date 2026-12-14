@@ -11,7 +11,7 @@ npm ci
 npm run dev -- --host localhost --port 5177
 ```
 
-Open [the portfolio](http://localhost:5177/). Use **⌘K** or **Ctrl+K** to search projects, roles, article text and blueprint components. **1–7** jump between sections and **Escape** dismisses a viewer. The intro skips on input, reduced motion or a deep link to another section. Both `/` and `/#top` play the opening. [Open the drawing board](http://localhost:5177/#now) or [browse all engineering notes](http://localhost:5177/#notes).
+Open [the portfolio](http://localhost:5177/). Use **⌘K** or **Ctrl+K** to search projects, roles, article text, blueprint components and steps. **1–7** jump between sections and **Escape** dismisses a viewer. The intro skips on input, reduced motion or a deep link to another section. Both `/` and `/#top` play the opening. [Open the drawing board](http://localhost:5177/#now) or [browse all engineering notes](http://localhost:5177/#notes).
 
 Tap the robot or press **Enter** to say hello. Drag or use the arrow keys to rotate it. Double-click or press **Home** to reset its pose. The replay arrow restarts the sunrise, including a one-time replay with reduced motion enabled. A single frame clock drives the sunrise, robot, progress bar and reveal. Browsers without WebGL play a transparent sequence of the same robot, then show the engineering notes button.
 
@@ -33,7 +33,7 @@ Progress notes leave the article and its measurements intact. When an experiment
 | --- | --- |
 | Headline, internships, project status, awards, links and availability | `src/data/profile.js` |
 | Article registry, ordered chapters, results, status and diagrams | `src/data/cases.js` and `src/data/studies/<slug>.js` |
-| Reader and interactive blueprints | `src/components/CaseStudy.jsx` and `src/components/ArchDiagram.jsx` |
+| Reader and interactive blueprints | `src/components/CaseStudy.jsx`, `src/components/ArchDiagram.jsx` and `src/components/blueprint/` |
 | Rover, drone and article illustrations | `src/components/DrawingBoard.jsx`, `RoverSketch.jsx`, `DroneSketch.jsx` and `StudyExperiment.jsx` |
 | Robot, vines, courier and camera | `src/components/probe.js`, `foliage.js`, `courier.js` and `Sculpture.jsx` |
 | Sunrise, landscape and greenhouse | `src/components/Sky.jsx`, `valley.js`, `sunrise.js` and `nursery.js` |
@@ -57,7 +57,17 @@ Start with `src/data/studies/eli.js` and register the new file in `src/data/case
 - Give readers the result, your role, the date range and the limits of the evidence up front. Use `ongoing: true` for current work. The project’s `stage` describes how far it has shipped.
 - The `challenge` chapter is also an engineering note. Lead with a concrete question and the observation that made it interesting. The `solution`, `architecture`, `decisions` and `status` chapters can have project-specific titles. Include extra chapters wherever the story needs them.
 - A section can include a comparison table, footage, an interactive example or a link into a public repository. Use a GitHub permalink to a specific commit so line references stay accurate. Label sample data, simulation and actual deployment results separately.
-- For the architecture chapter, describe the system in plain language before the diagram. List `blueprint.nodes` in walkthrough order. Give each a short `label`, `tech` and `detail`. Use `mine: true` for parts you worked on and write a short `blueprint.ownership` summary of your contribution. Label each directed edge with the data that flows across it.
+
+### Build a blueprint
+
+The architecture chapter opens with an illustrated example. It plays once when the drawing and playback controls come into view. With reduced motion, it waits for **Play**. Drag the slider to follow a signal, or focus it and use the arrow keys to step, **Space** to pause or resume and **Home** to return to the overview. Select any part for its inputs and outputs. **My work** highlights the components you worked on.
+
+- Start with a concrete example in `blueprint.example` and a short heading in `trace`. Explain the design decisions in the chapter text below the diagram.
+- List `blueprint.nodes` in inspection order. Give each a short `label`, `tech`, `detail` and a `sketch` key from `src/components/blueprint/Sketch.jsx`. A drawing takes a progress value `t` from 0 to 1. Its resting pose is 1.
+- Mark the parts you worked on with `mine: true` and summarize your contribution in `blueprint.ownership`.
+- Give each directed edge a unique `label` naming the data it carries. If a result travels back along the same connection, give the edge a `reply` label too. See `intentionality.js` for an example.
+- Write one `flow` step per exchange. Each step has a short `title`, one or two sentences of `detail` and a `via` array of labels. Use each label once, including replies. Put simultaneous inputs together, as in `via: ["motion", "clearance"]` in the drone study.
+- **Copy link** shares the current step. [The drone’s fourth step](http://localhost:5177/work/drone-swarm?step=4#architecture) opens paused where both signals reach the brake. Keep step order stable when updating the story. Static HTML and Markdown include the same ordered explanation.
 - Keep component IDs stable. Selecting a part updates the share link, for example `/work/drone-swarm?component=brake#architecture`. The `mine` ID is reserved for the My work view.
 - `grid` has three cells per row and `narrow` has two. Separate IDs with spaces. A period leaves a cell empty. Include each component exactly once on each layout and place connected components in adjacent cells, including diagonals.
 
@@ -72,6 +82,6 @@ npm run test:browser
 - **cards** launches a temporary local Vite server and uses Chrome to regenerate 1200 × 630 images in `public/og/`. Run this after changing titles, preview copy or demo artwork.
 - Run `node scripts/render-wake.mjs` after changing the robot or its opening poses. It renders the transparent fallback in `public/images/wake/` using the same model and light rig as the live shot. Browsers with WebGL skip those files.
 - **verify** lints, builds and checks project data, internal links, share cards, diagrams, SEO metadata and generated HTML, Markdown and JSON.
-- **test:browser** runs against the built site using local Chrome. It checks the intro, reduced motion, the fallback without WebGL, direct chapter links, keyboard navigation, the index, mobile layouts, demo interactions and automated accessibility rules. For another installed Chromium channel set `CHROME_CHANNEL`.
+- **test:browser** runs against the built site using local Chrome. It checks the intro, reduced motion, the fallback without WebGL, direct chapter links, keyboard navigation, the index, mobile layouts, demo interactions and automated accessibility rules. It also checks each blueprint step, signal direction, playback, scrubbing and shared links. For another installed Chromium channel set `CHROME_CHANNEL`.
 
 The Vite plugin serves `/llms.txt`, `/llms-full.txt`, `/resume.md`, `/resume.json`, `/work/<slug>.md`, `/sitemap.xml` and `/robots.txt` in development and writes them to `dist/` at build time. The site never reads local chat history or requires a GitHub account.

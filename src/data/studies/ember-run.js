@@ -49,11 +49,39 @@ export default {
         caption:
           "The recorder takes a sample after the physics step. The ghost can replay a position without trying to reproduce a collision.",
         trace: "Follow one jump",
-        grid: ["input player data", "audio scene record", ". . ghost"],
+        example:
+          "Make a jump on your fastest run, then race it again. Watch which parts of the game the ghost actually needs.",
+        flow: [
+          {
+            via: ["jump"],
+            title: "Catch the key press",
+            detail: "A short input buffer lets a jump pressed just before landing still count.",
+          },
+          {
+            via: ["level", "motion"],
+            title: "Resolve the landing",
+            detail:
+              "Phaser combines the character’s motion with the platforms in the level to find the landing position.",
+          },
+          {
+            via: ["pose", "cues"],
+            title: "Save the pose and play the sound",
+            detail:
+              "The recorder samples the player’s position and pose. Live game events trigger the sound effects separately.",
+          },
+          {
+            via: ["best run"],
+            title: "Race the saved jump",
+            detail:
+              "On the next attempt the ghost follows the best run’s recorded positions, skipping a second physics simulation.",
+          },
+        ],
+        grid: ["input player data", "audio scene .", ". record ghost"],
         narrow: ["input player", "audio scene", "data record", ". ghost"],
         nodes: [
           {
             id: "input",
+            sketch: "keyboard",
             label: "Keyboard",
             tech: "Buffered input",
             detail:
@@ -61,6 +89,7 @@ export default {
           },
           {
             id: "player",
+            sketch: "jump",
             label: "Movement",
             tech: "Flow meter",
             mine: true,
@@ -69,6 +98,7 @@ export default {
           },
           {
             id: "data",
+            sketch: "platforms",
             label: "Levels and kits",
             tech: "Game data",
             mine: true,
@@ -77,6 +107,7 @@ export default {
           },
           {
             id: "scene",
+            sketch: "scene",
             label: "Game scene",
             tech: "Phaser Arcade",
             mine: true,
@@ -85,6 +116,7 @@ export default {
           },
           {
             id: "record",
+            sketch: "reel",
             label: "Run recorder",
             tech: "50 ms intervals",
             mine: true,
@@ -93,6 +125,7 @@ export default {
           },
           {
             id: "ghost",
+            sketch: "ghost",
             label: "Ghost player",
             tech: "Saved samples",
             mine: true,
@@ -101,6 +134,7 @@ export default {
           },
           {
             id: "audio",
+            sketch: "speaker",
             label: "Synthesized audio",
             tech: "Web Audio",
             mine: true,

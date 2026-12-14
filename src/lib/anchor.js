@@ -13,11 +13,13 @@ export function focusIndex(event) {
 
 // Keep the chapter as a real fragment for browsers without JavaScript.
 // A component is only meaningful within the architecture chapter.
-export function studyAddress(chapter, component) {
+export function studyAddress(chapter, component, step) {
   const url = new URL(window.location.href);
   url.hash = chapter || "";
   if (chapter === "architecture" && component) url.searchParams.set("component", component);
   else url.searchParams.delete("component");
+  if (chapter === "architecture" && !component && step) url.searchParams.set("step", step);
+  else url.searchParams.delete("step");
   return url.href;
 }
 
@@ -35,7 +37,9 @@ export function frameBlueprint(panel, instant = false) {
   const options = [paper, chart, node].filter(Boolean).map((el) => el.getBoundingClientRect().top);
   // On short screens keep the selected part and its text together even if
   // the last row of connections has to stay below the fold.
-  const textEnd = panel.querySelector("p")?.getBoundingClientRect().bottom ?? bottom;
+  const textEnd =
+    panel.querySelector('.flow-notes [aria-hidden="false"] p, #part-description > p')?.getBoundingClientRect()
+      .bottom ?? bottom;
   const fits = (limit) => options.find((y) => limit - y <= end - start);
   const first = fits(bottom) ?? fits(textEnd) ?? top;
   const delta = Math.min(first - start, Math.max(0, bottom - end));
@@ -57,8 +61,10 @@ export function alignInitialAnchor(container) {
   const align = () => {
     if (signal.aborted) return;
     target.scrollIntoView({ block: "start", behavior: "instant" });
-    if (target.id === "architecture")
-      frameBlueprint(target.querySelector('.connections[data-active="true"]'), true);
+    if (target.id === "architecture") {
+      const step = new URLSearchParams(location.search).has("step");
+      frameBlueprint(target.querySelector(step ? ".connections" : '.connections[data-active="true"]'), true);
+    }
   };
   const observer = new ResizeObserver(align);
   const stop = () => {

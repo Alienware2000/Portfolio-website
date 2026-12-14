@@ -51,11 +51,50 @@ export default {
         caption:
           "The ticket record survives an email failure. Staff can check a purchase while the receipt waits for another delivery attempt.",
         trace: "Trace a ticket",
+        example:
+          "A visitor buys a ticket. Follow the reservation through payment, email delivery and the scan at the door.",
+        flow: [
+          {
+            via: ["details"],
+            title: "Reserve the place",
+            detail:
+              "The visitor verifies their email and chooses tickets. The server checks eligibility and fixes the price.",
+          },
+          {
+            via: ["order"],
+            title: "Collect payment",
+            detail: "The reservation supplies the reviewed amount to Stripe Checkout.",
+          },
+          {
+            via: ["event"],
+            title: "Verify the payment",
+            detail:
+              "A signed event from Stripe gives the server evidence of payment, even if the visitor closes the tab.",
+          },
+          {
+            via: ["purchase"],
+            title: "Issue one ticket",
+            detail:
+              "Fulfillment matches the payment to the reservation. A repeated event can’t create a second purchase.",
+          },
+          {
+            via: ["pass"],
+            title: "Queue the receipt",
+            detail: "A worker sends the pass by email. A delivery delay leaves the paid ticket on record.",
+          },
+          {
+            via: ["access"],
+            title: "Scan at the door",
+            detail:
+              "The scanner checks the signed pass against current access, so staff can catch a refunded ticket.",
+          },
+        ],
         grid: ["reg api stripe", "staff db fulfill", ". mail ."],
         narrow: ["reg api", "fulfill stripe", "db mail", "staff ."],
         nodes: [
           {
             id: "reg",
+            sketch: "form",
             label: "Registration",
             tech: "Email verification",
             mine: true,
@@ -64,6 +103,7 @@ export default {
           },
           {
             id: "api",
+            sketch: "reservation",
             label: "Reservation",
             tech: "Next.js",
             mine: true,
@@ -72,6 +112,7 @@ export default {
           },
           {
             id: "stripe",
+            sketch: "payment",
             label: "Checkout",
             tech: "Stripe",
             detail:
@@ -79,6 +120,7 @@ export default {
           },
           {
             id: "fulfill",
+            sketch: "receipt",
             label: "Fulfillment",
             tech: "Events · retries",
             mine: true,
@@ -87,6 +129,7 @@ export default {
           },
           {
             id: "db",
+            sketch: "records",
             label: "Ticket records",
             tech: "Postgres",
             mine: true,
@@ -95,6 +138,7 @@ export default {
           },
           {
             id: "mail",
+            sketch: "mail",
             label: "Receipt queue",
             tech: "PDF · email",
             mine: true,
@@ -103,6 +147,7 @@ export default {
           },
           {
             id: "staff",
+            sketch: "scanner",
             label: "Check-in desk",
             tech: "Phone scanner",
             mine: true,

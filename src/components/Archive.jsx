@@ -24,6 +24,8 @@ function chapterIndex(project) {
       ...(s.blueprint?.nodes || []).map((n) => [n.label, n.tech, n.detail].join(" · ")),
       ...(s.media || []).map((m) => m.caption),
       s.comparison?.summary,
+      s.blueprint?.example,
+      ...(s.blueprint?.flow || []).map((step) => [step.title, step.detail].join(" · ")),
       s.blueprint?.ownership,
       s.blueprint?.caption,
       ...(s.id === "status" && progress ? [progress, ...progress.previous].map((e) => e.text) : []),
@@ -60,6 +62,12 @@ function showChapter(entry, terms) {
       title: node.label,
       body: [node.detail],
     };
+  }
+  const steps = entry.project.case.arch.flow;
+  const index = steps.findIndex((s) => s.title.toLowerCase() === query);
+  if (index !== -1) {
+    const step = steps[index];
+    return { ...entry, chapter: "architecture", step: index + 1, title: step.title, body: [step.detail] };
   }
   const score = (text) => terms.filter((t) => text.includes(t)).length;
   const best = entry.chapters.reduce((a, b) => (score(a.index) >= score(b.index) ? a : b));
@@ -125,12 +133,17 @@ const records = [
     .toLowerCase(),
 }));
 
-function Links({ p, preview, note, chapter, component }) {
+function Links({ p, preview, note, chapter, component, step }) {
   if (!p) return null;
   return (
     <div className="index-links">
       {p.case && (
-        <StudyLink slug={p.slug} chapter={chapter || (note ? "challenge" : undefined)} component={component}>
+        <StudyLink
+          slug={p.slug}
+          chapter={chapter || (note ? "challenge" : undefined)}
+          component={component}
+          step={step}
+        >
           {note ? "Read in context" : "Case study"} <ArrowUpRight size={15} />
         </StudyLink>
       )}
@@ -175,7 +188,15 @@ export default function Archive() {
           /prototype|experiment|development/i.test(record.project.stage))) &&
       terms.every((word) => record.index.includes(word)),
   );
-  const rows = (all ? matching : matching.slice(0, SHOWN)).map((row) => showChapter(row, terms));
+  // Rank exact matches before truncating. A short step title like "Check
+  // the turn" would otherwise lose to unrelated mentions of "return".
+  const phrase = terms.join(" ");
+  const ranked = phrase ? matching.map((row) => showChapter(row, terms)) : matching;
+  if (phrase) {
+    const rank = (row) => (row.title.toLowerCase() === phrase ? 2 : Number(row.index.includes(phrase)));
+    ranked.sort((a, b) => rank(b) - rank(a));
+  }
+  const rows = all ? ranked : ranked.slice(0, SHOWN);
   function reset() {
     leaveNotes();
     setKind("All");
@@ -270,7 +291,7 @@ export default function Archive() {
       </div>
       <div className="index-rows">
         {rows.map((row) => (
-          <details key={row.kind + (row.kind === NOTES ? row.project.slug : row.title)}>
+          <details key={row.kind + (row.kind === NOTES ? row.project.slug + row.title : row.title)}>
             <summary>
               <span>{row.year}</span>
               <h3>{row.title}</h3>
@@ -315,6 +336,7 @@ export default function Archive() {
                 note={row.kind === NOTES}
                 chapter={row.chapter}
                 component={row.component}
+                step={row.step}
                 preview={setPreview}
               />
             </div>

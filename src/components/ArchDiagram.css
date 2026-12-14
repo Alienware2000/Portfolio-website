@@ -68,26 +68,20 @@
   color: #4a647b;
   box-shadow: none;
 }
-.system-print button.part[aria-pressed="true"],
-.system-print button.part:focus-visible {
-  color: white;
-  background: #124888;
-  box-shadow: 2px 2px #579fd8;
-  border-color: #124888;
+.arch {
+  --signal: #007966;
+  --ink-art: #113f75;
+  --paper-art: #fcfeff;
+  --thin: #80aed8;
+  --line: #306fb4;
+  --wash: #d4eaff;
+  --shade: #86b9ec;
 }
-.system-print button[aria-pressed="true"] small,
-.system-print button:focus-visible small {
-  color: #d3f4ff;
+.arch .blue-paper {
+  box-shadow: 3px 4px #c2dbea;
 }
-.system-print.vertical .part {
-  gap: 1.2cqw;
-  padding-inline: 1.5cqw;
-}
-.vertical .part b {
-  font-size: clamp(12px, 3.95cqw, 16px);
-}
-.vertical .part small {
-  font-size: clamp(10px, 3.1cqw, 13px);
+.arch .board-head [role="group"] {
+  gap: 7px;
 }
 .arch .board-head button {
   display: flex;
@@ -95,56 +89,302 @@
   gap: 8px;
   border: 1px solid #93b5d9;
 }
-.arch .ownership i {
-  width: 13px;
-  height: 13px;
-  border: 1px solid #3266b8;
-  border-left: 3px solid #3266b8;
-  background: #d9ebff;
+.arch .board-head .trace-start {
+  border-color: transparent;
+}
+.arch .ownership i,
+.arch .own b::before {
+  content: "";
+  background: #2664b4;
+  width: 7px;
+  height: 7px;
+}
+.arch .own b::before {
+  position: absolute;
+  top: 0.37em;
+  left: -0.77em;
+  width: 0.4em;
+  height: 0.4em;
 }
 .arch .ownership[aria-pressed="true"] {
   color: white;
   background: var(--drafting-blue);
 }
-.arch[data-component="mine"] .part.own {
-  border-color: #174da1;
-  background: #c4e2ff;
-  box-shadow:
-    inset 4px 0 #164fa6,
-    0 2px #6b9fce;
-}
-.arch[data-component="mine"] .part.own:focus-visible {
-  background: #124888;
-}
-
-.arch .system-print b {
-  font-size: clamp(13px, 2.05cqw, 18px);
-}
-.arch .system-print small {
-  font-size: clamp(11px, 1.57cqw, 14px);
-  letter-spacing: -0.025em;
-}
-.arch .system-print.vertical b {
-  font-size: clamp(12px, 4.1cqw, 17px);
-}
-.arch .system-print.vertical small {
-  font-size: clamp(11px, 3.25cqw, 14px);
+.arch .ownership[aria-pressed="true"] i {
+  background: #a5e6ff;
 }
 .arch .traces text {
   font: 600 15px var(--body);
 }
-.arch .part:hover {
-  border-color: #1248bd;
-}
 .arch .traces .dim {
-  opacity: 0.4;
+  opacity: 1;
 }
-.arch .part.dim {
-  color: #53687a;
+.arch .traces .dim text {
+  fill: #3d6184;
+}
+.arch .traces .dim :is(path, circle) {
+  opacity: 0.67;
+}
+.arch .traces .sending .arch-wire {
+  stroke: var(--signal);
+  stroke-width: 3;
+}
+.arch .traces :is(.sending, .live) text {
+  fill: #006757;
+  font-weight: 700;
+}
+.arch .system-print .part {
+  --ticks: transparent;
+  gap: 0.38cqw;
+  color: var(--ink);
+  padding: 0 0 0.5cqw;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.arch .system-print .part::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --edge: linear-gradient(var(--ticks), var(--ticks));
+  background:
+    var(--edge) left top,
+    var(--edge) right top,
+    var(--edge) left bottom,
+    var(--edge) right bottom,
+    var(--edge) left top,
+    var(--edge) right top,
+    var(--edge) left bottom,
+    var(--edge) right bottom;
+  background-repeat: no-repeat;
+  background-size:
+    10px 2px,
+    10px 2px,
+    10px 2px,
+    10px 2px,
+    2px 10px,
+    2px 10px,
+    2px 10px,
+    2px 10px;
+}
+.arch .system-print b {
+  position: relative;
+  font-size: clamp(13px, 1.94cqw, 17px);
+  max-width: 96%;
+}
+.arch .system-print small {
+  font-size: clamp(11px, 1.5cqw, 13px);
+  letter-spacing: -0.025em;
+}
+.arch .sketch-holder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 61%;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.part-art {
+  height: 100%;
+  width: auto;
+  max-width: 72%;
+  overflow: visible;
+}
+.arch .system-print.vertical {
+  max-height: var(--print-height);
+}
+.arch .vertical .part {
+  gap: 0.7cqw;
+}
+.arch .vertical .part b {
+  font-size: clamp(12px, 3.73cqw, 16px);
+}
+.arch .vertical .part small {
+  font-size: clamp(10px, 2.96cqw, 13px);
+}
+.arch .vertical .sketch-holder {
+  height: 57%;
+}
+.arch .system-print .own b {
+  max-width: 91%;
+}
+.arch .system-print.vertical .own b {
+  max-width: 90%;
+}
+.arch .part.dim .part-art {
+  opacity: 0.72;
+}
+.arch .part.dim b {
+  color: #3b5877;
+}
+.arch .part[data-flow="sender"],
+.arch[data-component="mine"] .part.own {
+  --ticks: #3e77b6;
+  background-color: #d5eaff99;
+}
+.arch .part[data-flow="receiver"] {
+  --ticks: var(--signal);
+  background-color: #c3f4ea88;
+}
+.arch .part[data-flow="receiver"] b {
+  color: #005849;
+}
+@media (hover: hover) {
+  .arch .system-print .part:hover {
+    --ticks: #2363ac;
+    background-color: #dceeff;
+  }
+  .arch .part:hover .part-art {
+    opacity: 1;
+  }
+}
+.arch .system-print .part:is([aria-pressed="true"], :focus-visible) {
+  --ticks: #13519f;
+  color: var(--ink);
+  background: #d6ebff;
+  box-shadow: inset 0 0 0 1px #90b7e2;
+}
+.arch .part:is([aria-pressed="true"], :focus-visible) b {
+  color: #103d75;
+}
+.arch .part:is([aria-pressed="true"], :focus-visible) .part-art {
+  opacity: 1;
 }
 .arch .part:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* A single transport for the whole drawing, using the rover's scrubber. */
+.rover-scrub.flow-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  color: #134881;
+  border-bottom: 1px solid var(--drafting-line);
+}
+.flow-tools button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 36px;
+  border: 1px solid #91b7da;
+}
+.flow-tools .play-flow {
+  width: 105px;
+  flex: none;
+  background: var(--drafting-blue);
+  color: white;
+  border-color: var(--drafting-blue);
+  gap: 8px;
+}
+.flow-tools .play-flow:hover {
+  background: #123974;
+}
+.flow-tools .counter {
+  font: 500 13px var(--mono);
+  white-space: nowrap;
+}
+.flow-skip {
+  display: flex;
+}
+.flow-skip button {
+  background: white;
+  width: 38px;
+}
+.flow-skip button + button {
+  margin-left: -1px;
+}
+.flow-skip button[aria-disabled="true"] {
+  color: #7793ae;
+  cursor: default;
+}
+.flow-skip button[aria-disabled="false"]:hover {
+  background: var(--wash);
+}
+.flow-tools button:focus-visible {
+  z-index: 1;
+}
+.timeline {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.timeline input {
+  display: block;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.time-marks {
+  position: absolute;
+  inset: 50% 8px auto;
+  pointer-events: none;
+}
+.time-marks i {
+  position: absolute;
+  width: 2px;
+  height: 12px;
+  background: #81aed9;
+  transform: translate(-50%, -50%);
+}
+.flow-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.flow-notes > div {
+  grid-area: 1/1;
+}
+.flow-notes > [aria-hidden="true"] {
+  visibility: hidden;
+}
+.flow-notes b {
+  display: block;
+  color: #0b3b76;
+  font: 600 19px/1.28 var(--body);
+  margin: 0 0 5px;
+}
+.arch .connections[data-active="false"] {
+  align-items: flex-start;
+  border-top: none;
+  gap: 20px;
+  padding-block: 16px;
+}
+@media (max-width: 680px) {
+  .rover-scrub.flow-tools {
+    gap: 9px;
+    padding: 6px 10px;
+  }
+  .flow-tools .counter {
+    font-size: 11px;
+  }
+  .flow-tools .play-flow {
+    width: 38px;
+  }
+  .flow-tools .play-flow span {
+    display: none;
+  }
+  .flow-skip button {
+    width: 35px;
+  }
+  .flow-notes b {
+    font-size: 17px;
+  }
+  .arch .connections[data-active="false"] {
+    display: grid;
+    gap: 6px;
+    padding-block: 12px;
+  }
+  .arch .board-head [role="group"] {
+    gap: 2px;
+  }
+  .arch .board-head button {
+    gap: 6px;
+    padding: 7px 8px;
+  }
 }
 .connections {
   position: relative;
@@ -221,11 +461,7 @@
   color: #95aac4;
   cursor: default;
 }
-.trace-controls button.trace-start {
-  gap: 7px;
-  padding: 0 13px;
-  width: auto;
-}
+
 .trace-controls button:not([aria-disabled="true"]):hover {
   background: #e2f2ff;
   color: var(--accent);
@@ -254,6 +490,20 @@
   line-height: 1.6;
   color: var(--muted);
   margin-top: 14px;
+}
+.chapters #architecture .arch {
+  margin: 0 0 20px;
+}
+.chapters #architecture h2 {
+  margin-bottom: 18px;
+}
+.chapters #architecture .arch + p {
+  margin-top: 0;
+}
+@media (max-width: 420px) {
+  .chapters #architecture h2 {
+    margin-bottom: 14px;
+  }
 }
 @media (max-width: 680px) {
   .connections {
@@ -290,6 +540,12 @@
   }
 }
 @media (max-width: 360px) {
+  .arch .board-head .trace-start svg {
+    display: none;
+  }
+  .arch .part.own b::before {
+    left: -0.53em;
+  }
   .arch .board-head button {
     padding: 6px;
     font-size: 12px;
@@ -360,7 +616,8 @@
     animation: send-signal 1.2s linear;
   }
   .system-print .part,
-  .traces g {
+  .traces g,
+  .part-art {
     transition:
       color 0.18s,
       border-color 0.18s,

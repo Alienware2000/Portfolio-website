@@ -52,11 +52,48 @@ export default {
         caption:
           "Staff can review an application once it has been submitted. A saved draft stays with the applicant.",
         trace: "Follow an application",
+        example:
+          "A delegate returns to a saved application. Follow the documents, registration and payment through to the staff desk.",
+        flow: [
+          {
+            via: ["session"],
+            title: "Resume an application",
+            detail: "A sign-in link opens a session so the delegate can pick up the saved form.",
+          },
+          {
+            via: ["files"],
+            title: "Upload a document",
+            detail: "The portal sends the file to storage. Access rules control who can open it.",
+          },
+          {
+            via: ["forms"],
+            title: "Submit the form",
+            detail:
+              "The portal saves the submitted application. Staff reviews exclude forms still marked as drafts.",
+          },
+          {
+            via: ["order"],
+            title: "Start checkout",
+            detail: "When the delegate is ready to pay, the portal opens a checkout for the registration.",
+          },
+          {
+            via: ["payment"],
+            title: "Match the payment",
+            detail:
+              "A signed Stripe event links the payment to the correct individual or group registration.",
+          },
+          {
+            via: ["updates"],
+            title: "Refresh the staff view",
+            detail: "A change to the records tells the Secretariat desk to refresh its cached view.",
+          },
+        ],
         grid: ["auth portal storage", "stripe db desk"],
         narrow: ["auth storage", "stripe portal", "db desk"],
         nodes: [
           {
             id: "auth",
+            sketch: "mailKey",
             label: "Email sign-in",
             tech: "Auth.js · Resend",
             detail:
@@ -64,6 +101,7 @@ export default {
           },
           {
             id: "portal",
+            sketch: "form",
             label: "Applicant portal",
             tech: "Next.js",
             mine: true,
@@ -72,6 +110,7 @@ export default {
           },
           {
             id: "storage",
+            sketch: "folder",
             label: "Documents",
             tech: "Supabase Storage",
             detail:
@@ -79,6 +118,7 @@ export default {
           },
           {
             id: "stripe",
+            sketch: "payment",
             label: "Checkout",
             tech: "Stripe events",
             mine: true,
@@ -87,6 +127,7 @@ export default {
           },
           {
             id: "db",
+            sketch: "records",
             label: "Registration data",
             tech: "Postgres · RLS",
             mine: true,
@@ -95,6 +136,7 @@ export default {
           },
           {
             id: "desk",
+            sketch: "desk",
             label: "Secretariat desk",
             tech: "Cached snapshot",
             mine: true,

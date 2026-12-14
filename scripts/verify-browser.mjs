@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
 import { profile, caseStudies, projects, notebook } from "../src/data/profile.js";
+import { messages } from "../src/data/blueprint.js";
 
 const require = createRequire(import.meta.url);
 const browser = await chromium.launch({
@@ -136,6 +137,48 @@ try {
   await page.getByRole("button", { name: "Featured", exact: true }).click();
   await page.click(".work-more button");
   assert.equal(await cards.count(), caseStudies.length);
+  async function checkBlueprint(project) {
+    const board = page.locator(".arch");
+    const { nodes, edges, flow } = project.case.arch;
+    const slider = board.getByRole("slider", { name: "Flow position" });
+    assert.equal(await slider.inputValue(), "0", project.slug + " must respect reduced motion");
+    const art = await board.locator(".part-art").evaluateAll((els) =>
+      els.map((el) => {
+        const bounds = el.getBBox();
+        return bounds.width > 10 && bounds.height > 10 ? el.dataset.sketch : "blank";
+      }),
+    );
+    assert.deepEqual(
+      art,
+      nodes.map((n) => n.sketch),
+      project.slug + " artwork",
+    );
+    const height = await board.evaluate((el) => el.offsetHeight);
+    for (const [i, s] of flow.entries()) {
+      await slider.press("ArrowRight");
+      const state = await board.evaluate((el) => ({
+        selected: el.querySelector('.flow-notes [aria-hidden="false"] b').textContent,
+        routes: [...el.querySelectorAll(".traces .sending")].map((path) => path.dataset.link).sort(),
+        senders: [...el.querySelectorAll('[data-flow="sender"]')].map((part) => part.dataset.node).sort(),
+        receivers: [...el.querySelectorAll('[data-flow="receiver"]')].map((part) => part.dataset.node).sort(),
+        height: el.offsetHeight,
+      }));
+      const live = messages(edges).filter((edge) => s.via.includes(edge.label));
+      const ids = (key) => [...new Set(live.map((e) => e[key]))].sort();
+      assert.deepEqual(
+        state,
+        { selected: s.title, routes: [...s.via].sort(), senders: ids("from"), receivers: ids("to"), height },
+        project.slug + " step " + (i + 1),
+      );
+    }
+    await board.getByRole("button", { name: "Replay flow" }).waitFor();
+    await board.getByRole("button", { name: "Previous step" }).click();
+    assert.equal(await slider.inputValue(), String((flow.length - 1) * 1000));
+    await slider.press("Home");
+    await page.waitForFunction(() => !location.search);
+    assert.equal(await board.locator(".sending").count(), 0);
+  }
+
   for (const project of caseStudies) {
     await page.locator(`#work a[href="/work/${project.slug}"]`).first().click();
     await page.waitForSelector(".case-sheet");
@@ -152,6 +195,7 @@ try {
     );
     await page.locator(".blueprint-jump").click();
     assert.equal(new URL(page.url()).hash, "#architecture");
+    await checkBlueprint(project);
     await page.click(".arch .ownership");
     assert.equal(await page.locator("#part-description p").innerText(), article.arch.ownership);
     assert.equal(new URL(page.url()).searchParams.get("component"), "mine");
@@ -293,6 +337,14 @@ try {
   await deepNote.getByText("Read in context").click();
   await page.waitForSelector(".case-sheet #decisions");
   assert.equal(new URL(page.url()).hash, "#decisions");
+  await close();
+  await page.fill("#search-index", "Check the turn");
+  const turn = page.locator('.index-rows details:has(a[href="/work/drone-swarm?step=4#architecture"])');
+  assert.equal(await page.locator(".index-rows h3").first().innerText(), "Check the turn");
+  await turn.locator("summary").click();
+  await turn.getByText("Read in context").click();
+  assert.equal(await page.locator('.flow-notes [aria-hidden="false"] b').innerText(), "Check the turn");
+  assert.equal(await page.locator(".traces .in-transit").count(), 2);
   await close();
   await page.fill("#search-index", "lidar brake");
   const brake = page.locator(
@@ -445,6 +497,99 @@ try {
   console.log(
     "Passed component tracing, chapter picker, rover recentering, pointer controls and lidar counts.",
   );
+  // Animation starts only in view. Manual pause, dragging, inspecting and
+  // replay must keep the captions and moving signals on the same frame.
+  const motion = await newPage({ viewport: { width: 1360, height: 940 }, reducedMotion: "no-preference" });
+  await motion.goto(base + "work/drone-swarm#architecture");
+  const timeline = motion.locator(".timeline input");
+  // Horizontal and vertical SVG paths have a zero-height or zero-width
+  // bounding box. Check their actual length and their position on the wire.
+  await motion.waitForSelector(".arch[data-playing=true] .in-transit", { state: "attached" });
+  assert.ok(
+    await motion
+      .locator(".in-transit path:last-child")
+      .first()
+      .evaluate((path) => {
+        const offset = -Number(path.getAttribute("stroke-dashoffset"));
+        return path.getTotalLength() > 0 && offset > 0 && offset < 1;
+      }),
+  );
+  await motion.getByRole("button", { name: "Pause flow" }).click();
+  const before = await timeline.inputValue();
+  await motion.waitForTimeout(150);
+  assert.equal(await timeline.inputValue(), before, "Flow continued while paused");
+  await motion.getByRole("button", { name: "Resume flow" }).click();
+  await motion.waitForFunction(
+    (v) => Number(document.querySelector(".timeline input").value) > v,
+    Number(before),
+  );
+  await motion.locator('.arch [data-node="brake"]').click();
+  assert.equal(await motion.locator(".arch").getAttribute("data-playing"), "false");
+  await motion.getByRole("button", { name: "Return to flow" }).click();
+  const rect = await timeline.boundingBox();
+  await motion.mouse.move(rect.x + rect.width * 0.28, rect.y + rect.height / 2);
+  await motion.mouse.down();
+  await motion.mouse.move(rect.x + rect.width * 0.56, rect.y + rect.height / 2, { steps: 6 });
+  await motion.mouse.up();
+  await motion.waitForSelector('.arch[data-step="4"] .sending[data-link="clearance"]');
+  assert.equal(await motion.locator(".sending").count(), 2);
+  await motion.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: (href) => {
+          window.copiedFlow = href;
+        },
+      },
+    });
+  });
+  await motion.getByRole("button", { name: "Copy link", exact: true }).click();
+  assert.equal(await motion.evaluate(() => window.copiedFlow), base + "work/drone-swarm?step=4#architecture");
+  await motion.reload();
+  await motion.waitForSelector('.arch[data-step="4"][data-playing=false] .in-transit', { state: "attached" });
+  await motion.waitForTimeout(890);
+  assert.equal(await timeline.inputValue(), "3350", "Shared step advanced on its own");
+  await scan(motion, "Shared flow", ".arch");
+  await timeline.press("End");
+  await motion.getByRole("button", { name: "Replay flow" }).click();
+  await motion.waitForSelector('.arch[data-step="1"][data-playing=true]');
+  await motion.evaluate(() => document.querySelector("dialog").scrollTo({ top: 0, behavior: "instant" }));
+  await motion.waitForSelector(".arch[data-playing=false]", { state: "attached" });
+  await motion.close();
+
+  // On a small screen the first line of the explanation can be below
+  // the fold even with Play in sight. Wait for a scroll or an explicit tap.
+  const pocket = await newPage({
+    viewport: { width: 320, height: 675 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "no-preference",
+  });
+  await pocket.goto(base + "work/drone-swarm#architecture");
+  const phoneSlider = pocket.locator(".flow-tools input");
+  await phoneSlider.waitFor();
+  await pocket.evaluate(() => document.fonts.ready);
+  await pocket.waitForTimeout(950);
+  assert.equal(await phoneSlider.inputValue(), "0", "Autoplay before the caption could be read");
+  await pocket.getByRole("button", { name: "Play flow" }).tap();
+  await pocket.waitForFunction(
+    () =>
+      document.querySelector(".arch").dataset.step === "1" &&
+      document.querySelector('.flow-notes [aria-hidden="false"] p').getBoundingClientRect().bottom <=
+        innerHeight,
+  );
+  await pocket.emulateMedia({ reducedMotion: "reduce" });
+  await pocket.getByRole("button", { name: "Resume flow" }).waitFor();
+  await pocket.getByRole("button", { name: "Next step" }).tap();
+  assert.equal(await phoneSlider.inputValue(), "2000");
+  await pocket.getByRole("button", { name: "Resume flow" }).tap();
+  await pocket.waitForFunction(() => document.querySelector(".arch").dataset.step === "3");
+  await pocket.getByRole("button", { name: "Pause flow" }).tap();
+  await pocket.reload();
+  await pocket.waitForSelector('.arch[data-step="3"][data-playing=false]');
+  await scan(pocket, "Phone blueprint", ".arch");
+  await pocket.close();
+  console.log("Passed illustrated flows, branches, return paths, playback, scrubbing and shared steps.");
+
   const animated = await newPage({ reducedMotion: "no-preference" });
   await animated.goto(base);
   await animated.waitForSelector("#top[data-phase=launch]");

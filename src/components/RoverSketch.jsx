@@ -1,6 +1,7 @@
 import { memo, useId, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import StudyLink from "./StudyLink";
+import { RoverBody } from "./blueprint/Vehicles";
 
 // An illustrative 300 m terrain patch. The camera's 120 m square and its
 // 15 m recenter threshold come from the simulator. The route is a diagram,
@@ -120,51 +121,7 @@ function Rover({ step }) {
   const [nx, ny] = points[Math.min(last, step + 10)];
   const pitch = Math.atan2(ny - py, nx - px) * 21;
   const spin = (distance[step] * 180) / (Math.PI * 9);
-  return (
-    <g
-      className="rover-model"
-      transform={`translate(${x} ${y - 10}) rotate(${pitch} 0 10)`}
-      stroke="#0e407f"
-      strokeLinejoin="round"
-      strokeWidth="1.65"
-      fill="#f6fcff"
-    >
-      <ellipse cy="10" rx="36" ry="9" fill="#2662af" stroke="none" opacity=".16" />
-      {[-1, 1].map((s) => (
-        <g key={s} transform={`translate(${20 * s} ${s * -5})`}>
-          <ellipse cx="5" cy="-1" rx="8" ry="9" fill="#12427c" />
-          <path fill="#a0cee9" d="M-4 9V-9L9 -5V9Z" />
-        </g>
-      ))}
-      <path d="M-30 -11L10 -22L30 -13V-1L-10 10L-30 1Z" fill="#a1c8eb" />
-      <path d="M-30 -11L10 -22L30 -13L-10 -2Z" />
-      <path d="M-10 -2V10L30 -1V-13Z" fill="#3f77ba" />
-      <path d="M-26 5L-5 -1L16 -5M-5 -1v7" fill="none" strokeWidth="3" />
-      <path d="M-11 -15V-30H-6V-14Z" />
-      <path d="M-19 -31V-38L-3 -42L5 -38V-30L-11 -26Z" />
-      <path d="M-19 -38L-11 -34L5 -38M-11 -34V-26M10 -17v-14" fill="none" />
-      <path d="M-19 -11L-8 -6L17 -13L7 -17Z" fill="#286ab9" />
-      <circle cx="-7" cy="-31" r="1" fill="#00a480" />
-      <circle cx="1" cy="-33" r="1" fill="#00a480" />
-      {[-1, 1].map((s) => (
-        <g key={s} transform={`translate(${18 * s - 4} ${7 - s * 5})`}>
-          <path fill="#3562a1" d="M-9 -2L-9 -4A9 10 0 0 1 4 -14L10 -11L4 8Z" />
-          <ellipse cx="4" cy="-1" rx="9" ry="10" fill="#154480" />
-          <circle
-            cx="4"
-            cy="-1"
-            r="6"
-            fill="#d9f0ff"
-            stroke="#79b8df"
-            strokeDasharray="1.4 1.4"
-            strokeWidth="2"
-          />
-          <path d="M-1 -1H9M4 -6V4" transform={`rotate(${spin} 4 -1)`} fill="none" stroke="#4380c6" />
-          <circle cx="4" cy="-1" r="2" fill="#4672ac" />
-        </g>
-      ))}
-    </g>
-  );
+  return <RoverBody transform={`translate(${x} ${y - 10}) rotate(${pitch} 0 10)`} spin={spin} />;
 }
 
 export default function RoverSketch({ embedded = false }) {

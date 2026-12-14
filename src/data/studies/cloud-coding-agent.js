@@ -50,11 +50,56 @@ export default {
         caption:
           "The browser verifier runs inside the agent loop. The independent HTTP checks run during evaluation and can catch a mistaken approval.",
         trace: "Follow one request",
+        example:
+          "A user asks for a small web app. Follow the request from the first prompt to the evidence behind the verdict.",
+        flow: [
+          {
+            via: ["task"],
+            title: "Start a build",
+            detail:
+              "The conversation sends the original request to a coordinator that starts an isolated workspace.",
+          },
+          {
+            via: ["criteria"],
+            title: "Define a passing test",
+            detail: "A separate model call turns the request into actions a person could check in a browser.",
+          },
+          {
+            via: ["build"],
+            title: "Give the agent the task",
+            detail:
+              "The coordinator hands the build to the coding agent. The acceptance checks are already set.",
+          },
+          {
+            via: ["edits"],
+            title: "Run the changes",
+            detail:
+              "The builder edits files and starts the app in the sandbox, which serves it at a browser address.",
+          },
+          {
+            via: ["test"],
+            title: "Start an independent check",
+            detail: "The verifier gets the checklist and the app address in a fresh conversation.",
+          },
+          {
+            via: ["browser"],
+            title: "Try the running app",
+            detail:
+              "The verifier opens the app in a browser. A fresh URL keeps an old cached page from passing the check.",
+          },
+          {
+            via: ["checks"],
+            title: "Keep the evidence",
+            detail:
+              "The server records the checks and screenshots. If the evidence is incomplete, the result can be “unable to verify.”",
+          },
+        ],
         grid: ["ui route plan", "builder verifier db", ". sandbox ."],
         narrow: ["ui plan", "route db", "builder verifier", "sandbox ."],
         nodes: [
           {
             id: "ui",
+            sketch: "chat",
             label: "Chat",
             tech: "Next.js",
             detail:
@@ -62,6 +107,7 @@ export default {
           },
           {
             id: "route",
+            sketch: "switchboard",
             label: "Turn coordinator",
             tech: "Streamed response",
             mine: true,
@@ -70,6 +116,7 @@ export default {
           },
           {
             id: "plan",
+            sketch: "checklist",
             label: "Checklist",
             tech: "Fresh model call",
             mine: true,
@@ -78,6 +125,7 @@ export default {
           },
           {
             id: "builder",
+            sketch: "robot",
             label: "Coding agent",
             tech: "Claude",
             detail:
@@ -85,6 +133,7 @@ export default {
           },
           {
             id: "sandbox",
+            sketch: "browser",
             label: "Running app",
             tech: "E2B sandbox",
             detail:
@@ -92,6 +141,7 @@ export default {
           },
           {
             id: "verifier",
+            sketch: "inspect",
             label: "Browser verifier",
             tech: "Read-only tools",
             mine: true,
@@ -100,6 +150,7 @@ export default {
           },
           {
             id: "db",
+            sketch: "records",
             label: "Evidence log",
             tech: "Neon Postgres",
             mine: true,

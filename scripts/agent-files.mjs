@@ -1,6 +1,7 @@
 // Builds the machine-readable versions of the site from src/data/profile.js,
 // so people, search engines, and AI agents all read the same facts.
 import * as data from "../src/data/profile.js";
+import { describeStep } from "../src/data/blueprint.js";
 
 const SITE = "https://davidantwi.vercel.app";
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -422,19 +423,32 @@ function renderStudy(pr, html) {
     if (chapter.interactive && !html)
       paragraph(link("Explore the interactive example", SITE + "/work/" + pr.slug + "#" + chapter.id));
     if (chapter.blueprint) {
-      const { nodes, edges, caption, ownership } = chapter.blueprint;
+      const { nodes, flow, trace, example, caption, ownership } = chapter.blueprint;
+      out.push(html ? "<h3>" + text(trace) + "</h3>" : "### " + trace, "");
+      paragraph(text(example));
+      const walkthrough = flow.map((step, i) => {
+        const route = text(describeStep(chapter.blueprint, step));
+        if (html)
+          return (
+            "<li><strong>" +
+            text(step.title) +
+            "</strong><br><small>" +
+            route +
+            "</small><br>" +
+            text(step.detail) +
+            "</li>"
+          );
+        const address = SITE + "/work/" + pr.slug + "?step=" + (i + 1) + "#architecture";
+        return i + 1 + ". " + link(step.title, address) + "  \n   " + route + "  \n   " + step.detail;
+      });
+      out.push(html ? "<ol>" + walkthrough.join("") + "</ol>" : walkthrough.join("\n"), "");
+      out.push(html ? "<h3>Components</h3>" : "### Components", "");
       paragraph(text(ownership));
-      const title = (id) => nodes.find((n) => n.id === id).label;
       list(
         nodes.map((n) =>
           text([n.label, n.tech, n.mine && "David’s work", n.detail].filter(Boolean).join(" · ")),
         ),
       );
-      table({
-        caption: "Connections",
-        columns: ["From", "To", "What passes between them"],
-        rows: edges.map((e) => [title(e.from), title(e.to), e.label || ""]),
-      });
       if (caption) paragraph(text(caption));
     }
     if (chapter.media)

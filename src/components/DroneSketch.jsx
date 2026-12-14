@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import StudyLink from "./StudyLink";
+import { Quadcopter } from "./blueprint/Vehicles";
 import { cases } from "../data/cases.js";
 
 const results = cases["drone-swarm"].comparison;
@@ -23,33 +24,6 @@ const rays = Array.from({ length: 52 }, (_, i) => {
   );
   return [x + range * dx, y + range * dy];
 });
-
-function Quadcopter() {
-  return (
-    <g transform="translate(150 136)" stroke="#103f83" fill="#e7f6ff" strokeWidth="1.7">
-      <path d="M-74 0H78M0 -74V78" fill="none" strokeDasharray="4 3" opacity=".54" />
-      {[45, 135, 225, 315].map((a) => (
-        <g key={a} transform={`rotate(${a})`}>
-          <path d="M-9 0L-4 -53H4L9 0Z" fill="#3375ae" />
-          <circle cy="-55" r="28" fill="#e6f5ff" fillOpacity=".86" />
-          <circle cy="-55" r="24" fill="none" stroke="#477fc0" strokeWidth="1" strokeDasharray="3 2" />
-          <path
-            d="M0 -55Q8 -79 0 -79Q-8 -79 0 -55Q-8 -31 0 -31Q8 -31 0 -55"
-            transform={`rotate(${a % 4 === 1 ? 36 : 3} 0 -55)`}
-            fill="#69a1cc"
-          />
-          <circle cy="-55" r="5" />
-        </g>
-      ))}
-      <path d="M-28 -18H26L32 -12V12L26 18H-28Z" fill="#194f90" />
-      <path d="M-12 -22H12L21 -13V13L12 22H-12L-21 13V-13Z" />
-      <circle r="15" fill="#d0edff" />
-      <circle r="10" fill="#114a91" />
-      <circle r="4" fill="#65eaca" />
-      <path d="M-4 -34L0 -40L4 -34M-4 33L0 39L4 33" fill="none" />
-    </g>
-  );
-}
 
 export default function DroneSketch() {
   const [brake, setBrake] = useState(true);

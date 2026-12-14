@@ -52,11 +52,33 @@ export default {
         caption:
           "The map uses a saved snapshot of fiscal year 2026 citations. A pin represents one of the eight sampled streets.",
         trace: "Trace a score",
+        example:
+          "A driver wants to park for two hours. See how the map compares nearby streets using a saved set of city records.",
+        flow: [
+          {
+            via: ["counts"],
+            title: "Group the citations",
+            detail: "The refresh script asks NYC Open Data for counts by street, weekday and hour.",
+          },
+          {
+            via: ["profiles", "stay"],
+            title: "Match the planned stay",
+            detail:
+              "The selected street and starting hour pick a count from the snapshot. The duration adjusts the score.",
+          },
+          {
+            via: ["index"],
+            title: "Compare the streets",
+            detail:
+              "The map shows the score and a lower-scoring street if one exists. The sample covers eight streets.",
+          },
+        ],
         grid: ["nyc script .", "geo score ui"],
         narrow: ["nyc script", "geo score", ". ui"],
         nodes: [
           {
             id: "nyc",
+            sketch: "city",
             label: "NYC Open Data",
             tech: "Socrata API",
             detail:
@@ -64,6 +86,7 @@ export default {
           },
           {
             id: "script",
+            sketch: "sheet",
             label: "Snapshot builder",
             tech: "Street · day · hour",
             mine: true,
@@ -72,6 +95,7 @@ export default {
           },
           {
             id: "geo",
+            sketch: "pin",
             label: "Map selection",
             tech: "Street · duration",
             mine: true,
@@ -80,6 +104,7 @@ export default {
           },
           {
             id: "score",
+            sketch: "gauge",
             label: "Score function",
             tech: "TypeScript",
             mine: true,
@@ -88,6 +113,7 @@ export default {
           },
           {
             id: "ui",
+            sketch: "street",
             label: "Street map",
             tech: "Leaflet",
             mine: true,

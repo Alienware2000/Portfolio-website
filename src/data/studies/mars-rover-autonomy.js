@@ -61,11 +61,43 @@ export default {
         caption:
           "The simulator publishes sensor readings over ROS 2. That lets the team test how our separate pieces work together before the chassis is ready.",
         trace: "Follow a mission",
+        example:
+          "A rover has to reach a post on the other side of a crater. Follow the sensor readings all the way to the wheels.",
+        flow: [
+          {
+            via: ["depth"],
+            title: "Survey the ground",
+            detail: "The simulated stereo cameras send depth readings to the terrain mapper.",
+          },
+          {
+            via: ["terrain", "goal"],
+            title: "Find a passable route",
+            detail:
+              "The planner combines the mission goal with the slope and clearance of each patch of ground.",
+          },
+          {
+            via: ["route"],
+            title: "Aim ahead on the path",
+            detail: "The path follower steers toward a point a little farther along the route.",
+          },
+          {
+            via: ["handoff"],
+            title: "Bring the post into view",
+            detail: "Near the target, the camera takes over from the long-range path follower.",
+          },
+          {
+            via: ["drive"],
+            title: "Ease to a stop",
+            detail:
+              "The drive turns the final commands into wheel motion. Two still seconds confirm the stop.",
+          },
+        ],
         grid: ["sim map .", "mission plan follow", ". chassis approach"],
         narrow: ["sim map", "mission plan", "approach follow", "chassis ."],
         nodes: [
           {
             id: "sim",
+            sketch: "rover",
             label: "Rover simulator",
             tech: "MuJoCo",
             mine: true,
@@ -74,6 +106,7 @@ export default {
           },
           {
             id: "map",
+            sketch: "terrain",
             label: "Terrain mapping",
             tech: "Depth · slope",
             detail:
@@ -81,6 +114,7 @@ export default {
           },
           {
             id: "mission",
+            sketch: "flag",
             label: "Mission runner",
             tech: "ROS 2 goals",
             mine: true,
@@ -89,6 +123,7 @@ export default {
           },
           {
             id: "plan",
+            sketch: "route",
             label: "Route planner",
             tech: "A* · clearance",
             mine: true,
@@ -97,6 +132,7 @@ export default {
           },
           {
             id: "follow",
+            sketch: "pursuit",
             label: "Path follower",
             tech: "Pure pursuit",
             mine: true,
@@ -105,6 +141,7 @@ export default {
           },
           {
             id: "approach",
+            sketch: "camera",
             label: "Final approach",
             tech: "Camera guidance",
             mine: true,
@@ -113,6 +150,7 @@ export default {
           },
           {
             id: "chassis",
+            sketch: "wheel",
             label: "Swerve drive",
             tech: "Team drivers",
             detail:

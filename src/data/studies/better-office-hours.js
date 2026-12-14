@@ -50,11 +50,49 @@ export default {
         caption:
           "The two replies share a playback queue. An interruption can invalidate the rest of a turn in one place.",
         trace: "Follow a question",
-        grid: ["mic stt route", ". deep fast", ". queue desk"],
+        example:
+          "A student asks about a problem on the whiteboard. Follow the spoken question to the moment the first line appears.",
+        flow: [
+          {
+            via: ["speech"],
+            title: "Catch the question",
+            detail:
+              "Voice detection finds the student’s turn and sends the recorded speech for transcription.",
+          },
+          {
+            via: ["text"],
+            title: "Pair the question with the page",
+            detail: "The tutor receives the words along with the page and whiteboard the student can see.",
+          },
+          {
+            via: ["reply", "context"],
+            title: "Prepare two replies",
+            detail: "One path prepares a short acknowledgment while the other works out the lesson.",
+          },
+          {
+            via: ["voice"],
+            title: "Queue the first voice clip",
+            detail:
+              "The acknowledgment enters the playback queue while the full explanation is still taking shape.",
+          },
+          {
+            via: ["lesson"],
+            title: "Pair each line with a drawing",
+            detail: "The lesson adds short pieces of speech and the visual commands that belong to each one.",
+          },
+          {
+            via: ["playback"],
+            title: "Draw on the first syllable",
+            detail:
+              "When a clip starts playing, the workspace applies its drawing commands. An interruption cancels pending marks.",
+          },
+        ],
+        grid: ["mic stt route", ". deep fast", "desk queue ."],
         narrow: ["mic stt", ". route", "deep fast", "queue desk"],
         nodes: [
           {
             id: "mic",
+            sketch: "mic",
             label: "Voice input",
             tech: "Silero VAD",
             mine: true,
@@ -63,12 +101,14 @@ export default {
           },
           {
             id: "stt",
+            sketch: "sound",
             label: "Transcription",
             tech: "ElevenLabs",
             detail: "The transcription service returns the spoken question as text.",
           },
           {
             id: "route",
+            sketch: "server",
             label: "Tutor endpoint",
             tech: "Next.js",
             mine: true,
@@ -77,6 +117,7 @@ export default {
           },
           {
             id: "fast",
+            sketch: "chat",
             label: "Quick reply",
             tech: "Acknowledgment",
             detail:
@@ -84,6 +125,7 @@ export default {
           },
           {
             id: "deep",
+            sketch: "lesson",
             label: "Lesson planner",
             tech: "Teaching steps",
             detail:
@@ -91,6 +133,7 @@ export default {
           },
           {
             id: "queue",
+            sketch: "queue",
             label: "Playback queue",
             tech: "Speech · visuals",
             mine: true,
@@ -99,6 +142,7 @@ export default {
           },
           {
             id: "desk",
+            sketch: "board",
             label: "Workspace",
             tech: "SVG · PDF.js",
             mine: true,

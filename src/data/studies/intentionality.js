@@ -68,11 +68,60 @@ export default {
         caption:
           "The shared boundary is the signed-in student. Each route works with that account, and Postgres checks access again on each table.",
         trace: "Follow a study plan",
+        example:
+          "A problem set is due on Friday. Follow a calendar import and a student’s note as Kofi helps turn them into a plan.",
+        flow: [
+          {
+            via: ["events"],
+            title: "Bring in the deadline",
+            detail:
+              "The planner API reads Friday’s deadline and keeps the event ID so a later edit can update it.",
+          },
+          {
+            via: ["entries"],
+            title: "Save it to the right account",
+            detail: "Postgres checks access before saving the deadline with this student’s records.",
+          },
+          {
+            via: ["edits"],
+            title: "Add a thought",
+            detail: "The student writes “redo question three” and asks the planner to turn it into a task.",
+          },
+          {
+            via: ["notes"],
+            title: "Check the request",
+            detail: "The API passes the note to Kofi’s router, which checks the student’s daily allowance.",
+          },
+          {
+            via: ["prompt"],
+            title: "Choose a model",
+            detail:
+              "Kofi tries Gemini first for planning and can switch to Groq if the first provider is unavailable.",
+          },
+          {
+            via: ["draft"],
+            title: "Receive a suggestion",
+            detail:
+              "The selected model sends back a proposed task. The student hasn’t accepted anything yet.",
+          },
+          {
+            via: ["response"],
+            title: "Check the format",
+            detail:
+              "The API checks the structure of the reply. If it can’t read it, it asks the student to rephrase.",
+          },
+          {
+            via: ["preview"],
+            title: "Show the quest",
+            detail: "The student sees the suggested task in the planner and can decide whether to keep it.",
+          },
+        ],
         grid: ["cal api app", "db router llm"],
         narrow: ["cal app", "api db", "router llm"],
         nodes: [
           {
             id: "cal",
+            sketch: "calendar",
             label: "Calendar feeds",
             tech: "Google · Canvas",
             detail:
@@ -80,6 +129,7 @@ export default {
           },
           {
             id: "api",
+            sketch: "server",
             label: "Planner API",
             tech: "Next.js",
             mine: true,
@@ -88,6 +138,7 @@ export default {
           },
           {
             id: "db",
+            sketch: "records",
             label: "Student records",
             tech: "Postgres · RLS",
             mine: true,
@@ -96,6 +147,7 @@ export default {
           },
           {
             id: "app",
+            sketch: "planner",
             label: "Daily planner",
             tech: "Quests · timer",
             mine: true,
@@ -104,6 +156,7 @@ export default {
           },
           {
             id: "router",
+            sketch: "switchboard",
             label: "Kofi router",
             tech: "Limits · retries",
             mine: true,
@@ -112,6 +165,7 @@ export default {
           },
           {
             id: "llm",
+            sketch: "neural",
             label: "Model services",
             tech: "Gemini · Groq",
             detail:
@@ -128,6 +182,7 @@ export default {
             from: "app",
             to: "api",
             label: "edits",
+            reply: "preview",
           },
           {
             from: "api",
@@ -138,11 +193,13 @@ export default {
             from: "api",
             to: "router",
             label: "notes",
+            reply: "response",
           },
           {
             from: "router",
             to: "llm",
             label: "prompt",
+            reply: "draft",
           },
         ],
       },

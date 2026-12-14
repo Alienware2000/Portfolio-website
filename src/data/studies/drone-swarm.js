@@ -127,11 +127,50 @@ export default {
         caption:
           "I compile the flight loop with JAX. Across 4,096 parallel worlds the simulator advanced about 80,000 seconds of flight per second of wall time, up from 50 in the earlier Python loop. That’s aggregate throughput.",
         trace: "Trace a flight",
-        grid: ["floor sense map", "physics brake policy", "scores . ."],
+        example:
+          "A simulated drone is turning through a doorway. Follow one scan to see when the brake changes the pilot’s command.",
+        flow: [
+          {
+            via: ["walls"],
+            title: "Scan the doorway",
+            detail:
+              "The simulator casts lidar rays into the floor plan. Each return measures the distance to a wall.",
+          },
+          {
+            via: ["ranges"],
+            title: "Locate the opening",
+            detail:
+              "The route planner uses those ranges to correct the drone’s estimated position and find a way through.",
+          },
+          {
+            via: ["target"],
+            title: "Pick a nearby target",
+            detail: "The planner gives the learned pilot a short waypoint on the route to the goal.",
+          },
+          {
+            via: ["motion", "clearance"],
+            title: "Check the turn",
+            detail: "The brake compares the pilot’s proposed motion with the space the lidar sees ahead.",
+          },
+          {
+            via: ["command"],
+            title: "Limit the approach",
+            detail:
+              "If the drone needs more room to stop, the brake limits motion toward the wall before the simulator moves it.",
+          },
+          {
+            via: ["outcome"],
+            title: "Score the flight",
+            detail:
+              "At the end of the run, the simulator records an arrival, a crash, a timeout or a stop in the wrong place.",
+          },
+        ],
+        grid: ["floor sense map", ". brake policy", "scores physics ."],
         narrow: ["floor sense", "brake map", "physics policy", "scores ."],
         nodes: [
           {
             id: "floor",
+            sketch: "floor",
             label: "Floor plan",
             tech: "Simulated walls",
             mine: true,
@@ -140,6 +179,7 @@ export default {
           },
           {
             id: "sense",
+            sketch: "lidar",
             label: "Simulated lidar",
             tech: "Range readings",
             mine: true,
@@ -148,6 +188,7 @@ export default {
           },
           {
             id: "map",
+            sketch: "flightPath",
             label: "Route planner",
             tech: "Map · position",
             mine: true,
@@ -156,6 +197,7 @@ export default {
           },
           {
             id: "policy",
+            sketch: "pilot",
             label: "Learned pilot",
             tech: "PPO",
             mine: true,
@@ -164,6 +206,7 @@ export default {
           },
           {
             id: "brake",
+            sketch: "brake",
             label: "Lidar brake",
             tech: "Stopping distance",
             mine: true,
@@ -172,6 +215,7 @@ export default {
           },
           {
             id: "physics",
+            sketch: "copter",
             label: "Flight simulator",
             tech: "Crazyflow",
             detail:
@@ -179,6 +223,7 @@ export default {
           },
           {
             id: "scores",
+            sketch: "chart",
             label: "Flight outcomes",
             tech: "Paired trials",
             mine: true,

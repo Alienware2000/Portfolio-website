@@ -14,6 +14,7 @@ import {
   updated,
 } from "../src/data/profile.js";
 import { FILES } from "./agent-files.mjs";
+import { describeStep, messages } from "../src/data/blueprint.js";
 
 const url = (name) => new URL("../dist/" + name, import.meta.url);
 const read = (name) => readFile(url(name), "utf8");
@@ -144,7 +145,28 @@ for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
   includes(html, escape(study.arch.ownership));
   includes(markdown, study.arch.ownership);
   assert.equal(nodes.size, study.arch.nodes.length);
+  const { flow, trace, example, edges } = study.arch;
+  assert.ok(trace && example && flow.length > 0, slug + " needs a blueprint example");
+  includes(markdown, example);
+  includes(html, escape(example));
+  const links = messages(edges).map((edge) => edge.label);
+  assert.equal(new Set(links).size, links.length, slug + " ambiguous connection label");
+  assert.deepEqual(
+    flow.flatMap((step) => step.via).sort(),
+    links.sort(),
+    slug + " trace every input and reply exactly once",
+  );
+  for (const [i, step] of flow.entries()) {
+    assert.ok(step.title && step.detail && step.via.length, slug + " incomplete step " + (i + 1));
+    const route = describeStep(study.arch, step);
+    for (const passage of [step.title, route, step.detail]) {
+      includes(markdown, passage);
+      includes(html, escape(passage));
+    }
+    includes(markdown, "/work/" + slug + "?step=" + (i + 1) + "#architecture");
+  }
   for (const node of study.arch.nodes) {
+    assert.ok(node.sketch, slug + " missing illustration for " + node.id);
     assert.ok(node.detail && node.tech && node.label, slug + " missing explanation for " + node.id);
     assert.ok(
       study.arch.edges.some((e) => [e.from, e.to].includes(node.id)),

@@ -56,11 +56,51 @@ export default {
         caption:
           "The browser previews each row. The server checks the data again before the team’s shared records change.",
         trace: "Follow an import",
-        grid: ["sheets wizard rules", ". ask db", ". msg console"],
+        example:
+          "A hub uploads a spreadsheet with local phone numbers. Follow a row from the file to the tools the office uses.",
+        flow: [
+          {
+            via: ["file"],
+            title: "Match the columns",
+            detail:
+              "Staff open a local spreadsheet and match its columns to the fields in the import preview.",
+          },
+          {
+            via: ["rows"],
+            title: "Check the country code",
+            detail:
+              "The importer reads the number using the hub’s country. Staff can fix the row in the preview.",
+          },
+          {
+            via: ["validated"],
+            title: "Write the corrected row",
+            detail: "The server repeats the format and branch checks before saving the partner record.",
+          },
+          {
+            via: ["partners"],
+            title: "Find a payment",
+            detail:
+              "Staff can now match a mobile money entry to the saved number and review uncertain matches.",
+          },
+          {
+            via: ["approved"],
+            title: "Confirm the recipients",
+            detail:
+              "An administrator chooses the audience and approves a preview before a message can go out.",
+          },
+          {
+            via: ["totals"],
+            title: "Check the count",
+            detail:
+              "Separately, the reporting tool reads totals from the records. It can explain the count without changing it.",
+          },
+        ],
+        grid: ["sheets wizard rules", "ask db .", ". console msg"],
         narrow: ["sheets wizard", "db rules", "console ask", "msg ."],
         nodes: [
           {
             id: "sheets",
+            sketch: "sheet",
             label: "Hub spreadsheet",
             tech: "Excel · CSV",
             detail:
@@ -68,6 +108,7 @@ export default {
           },
           {
             id: "wizard",
+            sketch: "spreadsheet",
             label: "Import preview",
             tech: "Next.js",
             mine: true,
@@ -76,6 +117,7 @@ export default {
           },
           {
             id: "rules",
+            sketch: "checks",
             label: "Row checks",
             tech: "Browser · server",
             mine: true,
@@ -84,6 +126,7 @@ export default {
           },
           {
             id: "db",
+            sketch: "records",
             label: "Partner records",
             tech: "Postgres",
             detail:
@@ -91,6 +134,7 @@ export default {
           },
           {
             id: "console",
+            sketch: "desk",
             label: "Office console",
             tech: "Payment matching",
             mine: true,
@@ -99,6 +143,7 @@ export default {
           },
           {
             id: "msg",
+            sketch: "messages",
             label: "Messaging",
             tech: "WhatsApp · SMS",
             mine: true,
@@ -107,6 +152,7 @@ export default {
           },
           {
             id: "ask",
+            sketch: "chart",
             label: "Reporting tool",
             tech: "Read-only queries",
             mine: true,

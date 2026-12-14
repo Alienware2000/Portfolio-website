@@ -164,10 +164,10 @@ function Chapter({ section: s, progress }) {
       {s.id === "architecture" && <span className="eyebrow note-marker">Architecture</span>}
       {s.kicker && <span className="eyebrow note-marker">{s.kicker}</span>}
       <h2>{s.title}</h2>
+      {s.blueprint && <ArchDiagram spec={s.blueprint} />}
       {s.body.map((p) => (
         <p key={p}>{p}</p>
       ))}
-      {s.blueprint && <ArchDiagram spec={s.blueprint} />}
       {s.table && <StudyTable table={s.table} />}
       {s.interactive && <StudyExperiment kind={s.interactive} />}
       {s.media && <Gallery items={s.media} />}
@@ -243,7 +243,10 @@ export default function CaseStudy({ project, prev, next, onClose }) {
     return alignInitialAnchor(scroller.current.querySelector(".study"));
   }, [project, scroller]);
 
-  const address = (id) => studyAddress(id, scroller.current.querySelector(".arch")?.dataset.component);
+  const address = (id, share = false) => {
+    const diagram = scroller.current.querySelector(".arch")?.dataset;
+    return studyAddress(id, diagram?.component, share ? diagram?.step : null);
+  };
   const jump = (id) => {
     window.history.replaceState(window.history.state, "", address(id));
     scroller.current.querySelector("#" + id)?.scrollIntoView({
@@ -280,7 +283,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
           </label>
           <CopyLink
             getAddress={() =>
-              address(chapterNav.current.querySelector('[aria-current="location"]')?.dataset.section)
+              address(chapterNav.current.querySelector('[aria-current="location"]')?.dataset.section, true)
             }
           />
         </div>

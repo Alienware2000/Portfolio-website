@@ -439,9 +439,6 @@
 .chapters .arch .system-print small {
   color: #174779;
 }
-.chapters .arch button:is(:focus-visible, [aria-pressed="true"]) small {
-  color: #e2f3ff;
-}
 .study-heading .running-project {
   color: #006655;
   border-left: 3px solid #00866c;

@@ -62,11 +62,43 @@ export default {
         caption:
           "The map uses New Haven time. A source panel gives the student a way to check a location, deadline or exception before making plans.",
         trace: "Follow one card",
+        example:
+          "Two announcements describe the same event. Follow a search for tonight’s plans and see why the board shows one card.",
+        flow: [
+          {
+            via: ["entries"],
+            title: "Look up the event",
+            detail: "The feed readers collect campus announcements and calendar entries for the search.",
+          },
+          {
+            via: ["results"],
+            title: "Bring the sources together",
+            detail: "Grok reads the results and proposes an answer with structured event cards.",
+          },
+          {
+            via: ["JSON"],
+            title: "Check the card",
+            detail:
+              "The application checks that each candidate has the required fields, including a title and a source.",
+          },
+          {
+            via: ["unique"],
+            title: "Catch the duplicate",
+            detail:
+              "Storage compares the normalized title, time and place with saved events before adding a card.",
+          },
+          {
+            via: ["cards"],
+            title: "Put it on the board",
+            detail: "The student can open the event on the campus map and check its source.",
+          },
+        ],
         grid: ["feeds tools model", "board db cards"],
         narrow: ["feeds tools", "cards model", "db board"],
         nodes: [
           {
             id: "feeds",
+            sketch: "campus",
             label: "Campus feeds",
             tech: "Mail · events · menus",
             detail:
@@ -74,6 +106,7 @@ export default {
           },
           {
             id: "tools",
+            sketch: "inbox",
             label: "Feed readers",
             tech: "TypeScript",
             mine: true,
@@ -82,6 +115,7 @@ export default {
           },
           {
             id: "model",
+            sketch: "neural",
             label: "Grok",
             tech: "Tool calling",
             detail:
@@ -89,6 +123,7 @@ export default {
           },
           {
             id: "cards",
+            sketch: "checks",
             label: "Card checks",
             tech: "Five card types",
             mine: true,
@@ -97,6 +132,7 @@ export default {
           },
           {
             id: "db",
+            sketch: "records",
             label: "Board storage",
             tech: "SQLite",
             mine: true,
@@ -105,6 +141,7 @@ export default {
           },
           {
             id: "board",
+            sketch: "pin",
             label: "Campus board",
             tech: "MapLibre",
             mine: true,

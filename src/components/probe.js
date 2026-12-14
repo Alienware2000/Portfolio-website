@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { shotAt, shotDensity } from "./wake.js";
+import { frameHeight, frameOffset, shotAt, shotDensity } from "./wake.js";
 import { dressCanopy, dressCuff, dressSide } from "./foliage.js";
 import { makeDrawing } from "./drawing.js";
 import { sunMark } from "./sunrise.js";
@@ -180,6 +180,9 @@ export function launch(canvas, controls) {
         #include <opaque_fragment>`,
       );
   };
+  // Paint the opaque front glass before the recessed shells. The depth
+  // test can then discard covered pixels during the full-screen close-up.
+  visor.renderOrder = -1;
   const eyes = [],
     smile = [];
   for (const s of [-1, 1]) {
@@ -392,8 +395,8 @@ export function launch(canvas, controls) {
       // Bake only the moving character. RecordedWake applies the same
       // camera move at playback so it can land on any size of phone.
       x = width / 2;
-      y = height / 2;
-      size = height / T.MathUtils.lerp(closeup, 1.11, pan);
+      y = height * (0.5 - frameOffset / frameHeight);
+      size = height / (frameHeight * T.MathUtils.lerp(closeup, 1.11, pan));
     }
     const unit = size / 8;
     camera.left = -x / unit;
@@ -499,8 +502,11 @@ export function launch(canvas, controls) {
     reflection.value = -2.7 + 5.4 * smooth(0.32, 0.98, wake);
     const powerUp = smooth(0.02, 0.38, wake);
     const edge = smooth(0.21, 0.86, wake);
-    fill.intensity = 0.08 + 0.41 * edge + 1.02 * pan;
-    key.intensity = 0.48 * edge + 1.86 * pan;
+    // A narrow pool of light picks out the rim and the ivy before the
+    // wide daylight key arrives. Keep the interactive lighting unchanged.
+    const dawn = edge * (1 - pan);
+    fill.intensity = 0.08 + 0.41 * edge + 1.02 * pan + 0.14 * dawn;
+    key.intensity = 0.48 * edge + 1.86 * pan + 0.61 * dawn;
     rim.position.x = 5 * pan + (-5 + 10 * wake) * (1 - pan);
     rim.position.z = -9 + 6 * pan;
     rim.intensity = 5.5 * edge - 3.8 * pan;
@@ -527,6 +533,7 @@ export function launch(canvas, controls) {
     const spread = smooth(0.32, 0.94, progress);
     const power = smooth(0.57, 0.98, progress);
     // The drive and its 53 rotating segments sit behind the sealed visor.
+    brain.visible = progress > 0.01;
     core.visible = progress > 0.14;
     guides.visible = progress > 0.28;
     guideMaterial.opacity = 0.82 * smooth(0.28, 0.82, progress);
@@ -601,7 +608,7 @@ export function launch(canvas, controls) {
       eyeLights[i].position.x = eye.position.x;
       eyeLights[i].position.y = eye.position.y;
       eye.scale.y = (0.047 + 0.953 * rise) * blink * (1 - 0.26 * nod - 0.19 * hop);
-      eyeLights[i].scale.set(2.1 - rise, 0.23 + rise * 1.3, 1);
+      eyeLights[i].scale.set(2.1 - rise, 0.23 + rise * 1.3, 1).multiplyScalar(0.74 + 0.26 * pan);
       eyeLights[i].material.opacity = powerUp * (0.73 - 0.25 * rise - 0.28 * pan) * blink;
     });
     jets.forEach((m, i) => {

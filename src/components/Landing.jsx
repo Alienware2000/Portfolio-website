@@ -43,7 +43,12 @@ export default function Landing({ shot, phase, onLoaded, onReplay }) {
                     Beakr
                     <ArrowUpRight size={14} aria-hidden="true" />
                   </a>{" "}
-                  and SynovAI.
+                  and{" "}
+                  <a href={profile.synovai} target="_blank" rel="noreferrer">
+                    SynovAI
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                  .
                 </p>
               </div>
               <div className="actions">

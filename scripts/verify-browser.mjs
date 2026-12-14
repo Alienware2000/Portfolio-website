@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import { preview } from "vite";
 import { profile, caseStudies, projects, notebook } from "../src/data/profile.js";
 import { messages } from "../src/data/blueprint.js";
+import { filmFrames } from "../src/components/wake.js";
 
 const require = createRequire(import.meta.url);
 const browser = await chromium.launch({
@@ -57,6 +58,8 @@ try {
   for (const [selector, url] of [
     [".summary a", profile.beakr],
     ["#experience .job-body a", profile.beakr],
+    [".summary a:last-of-type", profile.synovai],
+    ['#experience .job-body a[href="https://synovai.net/"]', profile.synovai],
     ['.actions a[aria-label="X"]', profile.x],
   ]) {
     assert.equal(await page.locator(selector).first().getAttribute("href"), url);
@@ -637,6 +640,19 @@ try {
   await slowPhone.goto(base + "#top");
   await slowPhone.waitForSelector(".ignition.running");
   await assertRetina(slowPhone.locator(".robot.ready canvas"));
+  assert.ok(
+    await slowPhone
+      .locator(".first-light")
+      .evaluate((c) => c.width >= c.clientWidth && c.height >= c.clientHeight - 1),
+    "Dawn is being stretched",
+  );
+  assert.ok(
+    await slowPhone
+      .locator(".sky .valley")
+      .first()
+      .evaluate((c) => c.width >= c.clientWidth),
+    "Missing phone landscape detail",
+  );
   // A busy main thread used to advance the reveal timer while the robot
   // couldn't draw. Measure the next frame across a deliberate half-second gap.
   const jumped = await slowPhone.evaluate(async () => {
@@ -667,6 +683,11 @@ try {
   await slowPhone.close();
 
   const fallback = await newPage(phone);
+  const poses = new Set();
+  fallback.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/images/wake/")) poses.add(url.pathname);
+  });
   await fallback.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
@@ -681,6 +702,8 @@ try {
   await fallback.waitForSelector("#top[data-phase=reveal]");
   assert.ok(!dark.equals(await fallback.locator(".film-actor").screenshot()), "Recorded shot didn't move");
   await fallback.waitForSelector("#top[data-phase=launch]");
+  assert.equal(poses.size, filmFrames / 2);
+  assert.ok(poses.has("/images/wake/pair-0.webp"));
   await fallback.tap(".robot.still button[aria-controls=notebook]");
   assert.equal(await fallback.locator(".robot [data-view]").count(), 0);
   await fallback.click(".notebook a");

@@ -16,6 +16,7 @@ export const profile = {
   tagline: "I build AI agents, teach robots to navigate, and ship web apps used by thousands.",
   email: "david.antwi@yale.edu",
   beakr: "https://www.thebeakr.com/",
+  synovai: "https://synovai.net/",
   github: "https://github.com/Alienware2000",
   linkedin: "https://www.linkedin.com/in/david-antwi-b17727205/",
   x: "https://x.com/antwidavid389",
@@ -62,6 +63,7 @@ export const experience = [
   },
   {
     org: "SynovAI",
+    url: profile.synovai,
     role: "Software Engineering Intern",
     context: "AI retrosynthesis startup · New Haven, CT · via Yale Helix Fellowship",
     start: "Oct 2025",

@@ -66,9 +66,14 @@ for (const note of building) {
   }
   if (note.slug) includes(await read("work/" + note.slug + ".md"), note.text);
 }
-assert.equal(resume.work.find((j) => j.name === "Beakr, Inc.").url, profile.beakr);
-includes(full, profile.beakr);
-includes(home, profile.beakr);
+for (const [name, url] of [
+  ["Beakr, Inc.", profile.beakr],
+  ["SynovAI", profile.synovai],
+]) {
+  assert.equal(resume.work.find((job) => job.name === name).url, url);
+  includes(full, url);
+  includes(home, url);
+}
 const index = await read("llms.txt");
 const sitemap = await read("sitemap.xml");
 assert.equal(schema(home).description, profile.tagline);

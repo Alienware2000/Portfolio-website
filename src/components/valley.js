@@ -3,7 +3,10 @@ import { greenhouse } from "./nursery.js";
 // An original pixel landscape. All coordinates below are in low-resolution
 // pixels. The outlines stay sharp on a Retina screen and in the share cards.
 export function drawValley(host, width, height, inkRotors) {
-  const pixel = Math.max(2, Math.round(Math.min(width / 455, height / 160)));
+  // Keep one art pixel per CSS pixel on phones. A two-pixel grid made
+  // the dawn canvas only 195 px wide on a 390 px screen.
+  const portrait = inkRotors && width < 680 && height > width;
+  const pixel = portrait ? 1 : Math.max(2, Math.round(Math.min(width / 455, height / 160)));
   const w = Math.round(width / pixel);
   const h = Math.round(height / pixel);
   const narrow = w / h < 1.13;

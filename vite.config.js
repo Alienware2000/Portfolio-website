@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { pathToFileURL } from 'node:url'
+import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import process from 'node:process'
@@ -36,6 +37,18 @@ function renderCasePage(base, m) {
   return html
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${m.image}`)
     .replace(/(<meta name="twitter:image" content=")[^"]*/, `$1${m.image}`)
+    .replace(/(image:alt" content=")[^"]*/g, () => `image:alt" content="${esc(m.title)}. ${esc(m.description)}`)
+}
+
+// Give crawlers a new image URL whenever its pixels change. Keep the original
+// file available for previously shared links and local card generation.
+async function versionCard(dir, slug, html) {
+  const card = `og/${slug}.jpg`
+  const image = await readFile(resolve(dir, card))
+  const version = createHash('sha256').update(image).digest('hex').slice(0, 12)
+  const path = `og/${slug}-${version}.jpg`
+  await writeFile(resolve(dir, path), image)
+  return html.replaceAll('/' + card, '/' + path)
 }
 
 function agentReadable() {
@@ -74,8 +87,9 @@ function agentReadable() {
       const { caseMeta } = await load()
       const dir = options.dir || 'dist'
       const base = await readFile(resolve(dir, 'index.html'), 'utf8')
+      await writeFile(resolve(dir, 'index.html'), await versionCard(dir, 'home', base))
       for (const m of caseMeta()) {
-        const html = renderCasePage(base, m)
+        const html = await versionCard(dir, m.slug, renderCasePage(base, m))
         await mkdir(resolve(dir, 'work', m.slug), { recursive: true })
         await writeFile(resolve(dir, 'work', m.slug, 'index.html'), html)
       }

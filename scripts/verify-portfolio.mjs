@@ -1,5 +1,6 @@
 // Check the built site locally, without relying on a live API or browser.
 import { readFile, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   profile,
@@ -23,14 +24,17 @@ const includes = (body, text) => assert.ok(body.includes(text), "Missing " + tex
 
 async function checkPage(path, slug) {
   const html = await read(path);
-  const card = `og/${slug}.jpg`;
-  const jpg = await readFile(url(card));
+  const jpg = await readFile(url(`og/${slug}.jpg`));
+  const version = createHash("sha256").update(jpg).digest("hex").slice(0, 12);
+  const card = `og/${slug}-${version}.jpg`;
+  assert.ok(jpg.equals(await readFile(url(card))), card);
   // Chromium emits baseline JPEG images. The frame header gives height and width.
   const header = jpg.indexOf(Buffer.from([0xff, 0xc0]));
   assert.notEqual(header, -1, card);
   assert.deepEqual([jpg.readUInt16BE(header + 7), jpg.readUInt16BE(header + 5)], [1200, 630], card);
   for (const tag of ["og:image", "twitter:image"]) {
     includes(html, `"${tag}" content="https://davidantwi.vercel.app/${card}"`);
+    includes(html, `"${tag}:alt" content="${slug === "home" ? profile.name : schema(html).name}`);
   }
   assert.doesNotMatch(html, /__DAVID_TAGLINE__|\bundefined\b|\[object Object\]/);
   assert.equal((html.match(/<h1>/g) ?? []).length, 1, path);

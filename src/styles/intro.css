@@ -62,17 +62,6 @@
   background: #ffe39b;
   transform: scaleX(0.025);
 }
-.running .film-line i {
-  animation: intro-load 1.5s cubic-bezier(0.33, 0.01, 0.21, 1) both;
-}
-.running {
-  animation: fade-out 0.36s 1.52s both;
-}
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
 #top:is([data-phase="loading"], [data-phase="reveal"]) .stage {
   z-index: 45;
   overflow: visible;
@@ -137,10 +126,12 @@
   transition: opacity 0.32s 0.72s;
   z-index: 3;
 }
-@media (prefers-reduced-motion: reduce) {
-  .robot button[aria-label="Replay intro"] {
-    display: none;
-  }
+#top:is([data-phase="loading"], [data-phase="reveal"]) .robot.still {
+  background: none;
+}
+#top .robot.still .film-actor {
+  visibility: visible;
+  opacity: 1;
 }
 @media (max-width: 500px) {
   .film-strip {
@@ -152,6 +143,8 @@
   text-shadow: 0 1px 4px #000;
 }
 #root:has(#top[data-phase="reveal"]) .ignition {
+  opacity: 0;
+  transition: opacity 0.36s;
   pointer-events: none;
 }
 

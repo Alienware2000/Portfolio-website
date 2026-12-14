@@ -102,14 +102,6 @@
     transform: translateY(0);
   }
 }
-@keyframes intro-load {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 @keyframes toast-in {
   from {
     transform: translateY(12px);

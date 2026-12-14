@@ -462,7 +462,50 @@ try {
   assert.equal(await animated.locator(".robot [data-view]").count(), 0);
   await animated.close();
 
-  const fallback = await newPage();
+  const phone = {
+    viewport: { width: 390, height: 720 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+    reducedMotion: "no-preference",
+  };
+  const slowPhone = await newPage(phone);
+  await slowPhone.route(/\/assets\/probe-.*\.js$/, async (route) => {
+    // The old 4.1s cutoff interrupted the camera move after a slow download.
+    await new Promise((resolve) => setTimeout(resolve, 2300));
+    await route.continue();
+  });
+  await slowPhone.goto(base + "#top");
+  await slowPhone.waitForSelector(".ignition.running");
+  // A busy main thread used to advance the reveal timer while the robot
+  // couldn't draw. Measure the next frame across a deliberate half-second gap.
+  const jumped = await slowPhone.evaluate(async () => {
+    const bar = document.querySelector(".film-line i");
+    const progress = () => new DOMMatrix(getComputedStyle(bar).transform).a;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    while (progress() < 0.15) await frame();
+    const before = progress();
+    const until = performance.now() + 580;
+    while (performance.now() < until) {
+      /* emulate a blocked main thread */
+    }
+    await frame();
+    await frame();
+    return progress() - before;
+  });
+  assert.ok(jumped < 0.11, "A long frame skipped part of the wake-up");
+  await slowPhone.waitForSelector("#top[data-phase=reveal]");
+  await slowPhone.waitForSelector("#top[data-phase=launch]");
+  assert.equal(await slowPhone.evaluate(() => scrollY), 0);
+  await slowPhone.emulateMedia({ reducedMotion: "reduce" });
+  await slowPhone.waitForSelector('#top[data-phase=skip] .robot[data-paused="true"]');
+  await slowPhone.tap('[aria-label="Replay intro"]');
+  await slowPhone.waitForSelector(".ignition.running");
+  await slowPhone.tap(".ignition button");
+  await slowPhone.waitForSelector('#top[data-phase=skip] .robot[data-paused="true"]');
+  await slowPhone.close();
+
+  const fallback = await newPage(phone);
   await fallback.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
@@ -470,7 +513,13 @@ try {
     };
   });
   await fallback.goto(base);
-  await fallback.click(".robot.still button");
+  await fallback.waitForSelector(".ignition.running");
+  await fallback.waitForSelector(".robot .film-actor");
+  const dark = await fallback.locator(".film-actor").screenshot();
+  await fallback.waitForSelector("#top[data-phase=reveal]");
+  assert.ok(!dark.equals(await fallback.locator(".film-actor").screenshot()), "Recorded shot didn't move");
+  await fallback.waitForSelector("#top[data-phase=launch]");
+  await fallback.tap(".robot.still button[aria-controls=notebook]");
   assert.equal(await fallback.locator(".robot [data-view]").count(), 0);
   await fallback.click(".notebook a");
   await fallback.waitForSelector("#challenge");

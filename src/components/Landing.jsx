@@ -6,7 +6,7 @@ import Sculpture from "./Sculpture";
 import Sky from "./Sky";
 import StudyLink from "./StudyLink";
 
-export default function Landing({ phase, onLoaded, onReplay }) {
+export default function Landing({ shot, phase, onLoaded, onReplay }) {
   const landscape = useRef(null);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(null);
@@ -89,6 +89,7 @@ export default function Landing({ phase, onLoaded, onReplay }) {
             </div>
           </div>
           <Sculpture
+            shot={shot}
             landscape={landscape}
             phase={phase}
             open={open}

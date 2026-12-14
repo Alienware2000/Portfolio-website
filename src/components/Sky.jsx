@@ -8,6 +8,7 @@ import { sunrise } from "./sunrise.js";
 export default function Sky({ still = false, landscape, opening = false, delivery = false }) {
   const ref = useRef(null);
   const dawn = useRef(null);
+  const morning = useRef(null);
   const drawing = useRef(null);
   const turbines = useRef(null);
   const courier = useRef(null);
@@ -24,12 +25,10 @@ export default function Sky({ still = false, landscape, opening = false, deliver
         if (!width || !height) return;
         scene = drawValley(el, width, height, turbines.current);
         if (drawing.current) traceTerrain(drawing.current, el);
-        const morning = opening && dawn.current ? sunrise(dawn.current, el) : null;
-        morning?.(0);
         if (landscape)
           landscape.current = (time, daylight) => {
             scene.wind(time);
-            morning?.(daylight);
+            morning.current?.(daylight);
           };
         if (delivery) {
           trip ??= finishJourney(ledge.current, (seconds) => {
@@ -47,7 +46,24 @@ export default function Sky({ still = false, landscape, opening = false, deliver
       trip?.dispose();
       if (landscape) landscape.current = null;
     };
-  }, [landscape, opening, delivery]);
+  }, [landscape, delivery]);
+
+  // Keep the detailed valley and its line drawing intact through the reveal.
+  // Only the temporary dawn canvas needs to be recreated for another take.
+  useEffect(() => {
+    if (!opening) return;
+    const host = ref.current;
+    const observer = new ResizeObserver(() => {
+      if (!host.clientHeight || !host.clientWidth) return;
+      morning.current = sunrise(dawn.current, host);
+      morning.current(0);
+    });
+    observer.observe(host);
+    return () => {
+      observer.disconnect();
+      morning.current = null;
+    };
+  }, [opening]);
   return (
     <>
       <div className="sky" ref={ref} aria-hidden="true">

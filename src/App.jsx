@@ -1,5 +1,5 @@
 import Landing from "./components/Landing.jsx";
-import { lazy, Suspense, useCallback, useLayoutEffect, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
 import ParticlesBackground from "./components/ParticlesBackground.jsx";
 import BootScreen from "./components/BootScreen.jsx";
 import Hud from "./components/Hud.jsx";
@@ -20,8 +20,11 @@ import { caseStudies } from "./data/profile.js";
 import { alignInitialAnchor } from "./lib/anchor.js";
 import { navigate, usePath, workSlug } from "./lib/route.js";
 
-// Someone opening a shared /work/<slug> link should land on the project, not the intro
-const deepLinked = workSlug(window.location.pathname) !== null || !!window.location.hash;
+// The logo and "Back to top" both leave #top in the address bar. Opening
+// that address on another device is a normal visit to the landing scene.
+const deepLinked =
+  workSlug(window.location.pathname) !== null ||
+  (window.location.hash !== "" && window.location.hash !== "#top");
 
 // Design Lab code is only loaded in local development, so it never ships
 const LabPanel = import.meta.env.DEV ? lazy(() => import("./lab/LabPanel.jsx")) : null;
@@ -31,6 +34,22 @@ const benchMode = import.meta.env.DEV && window.location.pathname === "/lab/repl
 const OgCard = import.meta.env.DEV ? lazy(() => import("./lab/OgCard.jsx")) : null;
 const ogMode = import.meta.env.DEV && window.location.pathname === "/lab/og";
 
+// Keep the project cards and archive out of the mobile camera transition.
+const Portfolio = memo(function Portfolio({ onResume }) {
+  return (
+    <>
+      <Work />
+      <Experience />
+      <Log />
+      <Archive />
+      <Leadership />
+      <Awards />
+      <Skills />
+      <Contact onResume={onResume} />
+    </>
+  );
+});
+
 export default function App() {
   const [design, setDesign] = useDesign();
   const toast = useShortcuts();
@@ -38,6 +57,7 @@ export default function App() {
     if (!workSlug(window.location.pathname)) return alignInitialAnchor(document.querySelector("main.shell"));
   }, []);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const shot = useRef({ time: 0, paint: null });
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState(() =>
     isEmbed ||
@@ -55,6 +75,7 @@ export default function App() {
   const onBootDone = useCallback((complete) => setPhase(complete ? "launch" : "skip"), []);
   const replay = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    shot.current.time = 0;
     setPhase("loading");
   }, []);
   const ready = phase === "launch" || phase === "skip";
@@ -106,6 +127,7 @@ export default function App() {
       {import.meta.env.DEV && design.scan === "on" && <div className="scanlines" aria-hidden="true" />}
       {!ready && (
         <BootScreen
+          shot={shot}
           variant={design.intro}
           loaded={design.hero !== "orbit" || loaded}
           onDone={onBootDone}
@@ -115,18 +137,11 @@ export default function App() {
       <Hud onResume={openResume} />
       <main className="mx-auto shell">
         {!import.meta.env.DEV || design.hero === "orbit" ? (
-          <Landing phase={phase} onLoaded={onLoaded} onReplay={replay} />
+          <Landing shot={shot} phase={phase} onLoaded={onLoaded} onReplay={replay} />
         ) : (
           <Hero onResume={openResume} ready={ready} variant={design.hero} />
         )}
-        <Work />
-        <Experience />
-        <Log />
-        <Archive />
-        <Leadership />
-        <Awards />
-        <Skills />
-        <Contact onResume={openResume} />
+        <Portfolio onResume={openResume} />
       </main>
       <footer className="border-t-2 border-line py-8 text-center font-mono text-xs text-mute">
         <p>© {new Date().getFullYear()} David Antwi</p>

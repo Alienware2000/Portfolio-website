@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BookOpen, Box, DraftingCompass, Pause, Play, Rotate3D, RotateCcw } from "lucide-react";
 import { notebook } from "../data/profile.js";
 import StudyLink from "./StudyLink";
+import RecordedWake from "./RecordedWake";
 
-export default function Sculpture({ landscape, phase, open, setOpen, mark, onLoaded, onReplay }) {
+export default function Sculpture({ shot, landscape, phase, open, setOpen, mark, onLoaded, onReplay }) {
   const ref = useRef(null);
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [renderer, setRenderer] = useState("pending");
+  const opening = phase === "loading" || phase === "reveal";
   const [drawing, setDrawing] = useState(true);
   const controls = useRef({
+    shot: shot.current,
     landscape,
     phase,
     paused,
@@ -27,20 +30,26 @@ export default function Sculpture({ landscape, phase, open, setOpen, mark, onLoa
       dispose?.();
       dispose = undefined;
       setRenderer("still");
-      onLoaded(false);
     };
-    const load = () => {
+    const load = async () => {
       if (started || document.documentElement.dataset.overlay === "open") return;
       started = true;
-      import("./probe")
-        .then(({ launch }) => {
-          if (cancel) return;
-          dispose = launch(canvas, controls.current);
-          if (!dispose) return fallback();
-          setRenderer("ready");
-          onLoaded(true);
-        })
-        .catch(fallback);
+      try {
+        // Don't download the 3D renderer on a device that can't use it.
+        const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
+        if (!gl) return fallback();
+        const { launch } = await import("./probe");
+        if (cancel) return;
+        if (gl.isContextLost()) return fallback();
+        dispose = launch(canvas, controls.current);
+        if (!dispose) return fallback();
+        // Compile shaders and draw the first frame before starting the clock.
+        controls.current.draw();
+        setRenderer("ready");
+        onLoaded(true);
+      } catch {
+        fallback();
+      }
     };
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) load();
@@ -59,12 +68,16 @@ export default function Sculpture({ landscape, phase, open, setOpen, mark, onLoa
       dispose?.();
     };
   }, [onLoaded]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     controls.current.phase = phase;
     controls.current.paused = paused;
     controls.current.drawing = drawing;
     controls.current.draw?.();
   }, [paused, phase, drawing]);
+  useEffect(() => {
+    // A manual replay is a one-shot opt-in, even with Reduce Motion on.
+    if (!opening && matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
+  }, [opening]);
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
@@ -88,6 +101,7 @@ export default function Sculpture({ landscape, phase, open, setOpen, mark, onLoa
         aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home Enter"
         aria-label="A floating robot with ivy and solar leaves, and a little drone carrying a seedling. Drag or use the arrow keys to rotate. Double-click or press Home to reset. When the robot is closed and playing, tap or press Enter to say hello."
       />
+      {still && opening && <RecordedWake shot={shot} landscape={landscape} onLoaded={onLoaded} />}
       <div className="callouts" aria-hidden="true" inert={!open || still}>
         {notebook.map((note, i) => (
           <div className="callout" key={note.slug} {...mark(i)}>
@@ -132,18 +146,20 @@ export default function Sculpture({ landscape, phase, open, setOpen, mark, onLoa
             >
               {paused ? <Play size={14} /> : <Pause size={14} />}
             </button>
-            <button
-              title="Replay intro"
-              aria-label="Replay intro"
-              onClick={() => {
-                setPaused(false);
-                onReplay();
-              }}
-            >
-              <RotateCcw size={15} />
-            </button>
           </>
         )}
+        <button
+          title="Replay intro"
+          aria-label="Replay intro"
+          disabled={renderer === "pending"}
+          onClick={() => {
+            setPaused(false);
+            setOpen(false);
+            onReplay();
+          }}
+        >
+          <RotateCcw size={15} />
+        </button>
       </figcaption>
     </figure>
   );

@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { duration, revealAt } from "./wake.js";
 import { sunMark } from "./sunrise";
 
-export default function BootScreen({ variant, loaded, onReveal, onDone }) {
+export default function BootScreen({ shot, variant, loaded, onReveal, onDone }) {
+  const progress = useRef(null);
   useEffect(() => {
     const skip = (event) => {
       // A keyboard skip must not activate the replay button still holding focus.
@@ -10,22 +12,50 @@ export default function BootScreen({ variant, loaded, onReveal, onDone }) {
     };
     const events = ["keydown", "pointerdown", "wheel", "touchstart"];
     events.forEach((name) => window.addEventListener(name, skip, { passive: name !== "keydown" }));
-    const timeout = setTimeout(skip, 4100);
     return () => {
-      clearTimeout(timeout);
       events.forEach((name) => window.removeEventListener(name, skip));
     };
   }, [onDone]);
 
   useEffect(() => {
-    if (!loaded) return;
-    const reveal = setTimeout(onReveal, 1560);
-    const finish = setTimeout(() => onDone(true), 2640);
-    return () => {
-      clearTimeout(reveal);
-      clearTimeout(finish);
+    // The network timeout only owns the loading phase. Once the renderer
+    // is ready, a slow connection must not cut the shot in half.
+    if (!loaded) {
+      const timeout = setTimeout(() => onDone(false), 4100);
+      return () => clearTimeout(timeout);
+    }
+    // Advance only on a rendered frame. Safari can pause callbacks while
+    // warming the GPU, restoring the tab, or resizing its browser chrome.
+    const clock = shot.current;
+    let frame, last;
+    const reset = () => {
+      last = undefined;
     };
-  }, [loaded, onReveal, onDone]);
+    const tick = (now) => {
+      if (!progress.current) return;
+      if (document.hidden) {
+        reset();
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      const previous = clock.time;
+      const dt = Math.max(0, Math.min(50, now - (last ?? now)));
+      last = now;
+      clock.time = Math.min(duration, previous + dt);
+      if (clock.time === duration) return onDone(true);
+      clock.paint?.(clock.time);
+      const p = Math.min(clock.time / revealAt, 1);
+      progress.current.style.transform = `scaleX(${0.025 + 0.975 * p * p * (3 - 2 * p)})`;
+      if (previous < revealAt && clock.time >= revealAt) onReveal();
+      frame = requestAnimationFrame(tick);
+    };
+    document.addEventListener("visibilitychange", reset);
+    frame = requestAnimationFrame(tick);
+    return () => {
+      document.removeEventListener("visibilitychange", reset);
+      cancelAnimationFrame(frame);
+    };
+  }, [loaded, onReveal, onDone, shot]);
 
   return (
     <div className={"ignition" + (loaded ? " running" : "")} role="status">
@@ -40,7 +70,7 @@ export default function BootScreen({ variant, loaded, onReveal, onDone }) {
         <button onClick={() => onDone(false)}>Skip intro ↵</button>
       </div>
       <div className="film-line">
-        <i />
+        <i ref={progress} />
       </div>
     </div>
   );

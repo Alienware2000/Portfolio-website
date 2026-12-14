@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { animate } from "animejs";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { shotAt } from "./wake.js";
 import { dressCanopy, dressCuff, dressSide } from "./foliage.js";
 import { makeDrawing } from "./drawing.js";
 import { sunMark } from "./sunrise.js";
@@ -40,11 +41,13 @@ export function launch(canvas, controls) {
     bot.add(g);
     return g;
   }
+  const housings = new Set();
   function box(g, color, x, y, z, w, h, d, r = 0.035, lit = false) {
+    if (!lit) housings.add(g);
     const material = lit
       ? new T.MeshBasicMaterial({ color })
       : new T.MeshStandardMaterial({ color, roughness: 0.52, metalness: 0.15 });
-    const mesh = new T.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), material);
+    const mesh = new T.Mesh(new RoundedBoxGeometry(w, h, d, r < 0.07 ? 1 : 2, r), material);
     mesh.position.set(x, y, z);
     g.add(mesh);
     return mesh;
@@ -311,6 +314,30 @@ export function launch(canvas, controls) {
     line.computeLineDistances();
     guides.add(line);
   }
+  // Each housing moves as a unit. Submit its rigid enamel panels together,
+  // keeping the reflective visor, light-up pieces and foliage independent.
+  for (const housing of housings) {
+    const panels = housing.children.filter(
+      (mesh) =>
+        mesh !== visor && mesh.geometry instanceof RoundedBoxGeometry && mesh.material.isMeshStandardMaterial,
+    );
+    for (const roughness of new Set(panels.map((mesh) => mesh.material.roughness))) {
+      const batch = panels.filter((mesh) => mesh.material.roughness === roughness);
+      if (batch.length < 2) continue;
+      const shapes = batch.map((mesh) => {
+        const { geometry, material } = mesh;
+        mesh.updateMatrix();
+        geometry.applyMatrix4(mesh.matrix);
+        const colors = new Float32Array(geometry.attributes.position.count * 3);
+        for (let i = 0; i < colors.length; i += 3) material.color.toArray(colors, i);
+        geometry.setAttribute("color", new T.BufferAttribute(colors, 3));
+        return geometry;
+      });
+      const material = new T.MeshStandardMaterial({ vertexColors: true, roughness, metalness: 0.15 });
+      housing.remove(...batch);
+      housing.add(new T.Mesh(mergeGeometries(shapes), material));
+    }
+  }
   const eyeLights = eyes.map((eye) =>
     glow(head, eye.position.x, eye.position.y, eye.position.z + 0.095, 1.4, 0xffb139),
   );
@@ -320,7 +347,7 @@ export function launch(canvas, controls) {
     if (obj.material?.isMeshBasicMaterial && !eyes.includes(obj) && !charge.includes(obj))
       litParts.push([obj.material, obj.material.color.clone()]);
   });
-  const opening = { wake: 1, pan: 1 };
+  const landing = { wake: 1, pan: 1, closeup: 1.46 };
   // During ignition the whole viewport is the viewfinder. Move the frustum
   // into position before handing back to the square, in-page canvas. This
   // keeps the jets visible as they enter the shot, including on narrow screens.
@@ -339,6 +366,8 @@ export function launch(canvas, controls) {
     const full = phase === "loading" || phase === "reveal";
     const density = Math.min(
       Math.max(1.5, devicePixelRatio),
+      // Keep the full-screen multisampled buffer affordable on high-DPI phones.
+      full && Math.min(width, height) < 600 ? 1.8 : Infinity,
       Math.sqrt(1_850_000 / (width * height)),
       4096 / Math.max(width, height),
     );
@@ -359,20 +388,16 @@ export function launch(canvas, controls) {
       camera.updateProjectionMatrix();
     }
   }
-  function frameShot(pan) {
-    const { width, height, figure } = viewport;
-    const tracking = 1 - (1 - pan) ** 1.35;
-    const x = T.MathUtils.lerp(width / 2, figure.left + figure.width / 2, tracking);
-    const y = T.MathUtils.lerp(height * 0.5, figure.top + figure.height / 2, tracking);
-    const unit = T.MathUtils.lerp(Math.min(width * 0.99, height * 1.12), figure.width, pan) / 8;
+  function frameShot({ x, y, size }) {
+    const { width, height } = viewport;
+    const unit = size / 8;
     camera.left = -x / unit;
     camera.right = (width - x) / unit;
     camera.top = y / unit;
     camera.bottom = (y - height) / unit;
     camera.updateProjectionMatrix();
   }
-  let intro,
-    phase,
+  let phase,
     entered = 0,
     lastGreeting = -10;
   let frame,
@@ -414,24 +439,14 @@ export function launch(canvas, controls) {
     if (phase !== controls.phase) {
       phase = controls.phase;
       resizeCamera();
-      intro?.cancel();
-      intro = null;
       if (phase === "loading") {
         yaw = pitch = time = open = 0;
         drawingMix = 1;
         lastGreeting = -10;
-        opening.wake = 0;
-        opening.pan = 0;
-        intro = animate(opening, { wake: 1, duration: 1510, ease: "linear" });
         controls.override = null;
         lastScroll = window.scrollY;
       }
-      if (phase === "reveal") {
-        opening.wake = 1;
-        intro = animate(opening, { pan: 1, duration: 1080, ease: "inOutCubic" });
-      }
       if (phase === "launch" || phase === "skip") {
-        opening.wake = opening.pan = 1;
         entered = time;
       }
     }
@@ -443,8 +458,9 @@ export function launch(canvas, controls) {
       controls.override ?? (distance > 0 ? T.MathUtils.clamp(lastScroll / (distance * 0.78), 0, 1) : 0);
     if (!controls.paused) open = T.MathUtils.damp(open, target, controls.override === null ? 13 : 5.5, dt);
     else if (controls.override !== null) open = controls.override;
-    const { wake, pan } = opening;
-    if (viewport) frameShot(pan);
+    const shot = viewport ? shotAt(controls.shot.time, viewport) : landing;
+    const { wake, pan, closeup } = shot;
+    if (viewport) frameShot(shot);
     const progress = pan * open;
     // The eyes lead each turn. On arrival the little courier dips, then the
     // larger robot answers. Skipping the opening goes straight to their rest pose.
@@ -505,6 +521,8 @@ export function launch(canvas, controls) {
     const lift = smooth(0.19, 0.86, progress);
     const spread = smooth(0.32, 0.94, progress);
     const power = smooth(0.57, 0.98, progress);
+    // The drive and its 53 rotating segments sit behind the sealed visor.
+    core.visible = progress > 0.14;
     guides.visible = progress > 0.28;
     guideMaterial.opacity = 0.82 * smooth(0.28, 0.82, progress);
     for (const { g, travel, center } of modules) {
@@ -536,7 +554,6 @@ export function launch(canvas, controls) {
     const arc = Math.sin(progress * Math.PI);
     const turn = -0.49 + 0.96 * progress - 0.45 * arc;
     const magnify = 1.11 - 0.365 * smooth(0, 0.9, progress) - 0.058 * hello;
-    const closeup = 2.74 - 1.28 * smooth(0.06, 1, wake);
     bot.scale.setScalar(T.MathUtils.lerp(closeup, magnify, pan));
     bot.rotation.set(
       pitch +
@@ -605,6 +622,12 @@ export function launch(canvas, controls) {
     if (expanded) annotate();
     canvas.style.opacity = 1;
   }
+  // BootScreen paints every opening pose. The interactive animation loop
+  // takes over on launch, so a slow frame can't get overtaken by a timeout.
+  controls.shot.paint = (ms) => {
+    time = ms / 1000;
+    draw();
+  };
   function loop(now) {
     if (!visible) return;
     if (!controls.paused && now - last >= 15) {
@@ -617,7 +640,8 @@ export function launch(canvas, controls) {
   }
   let onScreen = false;
   function sync() {
-    visible = onScreen && document.documentElement.dataset.overlay !== "open" && !controls.paused;
+    visible =
+      !viewport && onScreen && document.documentElement.dataset.overlay !== "open" && !controls.paused;
     cancelAnimationFrame(frame);
     if (visible) frame = requestAnimationFrame(loop);
   }
@@ -630,15 +654,19 @@ export function launch(canvas, controls) {
   const resize = new ResizeObserver(() => {
     resizeCamera();
     distance = scrollRange();
-    draw();
+    if (!visible && !viewport) draw();
   });
   resize.observe(canvas);
   resize.observe(stage);
   controls.draw = () => {
-    if (controls.paused) intro?.pause();
-    else if (intro?.paused && !intro.completed) intro.resume();
-    sync();
+    // The reveal keeps the full-screen buffer and the same clock.
+    if (phase === "loading" && controls.phase === "reveal") {
+      phase = controls.phase;
+      return;
+    }
     draw();
+    last = performance.now();
+    sync();
   };
   const greet = () => {
     if (!controls.paused && !viewport && open < 0.03 && time - lastGreeting > 1.4) lastGreeting = time;
@@ -677,7 +705,7 @@ export function launch(canvas, controls) {
   };
   return () => {
     window.removeEventListener("overlaychange", sync);
-    intro?.cancel();
+    controls.shot.paint = null;
     cancelAnimationFrame(frame);
     io.disconnect();
     resize.disconnect();

@@ -11,9 +11,9 @@ npm ci
 npm run dev -- --host localhost --port 5177
 ```
 
-Open [the portfolio](http://localhost:5177/). Use **⌘K** or **Ctrl+K** to search projects, roles, article text and blueprint components. **1–7** jump between sections and **Escape** dismisses a viewer. The intro skips on input, reduced motion or a direct link. [Open the drawing board](http://localhost:5177/#now) or [browse all engineering notes](http://localhost:5177/#notes).
+Open [the portfolio](http://localhost:5177/). Use **⌘K** or **Ctrl+K** to search projects, roles, article text and blueprint components. **1–7** jump between sections and **Escape** dismisses a viewer. The intro skips on input, reduced motion or a deep link to another section. Both `/` and `/#top` play the opening. [Open the drawing board](http://localhost:5177/#now) or [browse all engineering notes](http://localhost:5177/#notes).
 
-Tap the robot or press **Enter** to say hello. Drag or use the arrow keys to rotate it. Double-click or press **Home** to reset its pose. The replay arrow restarts the sunrise. Reduced motion and browsers without WebGL keep the engineering notes available.
+Tap the robot or press **Enter** to say hello. Drag or use the arrow keys to rotate it. Double-click or press **Home** to reset its pose. The replay arrow restarts the sunrise, including a one-time replay with reduced motion enabled. A single frame clock drives the sunrise, robot, progress bar and reveal. Browsers without WebGL play a transparent sequence of the same robot, then show the engineering notes button.
 
 ## Add a progress note
 

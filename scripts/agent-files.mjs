@@ -449,6 +449,8 @@ function renderStudy(pr, html) {
   for (const chapter of projectSections(pr)) {
     heading(chapter.title, chapter.id);
     for (const p of chapter.body) paragraph(text(p));
+    if (chapter.demoLink)
+      paragraph(link(chapter.demoLink, html ? "#demo" : SITE + "/work/" + pr.slug + "#demo"));
     if (chapter.comparison) {
       paragraph(text(chapter.comparison.summary));
       table(chapter.comparison);

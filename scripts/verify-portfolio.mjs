@@ -172,13 +172,24 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
       includes(html, escape(sentence));
     }
   }
-  for (const { id, title, nav, body, source, interactive } of projectSections({ case: study, blueprint })) {
+  for (const { id, title, nav, body, source, interactive, demoLink, table } of projectSections({
+    case: study,
+    blueprint,
+  })) {
     assert.ok(id && title && nav && body, slug + " missing chapter data");
     assert.match(id, /^[a-z][a-z-]*$/);
     includes(html, `id="${id}"`);
     for (const sentence of [title, ...body]) {
       includes(markdown, sentence);
       includes(html, escape(sentence));
+    }
+    if (demoLink) {
+      includes(markdown, `[${demoLink}](https://davidantwi.vercel.app/work/${slug}#demo)`);
+      includes(html, `<a href="#demo">${escape(demoLink)}</a>`);
+    }
+    for (const [label, ...cells] of table?.rows ?? []) {
+      includes(markdown, [label, ...cells].join(" | "));
+      includes(html, `<th scope="row">${escape(label)}</th>`);
     }
     if (source) {
       assert.ok(source.url.startsWith(code + "/blob/"), slug + " source is outside the public code link");

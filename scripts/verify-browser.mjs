@@ -107,6 +107,29 @@ try {
       assert.equal(await page.locator("#challenge h2").innerText(), note.title);
       const box = await page.locator("#challenge h2").boundingBox();
       assert.ok(box.y >= 65 && box.y < 160, `${note.slug} at ${box.y}px`);
+      if (source === ".notebook") {
+        await page.locator('#challenge a[href="#demo"]').click();
+        assert.equal(new URL(page.url()).hash, "#demo");
+        const demo = page.getByRole("group", { name: note.project + " demo" });
+        assert.ok(await demo.evaluate((el) => el === document.activeElement), note.slug + " demo focus");
+        await demo.locator("video, [data-replica]").first().waitFor({ state: "attached" });
+        const { y } = await demo.boundingBox();
+        assert.ok(y >= 65 && y < 160, `${note.slug} demo at ${y}px`);
+        if (note.slug === "better-office-hours") {
+          // Even with motion reduced, a reader can see the question, the
+          // student's circle, and only then the tutor's answer.
+          const beats = demo.getByRole("slider", { name: "Lesson beats" });
+          const board = demo.locator('svg[viewBox="0 0 1000 1000"]').first();
+          assert.match(await demo.innerText(), /Which part is it\?/);
+          assert.doesNotMatch(await board.textContent(), /the inside function/);
+          await beats.press("ArrowRight");
+          assert.equal(await board.locator("g:nth-child(2) > path").count(), 1);
+          await beats.press("ArrowRight");
+          assert.doesNotMatch(await board.textContent(), /the inside function/);
+          await beats.press("ArrowRight");
+          assert.match(await board.textContent(), /the inside function/);
+        }
+      }
       await close();
       assert.equal(await page.evaluate(() => scrollY), 0);
     }
@@ -680,10 +703,18 @@ try {
   console.log("Passed illustrated flows, branches, return paths, playback, scrubbing and shared steps.");
 
   const animated = await newPage({ reducedMotion: "no-preference" });
-  await animated.goto(base);
+  await animated.goto(base + "?focus=robotics#top");
   await animated.waitForSelector("#top[data-phase=launch]");
   await animated.mouse.wheel(0, 365);
   await animated.waitForSelector("[data-open=true]");
+  const notebookY = await animated.evaluate(() => scrollY);
+  await animated.locator(".notebook > a").first().click();
+  await animated.waitForSelector("dialog #challenge");
+  await animated.goBack();
+  await animated.waitForSelector("dialog", { state: "detached" });
+  assert.equal(animated.url(), base + "?focus=robotics");
+  assert.equal(await animated.evaluate(() => scrollY), notebookY);
+  assert.equal(await animated.locator("#top").getAttribute("data-open"), "true");
   await animated.locator(".robot [data-view]").click();
   await animated.click('[aria-label="Replay intro"]');
   await animated.waitForSelector(".ignition");

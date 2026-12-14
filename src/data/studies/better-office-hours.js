@@ -17,10 +17,12 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "How do you keep a drawing in sync with speech?",
+      title: "An AI tutor that draws as it talks",
+      demoLink: "Try the sample lesson",
       body: [
-        "Imagine a tutor saying “What do you think comes next?” while the answer is already on the board. A fast model can make that happen. It finishes the diagram while the first sentence is still buffering.",
-        "I built the part of Better Office Hours that decides when a student sees each stroke. The important moment is when the student starts hearing a sentence. That moment can be much later than when the model finished writing it.",
+        "In our calculus demo, the tutor asks a student to find the function inside sin(x²). If the whiteboard already says u = x², we’ve given away the answer.",
+        "My team had two days to build Better Office Hours for a hackathon at Yale. I built the voice and whiteboard systems. The model could finish the entire diagram while the first sentence was still buffering.",
+        "I tied each drawing to the moment its sentence starts playing. Now the student gets a chance to circle x² before the tutor labels it. If they interrupt, the board stops right where they have a question.",
       ],
     },
     {
@@ -30,7 +32,7 @@ export default {
       body: [
         "I break the response into short pieces of speech and collect the visual commands that belong to each piece. Audio for an upcoming sentence can be prepared in advance. Its drawing waits in a queue.",
         "When the browser fires the audio element’s playing event, I apply the matching commands to the SVG board. A slow connection stretches the pause before the next step. The drawing still arrives with the voice.",
-        "In the replica above, choose an example lesson and watch the explanation build up. The real application uses ElevenLabs for transcription and speech. The portfolio version plays a prepared lesson locally.",
+        "We won first place at the YaleAI × SpaceXAI Cursor Build Challenge. Our prototype used ElevenLabs for transcription and speech. The demo here uses a scripted lesson with captions so you can step through the timing of each mark.",
       ],
       source: {
         label: "Read the playback queue",

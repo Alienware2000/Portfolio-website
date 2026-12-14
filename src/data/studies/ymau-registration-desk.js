@@ -21,11 +21,12 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "Why did document uploads stop working?",
+      title: "What broke during 6,000 sign-ups",
+      demoLink: "Explore the desk with sample data",
       body: [
-        "On October 24, applicants started losing the ability to upload documents. The aid deadline was approaching. I traced the outage to a monthly data allowance of 5.5 GB. We’d transferred 13.7 GB.",
-        "One of the biggest sources of traffic came from the staff side. Opening a page on the review desk could pull about 5 MB of records, even if a colleague had changed nothing since the previous page.",
-        "There was a second, less visible cost. Every new database connection fetched type information the application didn’t use. The query statistics showed roughly 317,000 connections. I’d been looking at what an applicant uploaded when I needed to look at everything the app downloaded.",
+        "I built the registration system for Yale Model African Union. More than 6,000 delegates from 171 delegations signed up. On October 24, with the financial aid deadline approaching, applicants could no longer upload documents.",
+        "Our monthly allowance covered 5.5 GB of outgoing data. We’d already sent 13.7 GB. I raised the limit and uploads resumed within minutes. Then I went looking for what we were sending.",
+        "The biggest clues were in the database logs. Opening a page on the staff desk could download about 5 MB of records even when nothing had changed. And across roughly 317,000 connections, the database driver kept fetching type information our app never used.",
       ],
     },
     {
@@ -33,9 +34,9 @@ export default {
       nav: "Cutting the reads",
       title: "What changed since the last page?",
       body: [
-        "I disabled the unused type lookup and let each server reuse its last snapshot of the desk. Before serving another page it checks a single row summarizing record counts, modification times, the audit log and database write counters. A change invalidates the snapshot. Even a quiet snapshot expires after five minutes.",
+        "I disabled the unused type lookup. For the staff desk, I replaced repeated full reads with a one-row check. If the record counts, edit times, audit log and write counters are unchanged, the server can reuse its last snapshot for up to five minutes.",
         "I also stopped the applicant dashboard refreshing every 30 seconds for everyone. It now checks for changes while someone is waiting for a place, holding an offer or checking out.",
-        "I tested two competing needs on the development database. Moving between three unchanged pages triggered no full reload. A change to an aid record from a separate connection showed up in about two seconds.",
+        "On the development database, moving between three unchanged pages triggered no full reload. When I edited an aid record from another connection, the desk showed it in about two seconds. After deployment I checked the production logs and confirmed the repeated type queries had stopped.",
       ],
       kicker: "October 26, 2026",
     },

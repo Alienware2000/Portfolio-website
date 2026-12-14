@@ -252,7 +252,7 @@ export const projects = [
     stage: "Hackathon winner",
     slug: "better-office-hours",
     year: 2026,
-    cover: { replica: "OfficeHours", note: "The hosted app is only switched on for demos, so this copy plays example lessons through the same interface.", scene: "board", host: "better office hours · voice session" },
+    cover: { replica: "OfficeHours", note: "This sample uses captions in place of live audio. Use the arrows below the board to step through the lesson.", scene: "board", host: "better office hours · voice session" },
     case: cases["better-office-hours"],
     featured: 3,
     category: "ai",
@@ -697,7 +697,7 @@ export const SECTIONS = [
 export const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 
 // Use the same article title in the robot, the index and the project itself.
-export const notebook = ["drone-swarm", "cloud-coding-agent", "yais-platform"].map((slug) => {
+export const notebook = ["mars-rover-autonomy", "better-office-hours", "ymau-registration-desk"].map((slug) => {
   const project = projectBySlug.get(slug);
   return { slug, project: project.title, title: project.case.noteTitle };
 });

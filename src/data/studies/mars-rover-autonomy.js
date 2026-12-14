@@ -21,20 +21,23 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "Why did slowing down make the rover worse?",
+      title: "Testing a rover before it’s built",
+      demoLink: "Watch a simulated drive",
       body: [
-        "At 0.3 m/s the rover got boxed in on 19 of 20 simulated drives around a crater wall. A slower rover had more time to look at the ground. Somehow that made it see more walls.",
-        "I started logging where the planner changed its mind. In the replay, a stretch of open ground would slowly close up. The camera was looking at it twice a second, and my planner treated every frame as an independent vote. At 0.3 m/s that gave a patch of ground about 2.7 times as many votes as it got at 0.8 m/s.",
-        "The noise at the edge of the camera’s view kept landing in the same place. I’d accidentally made the map depend on how fast the rover was driving.",
+        "Our mechanical team needed to decide where to mount the camera on Yale’s Mars rover. The chassis was still taking shape, so I built a simulator in MuJoCo that runs the same ROS 2 navigation code we plan to use on the rover.",
+        "With the camera 33 cm off the ground, a gentle slope could disappear from view. The planner treated the blind spot as a possible drop. In the replay I could see a clear path, but the rover kept turning away.",
+        "I raised the virtual camera to one meter and tilted it down 20 degrees. The rover finished 79 of 80 simulated drives, up from 60 with the original mount. The mechanical team adopted the higher mount.",
       ],
     },
     {
       id: "solution",
       nav: "The camera fix",
-      title: "One vote per viewpoint",
+      title: "Why slowing down made the rover see walls",
       body: [
-        "I now remember where the rover was when it last voted on each cell. Another observation can count once the rover has moved at least 40 cm or turned 15 degrees. A new angle can confirm an obstacle or clear a bad reading.",
-        "I compared both versions on the same 20 random seeds per course. At the slower speed, the change took the crater drive from one pass to 16. I also reran the faster setting. The cross-yard score improved, but the crater score slipped from 15 to 13. I had fixed a speed-dependent bias. I still needed to understand the courses themselves.",
+        "The simulator also let me replay the same course at different speeds. At 0.3 m/s the rover boxed itself in on 19 of 20 drives around a crater wall. Open ground seemed to close up as the rover watched it.",
+        "The camera reported twice a second. I had given every frame an independent vote on which patches of ground were blocked. At 0.3 m/s, noise at the edge of the image got about 2.7 times as many votes in the same spot as it did at 0.8 m/s.",
+        "I started recording where each cell’s last vote came from. Another reading counts once the rover has moved 40 cm or turned 15 degrees. A new angle can confirm an obstacle or clear a bad reading.",
+        "I reran both versions with the same 20 random seeds per course. Slow crater drives went from one pass to 16. At the higher speed the crater score slipped from 15 to 13. That trade-off sent me back to the courses themselves.",
       ],
       kicker: "December 6, 2026",
       table: {
@@ -258,11 +261,22 @@ export default {
     {
       id: "status",
       nav: "Hardware handoff",
-      title: "One decision has already reached the mechanical team",
+      title: "How far down should the camera point?",
       body: [
-        "I tested 12 camera positions in simulation. The best mount passed 79 of 80 hard tests, up from 60 with the earlier setup. The mechanical team adopted that position.",
-        "The driving results here are all simulated. I’ve set aside six of 12 hills in a 36-mission benchmark for testing after tuning. The next checks are the held-out missions, then camera and navigation tests on the onboard computer when the chassis is ready.",
+        "I also compared 12 camera positions on the same 20 simulated routes across the yard. This was a separate test from the 80 drives at the start of this article.",
+        "With the camera level at 1.25 m, the rover couldn’t see the ground just ahead and finished only one route. When I tilted the camera down 15 degrees, it finished all 20. Tilt too far and the marker on the finish post can disappear above the frame as the rover approaches.",
+        "Several mounts finished all 20 routes, so this sweep alone can’t rank them. I’ve set aside six of 12 hills in a 36-mission benchmark for testing after tuning. Camera and navigation tests on the onboard computer come next when the chassis is ready.",
       ],
+      table: {
+        caption: "Routes completed out of 20 at each simulated camera height and downward tilt",
+        columns: ["Height", "Level", "15°", "30°"],
+        rows: [
+          ["0.5 m", "20", "20", "19"],
+          ["0.75 m", "18", "20", "19"],
+          ["1 m", "18", "20", "19"],
+          ["1.25 m", "1", "20", "20"],
+        ],
+      },
     },
   ],
 };

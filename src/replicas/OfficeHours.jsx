@@ -24,6 +24,10 @@ const BLUE = "#3468c0";
 const STUDENT_HEX = { blue: BLUE, ink: "#1c1917", rust: "#c45c26", gold: "#e0b15a" };
 const SPEED = { cover: 1.25, full: 1 };
 
+// Open the full lesson on the question, before the student marks the board.
+const firstQuestion = (schedule) =>
+  schedule.beats.find((beat) => beat.who === "tutor" && beat.say?.endsWith("?"))?.start ?? 0;
+
 // orb.css and the caption entrance, scaled to em so the orb grows with the frame
 const CSS = `
 .boh-orb{position:relative;display:block;width:100%;height:100%;border:1px solid rgba(255,255,255,.08);border-radius:9999px;background:#20201f;box-shadow:0 1.1em 2.6em rgba(28,25,23,.18),inset 0 1px 1px rgba(255,255,255,.08);transform-origin:center;transition:transform .18s ease,background .25s ease,box-shadow .25s ease}
@@ -69,7 +73,7 @@ export default function OfficeHours({ mode = "cover", playing = true }) {
   const [still] = useState(reduced);
   const [s, dispatch] = useReducer(reducer, null, () => ({
     li: 0,
-    t: still ? scheds[0].poster : scheds[0].coverFrom,
+    t: full ? firstQuestion(scheds[0]) : still ? scheds[0].poster : scheds[0].coverFrom,
     auto: true,
     paused: false,
   }));
@@ -101,7 +105,7 @@ export default function OfficeHours({ mode = "cover", playing = true }) {
   const myFuture = mine.li === s.li ? mine.future : [];
 
   const pick = (li) => {
-    dispatch({ type: "pick", li, t: still ? scheds[li].poster : 0 });
+    dispatch({ type: "pick", li, t: still ? firstQuestion(scheds[li]) : 0 });
     setOverride(null);
     setMine({ li, strokes: [], future: [] });
   };
@@ -161,6 +165,7 @@ export default function OfficeHours({ mode = "cover", playing = true }) {
         {full && (
           <DemoStrip
             scheds={scheds}
+            still={still}
             s={s}
             f={f}
             onPick={pick}
@@ -668,7 +673,7 @@ function PageEl({ el }) {
 
 /* ---------- demo controls (portfolio only, not part of the product) ---------- */
 
-function DemoStrip({ scheds, s, f, onPick, onSeek, onReplay }) {
+function DemoStrip({ scheds, still, s, f, onPick, onSeek, onReplay }) {
   const S = scheds[s.li];
   const track = useRef(null);
   const seekAt = (e) => {
@@ -678,8 +683,11 @@ function DemoStrip({ scheds, s, f, onPick, onSeek, onReplay }) {
   const step = (dir) => {
     const i = f.index;
     const into = s.t - S.beats[i].start;
-    const to = dir < 0 ? (into > 500 || i === 0 ? i : i - 1) : Math.min(i + 1, S.beats.length - 1);
-    onSeek(S.beats[to].start + 1);
+    // Without playback, show the complete stroke on each step.
+    const frozen = still || s.paused;
+    const restart = !frozen && dir < 0 && into > 500;
+    const to = restart ? i : Math.max(0, Math.min(i + dir, S.beats.length - 1));
+    onSeek(frozen ? S.beats[to].end - 1 : S.beats[to].start + 1);
   };
   const tone = { tutor: "#292621", student: "#3468c0", listen: "#3468c0", hold: "#b9b2a5" };
   const note = s.paused ? "Interrupted: speech and board frozen" : `${f.index + 1}/${S.beats.length} · ${f.beat.label}`;

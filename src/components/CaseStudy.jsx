@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowDownRight,
+  ArrowUpRight,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -168,11 +169,16 @@ function SourceLink({ source }) {
   );
 }
 
-function Chapter({ section: s, progress }) {
+function Chapter({ section: s, progress, projectTitle, showDemo }) {
   if (s.comparison) return <FlightResults comparison={s.comparison} />;
   return (
     <section id={s.id}>
-      {s.id === "challenge" && <span className="eyebrow note-marker">Engineering note</span>}
+      {s.id === "challenge" && (
+        <span className="eyebrow note-marker">
+          <span className="hidden min-[801px]:inline">Engineering note</span>
+          <span className="min-[801px]:hidden">{projectTitle}</span>
+        </span>
+      )}
       {s.id === "architecture" && <span className="eyebrow note-marker">Architecture</span>}
       {s.kicker && <span className="eyebrow note-marker">{s.kicker}</span>}
       <h2>{s.title}</h2>
@@ -180,6 +186,11 @@ function Chapter({ section: s, progress }) {
       {s.body.map((p) => (
         <p key={p}>{p}</p>
       ))}
+      {s.demoLink && (
+        <a className="chapter-source" href="#demo" onClick={showDemo}>
+          {s.demoLink} <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      )}
       {s.table && <StudyTable table={s.table} />}
       {s.interactive && <StudyExperiment kind={s.interactive} />}
       {s.media && <Gallery items={s.media} />}
@@ -262,8 +273,24 @@ function Guide({ project, progress }) {
 
 function FullStudy({ project, progress, chapters, chapterNav, jump }) {
   const [live, setLive] = useState(false);
+  const demo = useRef(null);
   const c = project.case;
   const game = project.category === "game";
+
+  function showDemo(event) {
+    if (
+      event.currentTarget.tagName === "A" &&
+      (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+    )
+      return;
+    event.preventDefault();
+    jump("demo");
+    demo.current.focus({ preventScroll: true });
+    demo.current
+      .querySelector("video")
+      ?.play()
+      .catch(() => {});
+  }
   return (
     <>
       <header className="study-heading">
@@ -297,17 +324,7 @@ function FullStudy({ project, progress, chapters, chapterNav, jump }) {
             ))}
           </div>
           <div className="flex gap-3 flex-wrap">
-            <button
-              className="btn btn-primary"
-              onClick={(event) => {
-                jump("demo");
-                event.currentTarget
-                  .closest("dialog")
-                  .querySelector("#demo video")
-                  ?.play()
-                  .catch(() => {});
-              }}
-            >
+            <button className="btn btn-primary" onClick={showDemo}>
               {project.cover?.replica ? "Try demo" : project.cover?.video ? "Watch demo" : "View project"}{" "}
               <ArrowRight size={16} />
             </button>
@@ -345,7 +362,7 @@ function FullStudy({ project, progress, chapters, chapterNav, jump }) {
           </li>
         ))}
       </ul>
-      <div id="demo">
+      <div id="demo" ref={demo} role="group" aria-label={`${project.title} demo`} tabIndex={-1}>
         {live ? (
           <iframe
             src={project.live}
@@ -380,7 +397,13 @@ function FullStudy({ project, progress, chapters, chapterNav, jump }) {
         </nav>
         <div className="chapters">
           {c.sections.map((section) => (
-            <Chapter key={section.id} section={section} progress={progress} />
+            <Chapter
+              key={section.id}
+              section={section}
+              progress={progress}
+              projectTitle={project.title}
+              showDemo={showDemo}
+            />
           ))}
         </div>
       </div>

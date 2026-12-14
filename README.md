@@ -1,6 +1,6 @@
 # David Antwi’s portfolio
 
-The homepage pairs a hand-built Three.js robot with a pixel landscape. Scroll or select **Open robot** to unfold the scene into engineering notes. **Explore work** goes straight to projects. Each project article has its own URL, table of contents, interactive blueprint, static HTML and Markdown version.
+The homepage pairs a hand-built Three.js robot with a pixel landscape. Scroll or select **Open robot** to unfold the scene into engineering notes. **Explore work** goes straight to projects. Each project has a stable URL, an interactive system blueprint, static HTML and Markdown. Longer case studies also include a table of contents, results and project-specific demos.
 
 ## Run locally
 
@@ -11,19 +11,21 @@ npm ci
 npm run dev -- --host localhost --port 5177
 ```
 
-Open [the portfolio](http://localhost:5177/). Use **⌘K** or **Ctrl+K** to search projects, roles, article text, blueprint components and steps. **1–7** jump between sections and **Escape** dismisses a viewer. The intro skips on input, reduced motion or a deep link to another section. Both `/` and `/#top` play the opening. [Open the drawing board](http://localhost:5177/#now) or [browse all engineering notes](http://localhost:5177/#notes).
+Open [the portfolio](http://localhost:5177/). Use **⌘K** or **Ctrl+K** to search projects, roles, article text, blueprint components and steps. **1–7** jump between sections and **Escape** dismisses a viewer. The intro skips on input, reduced motion or a deep link to another section. Both `/` and `/#top` play the opening. [Open the drawing board](http://localhost:5177/#now) or browse [all blueprints](http://localhost:5177/#blueprints) and [engineering notes](http://localhost:5177/#notes).
+
+For applications, filter **Selected work** and copy the URL. A direct link shows your name, availability and email above the work. Choose [robotics](http://localhost:5177/?focus=robotics#work), [AI](http://localhost:5177/?focus=ai#work), [products](http://localhost:5177/?focus=product#work), [games](http://localhost:5177/?focus=game#work) or the [case study list](http://localhost:5177/?view=list#work). Each topic includes related short projects below the case studies.
 
 Tap the robot or press **Enter** to say hello. Drag or use the arrow keys to rotate it. Double-click or press **Home** to reset its pose. The replay arrow restarts the sunrise, including a one-time replay with reduced motion enabled. A single frame clock drives the sunrise, robot, progress bar and reveal. Browsers without WebGL play a transparent sequence of the same robot, then show the engineering notes button.
 
 ## Add a progress note
 
-Run `npm run note` to list project keys. Replace the quoted text below with a public update about what changed, what you measured or what you still need to learn.
+Run `npm run note` to list project keys for both short walkthroughs and full case studies. Replace the quoted text below with a public update about what changed, what you measured or what you still need to learn.
 
 ```sh
 npm run note -- drone-swarm "Your new finding and what you plan to check next."
 ```
 
-The command changes only `src/data/updates.json`. It uses the local calendar date and keeps the newest entry for each project on the drawing board. Older entries stay under **Earlier updates** and appear in the article’s **Project updates**, static HTML and Markdown. The first entry sets the review date. For work without an article, add a dated record with `tag`, `text` and an optional `org` directly to the file, newest first.
+The command changes only `src/data/updates.json`. It uses the local calendar date and keeps the newest entry for each project on the drawing board. Older entries stay under **Earlier updates** and appear in the article’s **Project updates**, static HTML and Markdown. The first entry sets the review date. For work without a project page, add a dated record with `tag`, `text` and an optional `org` directly to the file, newest first.
 
 Progress notes leave the article and its measurements intact. When an experiment changes the conclusion, update the affected chapter, figures, gallery summary and résumé as well. For the drone, the chart and drawing board both use the comparison table in `src/data/studies/drone-swarm.js`.
 
@@ -33,6 +35,7 @@ Progress notes leave the article and its measurements intact. When an experiment
 | --- | --- |
 | Headline, internships, project status, awards, links and availability | `src/data/profile.js` |
 | Article registry, ordered chapters, results, status and diagrams | `src/data/cases.js` and `src/data/studies/<slug>.js` |
+| Short project walkthroughs and the helpers that derive connections | `src/data/blueprints/` |
 | Reader and interactive blueprints | `src/components/CaseStudy.jsx`, `src/components/ArchDiagram.jsx` and `src/components/blueprint/` |
 | Rover, drone and article illustrations | `src/components/DrawingBoard.jsx`, `RoverSketch.jsx`, `DroneSketch.jsx` and `StudyExperiment.jsx` |
 | Robot, vines, courier and camera | `src/components/probe.js`, `foliage.js`, `courier.js` and `Sculpture.jsx` |
@@ -44,11 +47,20 @@ Progress notes leave the article and its measurements intact. When an experiment
 | Static HTML, machine-readable files and sharing metadata | `scripts/agent-files.mjs` and `vite.config.js` |
 | Printable résumé | `resume/Antwi_David_Resume.tex`, `public/Antwi_David_Resume.pdf` and `public/resume.png` |
 
-Add a project to `projects` with a short description of your contribution, `year`, `category`, `tags` and a clear `stage`. A short entry works for an experiment or a work in progress. Use published links only. Keep names, inboxes, customer records and internal URLs out of sample data.
+Add a project to `projects` with a stable `slug`, a short description of your contribution, `year`, `category`, `tags` and a clear `stage`. Use public links only. Keep names, inboxes, customer records and internal URLs out of sample data.
 
-When there’s a problem, a decision and a result to explain, give the project a stable `slug` and attach `case: cases[slug]` plus a cover. The numeric `featured` field controls gallery order. Every study is available through the list view. Links such as `/work/drone-swarm#comparison` and `/work/eli#challenge` go directly to a section.
+For a short walkthrough, add a matching key in one of the modules imported by `src/data/blueprints/index.js`. When the story grows into a longer case study, keep the same slug, move the drawing into the architecture chapter and attach `case: cases[slug]` plus a cover. The numeric `featured` field controls gallery order. Every study is available through the list view. Links such as `/work/drone-swarm#comparison` and `/work/eli#challenge` go directly to a section.
 
 The three entries in `notebook` correspond to the three robot markers. Keep the résumé source, PDF and preview in sync when changing facts they share.
+
+### Write a short walkthrough
+
+Use `komet` in `src/data/blueprints/apps.js` as a starting point. Follow one concrete interaction from input to outcome. Write the problem in `summary`, your contribution in `ownership`, and a trade-off, limitation or next question in `caption`. For a project with public code, include a `source` link to the relevant lines at a fixed commit.
+
+- Pass `defineBlueprint` a layout, an example, `nodes` and `steps`.
+- Use `built(id, sketch, label, tech, detail)` for your work and `part(...)` for other components.
+- A step such as `step("Open the file", "The editor receives the selection.", ["input", "editor", "file"])` defines a directed signal and its explanation. Add another triple to show two inputs arriving together. A later step in the opposite direction becomes a reply.
+- The helpers produce the same `edges` and `flow` used by full articles. Check both grid layouts and use **My work** to confirm the attribution.
 
 ### Write a technical article
 
@@ -79,8 +91,8 @@ npm run verify
 npm run test:browser
 ```
 
-- **cards** launches a temporary local Vite server and uses Chrome to regenerate 1200 × 630 images in `public/og/`. Run this after changing titles, preview copy or demo artwork.
-- Run `node scripts/render-wake.mjs` after changing the robot or its opening poses. It renders the transparent fallback in `public/images/wake/` using the same model and light rig as the live shot. Browsers with WebGL skip those files.
+- **cards** launches a temporary local Vite server and uses Chrome to regenerate 1200 × 630 images in `public/og/`. Run this after changing titles, preview copy or demo artwork. Use `npm run cards -- --guides` to refresh only the short project cards.
+- Run `node scripts/render-wake.mjs` after changing the robot or its opening poses. It renders 80 transparent frames in 40 paired WebP files in `public/images/wake/` using the same model and light rig as the live shot. Browsers with WebGL skip those files.
 - **verify** lints, builds and checks project data, internal links, share cards, diagrams, SEO metadata and generated HTML, Markdown and JSON.
 - **test:browser** runs against the built site using local Chrome. It checks the intro, reduced motion, the fallback without WebGL, direct chapter links, keyboard navigation, the index, mobile layouts, demo interactions and automated accessibility rules. It also checks each blueprint step, signal direction, playback, scrubbing and shared links. For another installed Chromium channel set `CHROME_CHANNEL`.
 

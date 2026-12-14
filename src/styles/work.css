@@ -406,3 +406,113 @@ main.shell > section:not(#top) {
   display: block;
   margin-bottom: 4px;
 }
+
+.work-proof {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.5%;
+  margin: 0 0 34px;
+}
+.work-proof a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  color: var(--muted);
+  font:
+    15px/1.5 Inter,
+    sans-serif;
+}
+.work-proof strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+  font: 650 17px var(--body);
+}
+.work-proof a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.role-highlight {
+  font:
+    16px/1.5 Inter,
+    sans-serif;
+  color: var(--muted);
+  margin-top: 8px;
+  max-width: 69ch;
+}
+#experience details[open] .role-highlight {
+  display: none;
+}
+@media (max-width: 800px) {
+  .work-proof {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 16px;
+  }
+  .work-proof a {
+    grid-template-columns: 93px 1fr;
+    gap: 9px;
+    padding: 12px 0;
+    font-size: 14px;
+  }
+  .work-proof strong {
+    font-size: 15px;
+    align-items: start;
+    gap: 2px;
+    padding-top: 1px;
+  }
+}
+@media (max-width: 360px) {
+  .work-proof a {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+
+.work-byline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.work-byline a,
+.work-related summary {
+  font: 600 16px var(--body);
+  color: var(--accent);
+}
+.work-byline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.work-byline a:first-child {
+  color: var(--ink);
+}
+.work-byline a:hover,
+.work-related summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.work-related {
+  margin-top: 30px;
+  border-bottom: 1px solid var(--rule);
+}
+.work-related summary {
+  padding: 16px 0;
+  cursor: pointer;
+}
+@media (max-width: 620px) {
+  .work-byline {
+    justify-content: space-between;
+  }
+  .work-byline span {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

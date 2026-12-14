@@ -8,7 +8,6 @@ import Experience from "./components/Experience.jsx";
 import Work from "./components/Work.jsx";
 import Log from "./components/Log.jsx";
 import Archive from "./components/Archive.jsx";
-import CaseStudy from "./components/CaseStudy.jsx";
 import Leadership from "./components/Leadership.jsx";
 import Awards from "./components/Awards.jsx";
 import Skills from "./components/Skills.jsx";
@@ -16,9 +15,11 @@ import Contact from "./components/Contact.jsx";
 import ResumeViewer from "./components/ResumeViewer.jsx";
 import { useDesign, labEnabled, isEmbed, compareMode } from "./lab/design.js";
 import useShortcuts from "./components/useShortcuts.js";
-import { caseStudies } from "./data/profile.js";
+import { caseStudies, guides } from "./data/profile.js";
 import { alignInitialAnchor } from "./lib/anchor.js";
 import { navigate, usePath, workSlug } from "./lib/route.js";
+
+const CaseStudy = lazy(() => import("./components/CaseStudy.jsx"));
 
 // The logo and "Back to top" both leave #top in the address bar. Opening
 // that address on another device is a normal visit to the landing scene.
@@ -89,7 +90,8 @@ export default function App() {
   const closeResume = useCallback(() => setResumeOpen(false), []);
   const path = usePath();
   const slug = workSlug(path);
-  const caseIndex = caseStudies.findIndex((p) => p.slug === slug);
+  const collection = guides.some((p) => p.slug === slug) ? guides : caseStudies;
+  const caseIndex = collection.findIndex((p) => p.slug === slug);
   const closeCase = useCallback(() => {
     // Came from the page: go back so scroll position is kept. Came from a shared link: go home.
     if (window.history.state?.fromSite) window.history.back();
@@ -117,6 +119,27 @@ export default function App() {
         <OgCard />
       </Suspense>
     );
+
+  const reader = caseIndex >= 0 && (
+    <Suspense
+      fallback={
+        <div className="sr-only" role="status">
+          Opening {collection[caseIndex].title}…
+        </div>
+      }
+    >
+      <CaseStudy
+        key={slug}
+        project={collection[caseIndex]}
+        prev={collection[caseIndex - 1]}
+        next={collection[caseIndex + 1]}
+        onClose={closeCase}
+      />
+    </Suspense>
+  );
+  // A forwarded link has no gallery scroll position to preserve. Keep the
+  // landing scene, WebGL and demo requests off this path until "All work".
+  if (reader && !window.history.state?.fromSite) return reader;
 
   const showParticles = import.meta.env.DEV && (design.bg === "particles" || design.bg === "both");
   const showGrid = import.meta.env.DEV && (design.bg === "grid" || design.bg === "both");
@@ -162,15 +185,7 @@ export default function App() {
         </Suspense>
       )}
       {resumeOpen && <ResumeViewer onClose={closeResume} />}
-      {caseIndex >= 0 && (
-        <CaseStudy
-          key={slug}
-          project={caseStudies[caseIndex]}
-          prev={caseStudies[caseIndex - 1]}
-          next={caseStudies[caseIndex + 1]}
-          onClose={closeCase}
-        />
-      )}
+      {reader}
       {toast && (
         <div className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
           <div role="status" className="toast panel !border-gold px-5 py-3 font-mono text-xs text-gold">

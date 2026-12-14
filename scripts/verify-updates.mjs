@@ -30,15 +30,21 @@ try {
   assert.match(note(first.slug, update), /Added a local update/);
   assert.match(note(first.slug, update), /already the most recent/);
   assert.match(note("ember-run", "A second project."), /Added a local update/);
+  const change = "A new note on a short project.";
+  assert.match(note("plan-it", change), /Added a local update/);
   assert.throws(() => note("missing-project", "Example"));
   assert.throws(() => note(first.slug));
-  const { building, caseStudies } = await import(pathToFileURL(join(dir, "src/data/profile.js")));
+  const { building, projectBySlug } = await import(pathToFileURL(join(dir, "src/data/profile.js")));
   const outputs = await import(pathToFileURL(join(dir, "scripts/agent-files.mjs")));
   const drone = building.find((item) => item.slug === first.slug);
-  assert.equal(building.length, 2);
+  assert.equal(building.length, 3);
   assert.equal(drone.text, update);
   assert.deepEqual(drone.previous, [first]);
-  const project = caseStudies.find((p) => p.slug === first.slug);
+  const project = projectBySlug.get(first.slug);
+  const guide = projectBySlug.get("plan-it");
+  for (const body of [outputs.toCaseMarkdown(guide), outputs.toCaseHtml(guide), outputs.toLlmsFull()]) {
+    assert.ok(body.includes(change));
+  }
   for (const html of [outputs.toStaticHtml(), outputs.toCaseHtml(project)]) {
     assert.ok(!html.includes(update));
     assert.ok(html.includes("&lt;svg&gt;"));

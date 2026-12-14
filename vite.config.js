@@ -32,7 +32,7 @@ function renderCasePage(base, m) {
     )
     .replace(
       'href="/work/' + m.slug + '.md" title="Full profile (Markdown)"',
-      'href="/work/' + m.slug + '.md" title="This case study (Markdown)"',
+      'href="/work/' + m.slug + '.md" title="Project write-up (Markdown)"',
     )
   return html
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${m.image}`)

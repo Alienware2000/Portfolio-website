@@ -1,11 +1,11 @@
 // A local authoring shortcut. Never call this from a web request.
 import { readFile, writeFile, rename } from "node:fs/promises";
-import { caseStudies } from "../src/data/profile.js";
+import { projects } from "../src/data/profile.js";
 import { currentProgress } from "../src/data/progress.js";
 
 const file = new URL("../src/data/updates.json", import.meta.url);
 const entries = JSON.parse(await readFile(file, "utf8"));
-const choices = new Map(caseStudies.map(({ slug, title }) => [slug, { slug, tag: title }]));
+const choices = new Map(projects.map(({ slug, title }) => [slug, { slug, tag: title }]));
 for (const { tag, slug, org } of currentProgress(entries)) {
   choices.set(slug || tag.toLowerCase(), { slug, tag, org });
 }

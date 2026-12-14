@@ -50,11 +50,12 @@ export default function useFlow(board, steps, selected) {
         visible < Math.min(height * 0.7, innerHeight * 0.65)
       )
         return;
+      // Let the reader see the example before the first step replaces it.
       timer = setTimeout(() => {
         if (!automatic.current || motion.matches || document.hidden) return;
         automatic.current = false;
         play(true);
-      }, 750);
+      }, 2600);
     }
     const observer = new IntersectionObserver(check, {
       root: paper.closest("dialog"),

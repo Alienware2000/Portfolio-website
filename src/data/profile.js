@@ -1,4 +1,5 @@
 // Single source of truth for everything on the site.
+import { blueprints } from "./blueprints/index.js";
 import { cases } from "./cases.js";
 import updates from "./updates.json" with { type: "json" };
 import { currentProgress } from "./progress.js";
@@ -20,6 +21,7 @@ export const profile = {
   github: "https://github.com/Alienware2000",
   linkedin: "https://www.linkedin.com/in/david-antwi-b17727205/",
   x: "https://x.com/antwidavid389",
+  essay: { title: "Shipping Imperfect Beginnings", url: "https://videotronicmaker.com/david-antwi-yale-maker-origin/" },
   resume: "/Antwi_David_Resume.pdf",
   resumeImage: "/resume.png",
 };
@@ -48,6 +50,9 @@ export const now = [
 export const experience = [
   {
     org: "Beakr, Inc.",
+    id: "beakr",
+    highlight: "I led work on Beakr’s Rust desktop agent and rebuilt search across 80,000+ files.",
+    focus: "AI agents",
     url: profile.beakr,
     role: "Software Engineering Intern",
     context: "AI memory platform for life sciences research · New York, NY",
@@ -63,6 +68,7 @@ export const experience = [
   },
   {
     org: "SynovAI",
+    highlight: "I built a catalog filter that checked availability across five vendors and redesigned the results view.",
     url: profile.synovai,
     role: "Software Engineering Intern",
     context: "AI retrosynthesis startup · New Haven, CT · via Yale Helix Fellowship",
@@ -78,7 +84,9 @@ export const experience = [
   },
   {
     org: "Yale Mars Rover Team",
-    caseSlug: "mars-rover-autonomy",
+    highlight: "My navigation code for Yale’s rover reached 2,066 of 2,129 goals in simulation.",
+    focus: "Robotics",
+    projectSlug: "mars-rover-autonomy",
     role: "Autonomy Lead",
     context: "University Rover Challenge 2027 · Yale Undergraduate Robotics",
     start: "Sep 2026",
@@ -94,8 +102,9 @@ export const experience = [
   },
   {
     org: "O'Hern Lab, Yale Mechanical Engineering",
+    highlight: "I trained a drone pilot and measured the trade-off between crashes and timeouts in simulation.",
     role: "Undergraduate Researcher",
-    caseSlug: "drone-swarm",
+    projectSlug: "drone-swarm",
     context: "Industry-sponsored drone swarm project · New Haven, CT",
     start: "Sep 2026",
     end: "Present",
@@ -110,7 +119,9 @@ export const experience = [
   },
   {
     org: "BENMP",
-    caseSlug: "benmp-partner-platform",
+    highlight: "I co-built BENMP’s platform for 17,000+ partner records across 30+ countries.",
+    focus: "Full-stack",
+    projectSlug: "benmp-partner-platform",
     role: "Software Engineer, Tech Team (AI and Full-Stack)",
     context: "Part-time volunteer · International organization, 30+ countries",
     start: "Jul 2026",
@@ -126,6 +137,7 @@ export const experience = [
   },
   {
     org: "Saxena Lab, Yale",
+    highlight: "I’m adapting reinforcement learning controllers to new body models in MuJoCo.",
     role: "Research Assistant",
     context: "Computational neuroscience, Wu Tsai Institute · New Haven, CT",
     start: "Oct 2026",
@@ -138,6 +150,8 @@ export const experience = [
   },
   {
     org: "The Faboratory, Yale",
+    projectSlug: "exosense",
+    highlight: "I wrote C++ firmware to estimate joint angles from motion sensors on a soft exosuit.",
     role: "Undergraduate Research Intern",
     context: "Soft robotics lab · New Haven, CT",
     start: "Aug 2025",
@@ -160,7 +174,7 @@ export const leadership = [
   },
   {
     org: "Yale Model African Union",
-    caseSlug: "ymau-registration-desk",
+    projectSlug: "ymau-registration-desk",
     role: "Lead Developer · Committee Chair",
     dates: "Nov 2025 → Now",
     active: true,
@@ -169,13 +183,14 @@ export const leadership = [
   {
     org: "Yale Africa Innovation Symposium",
     role: "Chief Technology Officer",
-    caseSlug: "yais-platform",
+    projectSlug: "yais-platform",
     dates: "Sep 2026 → Now",
     active: true,
     text: "I lead technology for YAIS V. I launched the site and built ticketing, from registration through check-in. At YAIS IV, I co-led an AI founder simulation that won Best Innovation Lab.",
   },
   {
     org: "Goldman Sachs",
+    projectSlug: "northline",
     role: "Emerging Leaders Series Fellow",
     dates: "Jan 2026 → Apr 2026",
     text: "Built the CAPM engine for Northline, a mutual fund calculator for first-time investors.",
@@ -191,9 +206,12 @@ export const leadership = [
 // category: ai | product | robotics | game
 // The index distinguishes prototypes and research from applications in use.
 // A case study needs an identifiable role, an engineering decision, and evidence.
+const eskom = { name: "Eskom Expo medal list", url: "https://exposcience.co.za/2021-eskom-expo-for-young-scientists-international-science-fair-medal-winners/" };
+
 export const projects = [
   {
     title: "Komet",
+    slug: "komet",
     stage: "In development",
     year: 2026,
     category: "product",
@@ -202,6 +220,7 @@ export const projects = [
   },
   {
     title: "Plan-It",
+    slug: "plan-it",
     stage: "Course project",
     year: 2026,
     category: "product",
@@ -210,6 +229,7 @@ export const projects = [
   },
   {
     title: "Classmate",
+    slug: "classmate",
     stage: "Course project",
     year: 2026,
     category: "product",
@@ -218,6 +238,7 @@ export const projects = [
   },
   {
     title: "Adventure Worlds",
+    slug: "adventure-worlds",
     stage: "Product contribution",
     year: 2026,
     category: "product",
@@ -226,6 +247,7 @@ export const projects = [
   },
   {
     title: "Mine",
+    slug: "mine",
     stage: "Prototype",
     year: 2026,
     category: "ai",
@@ -402,6 +424,7 @@ export const projects = [
   },
   {
     title: "Ocura",
+    slug: "ocura",
     stage: "Hackathon prototype",
     year: 2026,
     category: "ai",
@@ -426,6 +449,7 @@ export const projects = [
   },
   {
     title: "Press Archive",
+    slug: "press-archive",
     stage: "Prototype",
     year: 2026,
     category: "ai",
@@ -435,6 +459,7 @@ export const projects = [
   },
   {
     title: "Northline",
+    slug: "northline",
     stage: "Fellowship project",
     year: 2026,
     category: "product",
@@ -445,6 +470,7 @@ export const projects = [
   },
   {
     title: "Seto Lab website",
+    slug: "seto-lab",
     stage: "Prototype",
     year: 2026,
     category: "product",
@@ -453,6 +479,7 @@ export const projects = [
   },
   {
     title: "Roll Call",
+    slug: "roll-call",
     stage: "Local tool",
     year: 2026,
     category: "ai",
@@ -461,6 +488,7 @@ export const projects = [
   },
   {
     title: "Resonance",
+    slug: "resonance",
     stage: "Prototype",
     year: 2026,
     category: "product",
@@ -469,6 +497,7 @@ export const projects = [
   },
   {
     title: "African Allied Health Network",
+    slug: "african-allied-health-network",
     stage: "Private app",
     year: 2026,
     category: "product",
@@ -478,6 +507,7 @@ export const projects = [
   },
   {
     title: "APO Skincare",
+    slug: "apo-skincare",
     stage: "Storefront",
     year: 2026,
     category: "product",
@@ -486,6 +516,7 @@ export const projects = [
   },
   {
     title: "HJC Portal",
+    slug: "hjc-portal",
     stage: "Conference tool",
     year: 2026,
     category: "product",
@@ -496,6 +527,7 @@ export const projects = [
   },
   {
     title: "YArt Match",
+    slug: "yart-match",
     stage: "Team project",
     year: 2026,
     category: "product",
@@ -504,6 +536,7 @@ export const projects = [
   },
   {
     title: "Biomedical Research Agent",
+    slug: "biomedical-research-agent",
     stage: "CLI tool",
     year: 2026,
     category: "ai",
@@ -513,6 +546,7 @@ export const projects = [
   },
   {
     title: "CircleBack",
+    slug: "circleback",
     stage: "Prototype",
     year: 2026,
     category: "ai",
@@ -522,6 +556,7 @@ export const projects = [
   },
   {
     title: "Castle Generator",
+    slug: "castle-generator",
     stage: "Experiment",
     year: 2026,
     category: "game",
@@ -530,6 +565,7 @@ export const projects = [
   },
   {
     title: "YMAU Delegate Training Platform",
+    slug: "ymau-delegate-training",
     stage: "In use",
     year: 2026,
     category: "product",
@@ -540,6 +576,7 @@ export const projects = [
   },
   {
     title: "EESA Feast 2026",
+    slug: "eesa-feast",
     stage: "Event site",
     year: 2025,
     category: "product",
@@ -549,6 +586,7 @@ export const projects = [
   },
   {
     title: "Game Agents",
+    slug: "game-agents",
     stage: "Experiment",
     year: 2025,
     category: "ai",
@@ -558,6 +596,7 @@ export const projects = [
   },
   {
     title: "ExoSense",
+    slug: "exosense",
     stage: "Lab research",
     year: 2025,
     category: "robotics",
@@ -567,6 +606,7 @@ export const projects = [
   },
   {
     title: "Academic Matcher",
+    slug: "academic-matcher",
     stage: "Prototype",
     year: 2025,
     category: "ai",
@@ -576,22 +616,26 @@ export const projects = [
   },
   {
     title: "Journal.ai",
+    slug: "journal-ai",
     stage: "Prototype",
     year: 2025,
     category: "ai",
-    description: "Voice and written journaling that transcribes entries and turns them into cleaner writing, summaries, and reflections.",
-    tags: ["Next.js", "Supabase", "Whisper"],
+    description: "I built a journal that saves each entry alongside a suggested rewrite. If the rewrite service fails, the original still gets saved.",
+    tags: ["Next.js", "Supabase", "Prisma", "OpenAI"],
     code: "https://github.com/Alienware2000/Journal.ai",
   },
   {
     title: "Imitation Learning Agents",
+    slug: "imitation-learning",
     stage: "Research",
-    year: 2023,
+    year: 2022,
     category: "robotics",
-    description: "In high school, I studied how simulated agents learn by imitating demonstrations. I took the project to ISEF.",
+    award: "Silver medal · Eskom Expo International Science Fair 2021",
+    press: eskom,
+    description: "In high school, I studied whether a simulated agent could learn a behavior from demonstrations. The project earned a silver medal at the 2021 Eskom Expo.",
     tags: ["Python", "Deep learning", "Simulation"],
   },
-];
+].map((project) => ({ ...project, blueprint: project.case?.arch ?? blueprints[project.slug] }));
 
 // Add a dated progress note with npm run note. The website and its
 // machine-readable versions share the same ordering and review date.
@@ -608,18 +652,18 @@ export const categories = [
 
 // tier: gold = competition wins, silver = fellowships and selections
 export const achievements = [
-  { tier: "gold", title: "1st Place", event: "Yale Computer Society x SpaceX Super Intelligence Grokathon", year: "2026", caseSlug: "eli", detail: "Eli · out of 150+ students", press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" } },
-  { tier: "gold", title: "1st Place", event: "YaleAI x SpaceXAI Cursor Build Challenge", year: "2026", caseSlug: "better-office-hours", detail: "Better Office Hours" },
-  { tier: "gold", title: "Best Use of Cursor", event: "Ramp Builders Cup", year: "2026", caseSlug: "ticketdodge", detail: "TicketDodge" },
-  { tier: "gold", title: "2nd Place", event: "Google x Yale SOM Build with AI Hackathon", year: "2026", detail: "Ocura" },
+  { tier: "gold", title: "1st Place", event: "Yale Computer Society x SpaceX Super Intelligence Grokathon", year: "2026", projectSlug: "eli", detail: "Eli · out of 150+ students", press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" } },
+  { tier: "gold", title: "1st Place", event: "YaleAI x SpaceXAI Cursor Build Challenge", year: "2026", projectSlug: "better-office-hours", detail: "Better Office Hours" },
+  { tier: "gold", title: "Best Use of Cursor", event: "Ramp Builders Cup", year: "2026", projectSlug: "ticketdodge", detail: "TicketDodge" },
+  { tier: "gold", title: "2nd Place", event: "Google x Yale SOM Build with AI Hackathon", year: "2026", projectSlug: "ocura", detail: "Ocura" },
   { tier: "gold", title: "Best Innovation Lab", event: "Yale Africa Innovation Symposium IV", year: "2026", detail: "Tech & AI Lab" },
   { tier: "silver", title: "Catapult Fellow", event: "Prometheus X", year: "2026", detail: "$5,000 grant" },
   { tier: "silver", title: "YC Startup School", event: "Y Combinator", year: "2026", detail: "Selected from 30,000+ applicants" },
   { tier: "silver", title: "Emerging Leaders Series", event: "Goldman Sachs", year: "2026", detail: "Selected fellow" },
   { tier: "silver", title: "Helix Fellow", event: "Yale Helix", year: "2025", detail: "Student-run startup incubator" },
-  { tier: "silver", title: "ISEF Finalist", event: "International Science and Engineering Fair", year: "2023", detail: "Imitation learning research" },
+  { tier: "silver", title: "ISEF Finalist", event: "International Science and Engineering Fair", year: "2023", detail: "Team research project · Ghana", press: { name: "Finalist directory, p. 34", url: "https://sspcdn.blob.core.windows.net/files/Documents/SEP/ISEF/2023/Attendees/Programs/Book.pdf#page=34" } },
   { tier: "silver", title: "Science Champion Award", event: "USAID", year: "2023", detail: "Science for international development" },
-  { tier: "silver", title: "Silver Award", event: "Eskom Expo International Science Fair", year: "2021", detail: "Imitation learning research" },
+  { tier: "silver", title: "Silver Award", event: "Eskom Expo International Science Fair", year: "2021", projectSlug: "imitation-learning", detail: "Imitation learning research", press: eskom },
 ];
 
 export const skills = [
@@ -640,7 +684,7 @@ export const education = [
 
 export const about = [
   "I study electrical engineering and computer science at Yale, where I lead autonomy for our Mars rover team. I’ve also built tools for researchers, students, and the people who run conferences.",
-  "Big Hero 6 and Iron Man helped get me into engineering. I love that moment when something you sketched starts moving on its own.",
+  "Big Hero 6 and Iron Man helped get me into engineering. During lockdown, I wrote code on a Raspberry Pi plugged into our family TV. I still love the moment something I sketched starts moving on its own.",
   "I like watching what happens after a test passes. In one simulation, my drone reached the goal by flying around the entire obstacle course. A coding agent I built once approved a web app after I’d turned off its server. In both cases, I had to rethink what I was measuring.",
   "I love video games, especially the mechanics behind them. Building Ember Run gave me an excuse to figure out how to race a ghost of my best run.",
 ];
@@ -657,7 +701,10 @@ export const SECTIONS = [
   { id: "skills", label: "About", primary: true },
 ];
 
-// Projects with a case study, in "Selected work" order; the rest follow so prev/next can reach them
+export const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
+
+// Keep long reads in gallery order and short blueprints in project order.
+export const guides = projects.filter((p) => !p.case);
 export const caseStudies = projects
   .filter((p) => p.case)
   .sort((a, b) => (a.featured ?? 99) - (b.featured ?? 99));

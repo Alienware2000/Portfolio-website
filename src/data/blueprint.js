@@ -14,3 +14,19 @@ export function describeStep(spec, step) {
     .map((edge) => `${label(edge.from)} → ${label(edge.to)} (${edge.label})`)
     .join(" · ");
 }
+
+// Small projects share the architecture chapter with long-form case studies.
+// Public HTML, Markdown and search all use the same chapter and deep links.
+export function projectSections(project) {
+  if (project.case) return project.case.sections;
+  return [
+    {
+      id: "architecture",
+      nav: "Blueprint",
+      title: "System blueprint",
+      body: [],
+      blueprint: project.blueprint,
+      source: project.blueprint.source,
+    },
+  ];
+}

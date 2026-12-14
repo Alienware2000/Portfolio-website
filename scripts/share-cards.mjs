@@ -4,9 +4,11 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
-import { caseStudies, profile } from "../src/data/profile.js";
+import { projects, guides, profile } from "../src/data/profile.js";
 
-const cards = [{ slug: "home", title: profile.name + "." }, ...caseStudies];
+const cards = process.argv.includes("--guides")
+  ? guides
+  : [{ slug: "home", title: profile.name + "." }, ...projects];
 const images = [];
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || "chrome" });
 let server;
@@ -49,6 +51,7 @@ try {
     await page.waitForLoadState("networkidle");
     const bounds = await page.locator(".share-copy").boundingBox();
     assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 630, slug + " copy out of frame");
+    assert.ok(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), slug + " title too wide");
     images.push({ slug, jpg: await page.screenshot({ type: "jpeg", quality: 94 }) });
   }
   assert.deepEqual(failures, []);

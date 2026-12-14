@@ -68,7 +68,8 @@
   color: #4a647b;
   box-shadow: none;
 }
-.arch {
+.arch,
+.blue-icon {
   --signal: #007966;
   --ink-art: #113f75;
   --paper-art: #fcfeff;
@@ -630,4 +631,13 @@
   to {
     stroke-dashoffset: -65;
   }
+}
+
+.flow-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: #076357;
+  font: 500 11.5px/1.35 var(--mono);
+  margin: 0 0 6px;
 }

@@ -6,6 +6,8 @@ import {
   Check,
   ChevronDown,
   ExternalLink,
+  FileText,
+  Mail,
   DraftingCompass,
   Github,
   Link2,
@@ -38,7 +40,7 @@ function CopyLink({ getAddress }) {
     return (
       <input
         className="copy-url"
-        aria-label="Copy this case study link"
+        aria-label="Copy this project link"
         readOnly
         value={manual}
         ref={(el) => el?.select()}
@@ -156,6 +158,16 @@ function StudyTable({ table }) {
   );
 }
 
+function SourceLink({ source }) {
+  return (
+    <a className="chapter-source" href={source.url} target="_blank" rel="noreferrer">
+      <Github size={16} aria-hidden="true" />
+      {source.label}
+      <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  );
+}
+
 function Chapter({ section: s, progress }) {
   if (s.comparison) return <FlightResults comparison={s.comparison} />;
   return (
@@ -171,37 +183,220 @@ function Chapter({ section: s, progress }) {
       {s.table && <StudyTable table={s.table} />}
       {s.interactive && <StudyExperiment kind={s.interactive} />}
       {s.media && <Gallery items={s.media} />}
-      {s.source && (
-        <a className="chapter-source" href={s.source.url} target="_blank" rel="noreferrer">
-          <Github size={16} aria-hidden="true" />
-          {s.source.label}
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
-      )}
-      {s.id === "status" && progress && (
-        <details className="progress-notes">
-          <summary>Project updates ({progress.previous.length + 1})</summary>
-          {[progress, ...progress.previous].map((entry) => (
-            <p key={entry.date + entry.text}>
-              <time dateTime={entry.date}>{entry.date}</time>
-              {entry.text}
-            </p>
-          ))}
-        </details>
-      )}
+      {s.source && <SourceLink source={s.source} />}
+      {s.id === "status" && progress && <Updates progress={progress} />}
     </section>
   );
 }
 
-export default function CaseStudy({ project, prev, next, onClose }) {
+function Updates({ progress }) {
+  return (
+    <details className="progress-notes">
+      <summary>Project updates ({progress.previous.length + 1})</summary>
+      {[progress, ...progress.previous].map((entry) => (
+        <p key={entry.date + entry.text}>
+          <time dateTime={entry.date}>{entry.date}</time>
+          {entry.text}
+        </p>
+      ))}
+    </details>
+  );
+}
+
+function Guide({ project, progress }) {
+  const { blueprint, title, stage, year, tags, award, code, live } = project;
+  return (
+    <div className="project-guide">
+      <header>
+        <p className="eyebrow">
+          {stage} &nbsp; / &nbsp; {year}
+        </p>
+        <h1>{title}</h1>
+        <p className="deck">{blueprint.summary}</p>
+        {award && (
+          <p className="guide-award">
+            {project.press ? (
+              <a href={project.press.url} target="_blank" rel="noreferrer">
+                {award}
+                <ExternalLink size={15} className="shrink-0" aria-hidden="true" />
+              </a>
+            ) : (
+              award
+            )}
+          </p>
+        )}
+        <div className="guide-role">
+          <h2 className="eyebrow">My role · {profile.name}</h2>
+          <p>{blueprint.ownership}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span className="chip" key={tag}>
+              {tag}
+            </span>
+          ))}
+        </div>
+        {(code || live) && (
+          <div className="flex flex-wrap gap-4">
+            {code && (
+              <a href={code} target="_blank" rel="noreferrer">
+                <Github size={16} aria-hidden="true" /> View code
+              </a>
+            )}
+            {live && (
+              <a href={live} target="_blank" rel="noreferrer">
+                Visit site <ExternalLink size={15} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
+        {progress && <Updates progress={progress} />}
+      </header>
+      <section id="architecture" aria-label={blueprint.trace}>
+        <ArchDiagram spec={blueprint} />
+        {blueprint.source && <SourceLink source={blueprint.source} />}
+      </section>
+    </div>
+  );
+}
+
+function FullStudy({ project, progress, chapters, chapterNav, jump }) {
   const [live, setLive] = useState(false);
+  const c = project.case;
+  const game = project.category === "game";
+  return (
+    <>
+      <header className="study-heading">
+        <div>
+          <p className="eyebrow">
+            {c.ongoing && <span className="running-project">Ongoing</span>}
+            {project.stage} &nbsp; / &nbsp; {project.year}
+          </p>
+          <h1>{project.title}</h1>
+          <p className="deck">{c.oneLiner}</p>
+          <a
+            className="study-question"
+            href="#challenge"
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+              event.preventDefault();
+              jump("challenge");
+            }}
+          >
+            {c.question} <ArrowDownRight size={18} />
+          </a>
+        </div>
+        <aside>
+          <p className="eyebrow">My role · {profile.name}</p>
+          <p>{c.scope}</p>
+          <div className="flex flex-wrap gap-2 my-5">
+            {project.tags.map((t) => (
+              <span className="chip" key={t}>
+                {t}
+              </span>
+            ))}
+          </div>
+          <div className="flex gap-3 flex-wrap">
+            <button
+              className="btn btn-primary"
+              onClick={(event) => {
+                jump("demo");
+                event.currentTarget
+                  .closest("dialog")
+                  .querySelector("#demo video")
+                  ?.play()
+                  .catch(() => {});
+              }}
+            >
+              {project.cover?.replica ? "Try demo" : project.cover?.video ? "Watch demo" : "View project"}{" "}
+              <ArrowRight size={16} />
+            </button>
+            <button type="button" className="btn blueprint-jump" onClick={() => jump("architecture")}>
+              <DraftingCompass size={16} aria-hidden="true" /> Blueprint
+            </button>
+            {c.comparison && (
+              <button className="btn" onClick={() => jump("comparison")}>
+                Compare flights <ArrowDownRight size={16} />
+              </button>
+            )}
+            {project.live && (
+              <a href={project.live} target="_blank" rel="noreferrer" className="btn">
+                {game ? "Play game" : "Live site"} <ExternalLink size={15} />
+              </a>
+            )}
+            {project.code && (
+              <a href={project.code} target="_blank" rel="noreferrer" className="btn">
+                <Github size={15} /> Code
+              </a>
+            )}
+            {project.press && (
+              <a href={project.press.url} target="_blank" rel="noreferrer" className="btn">
+                {project.press.name} <ExternalLink size={15} />
+              </a>
+            )}
+          </div>
+        </aside>
+      </header>
+      <ul className="outcomes blue-paper" id="results" aria-label="Results">
+        {c.results?.map((r) => (
+          <li key={r.label}>
+            <strong>{r.value}</strong>
+            {r.label}
+          </li>
+        ))}
+      </ul>
+      <div id="demo">
+        {live ? (
+          <iframe
+            src={project.live}
+            title={project.title + " live"}
+            className="aspect-video w-full"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            allow="autoplay; fullscreen; gamepad"
+          />
+        ) : (
+          <Media project={project} eager full />
+        )}
+        <div className="demo-note">
+          <p>
+            {project.cover?.replica && <strong>Interactive demo. </strong>}
+            {project.cover?.note}
+          </p>
+          {project.preview && (
+            <button className="btn" onClick={() => setLive(!live)}>
+              {live ? "Back to preview" : game ? "Play here" : "Load live site"}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="reading">
+        <nav ref={chapterNav} aria-label="In this case study">
+          <p className="eyebrow">On this page</p>
+          {chapters.map(([id, title]) => (
+            <button key={id} data-section={id} onClick={() => jump(id)}>
+              {title}
+            </button>
+          ))}
+        </nav>
+        <div className="chapters">
+          {c.sections.map((section) => (
+            <Chapter key={section.id} section={section} progress={progress} />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function CaseStudy({ project, prev, next, onClose }) {
   const { ref: scroller, onCancel } = useOverlay(onClose);
   const c = project.case;
   const progress = building.find((entry) => entry.slug === project.slug);
-  const chapters = [["results", "Results"], ["demo", "Demo"], ...c.sections.map((s) => [s.id, s.nav])];
+  const chapters = c && [["results", "Results"], ["demo", "Demo"], ...c.sections.map((s) => [s.id, s.nav])];
   const chapterNav = useRef(null);
   const ruler = useRef(null);
   useEffect(() => {
+    if (!chapterNav.current) return;
     const scroll = scroller.current;
     const parts = Array.from(chapterNav.current.querySelectorAll("button"), (element) => ({
       element,
@@ -254,12 +449,11 @@ export default function CaseStudy({ project, prev, next, onClose }) {
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   };
-  const game = project.category === "game";
   return (
     <dialog
       ref={scroller}
       onCancel={onCancel}
-      aria-label={project.title + " case study"}
+      aria-label={project.title + (c ? " case study" : " project blueprint")}
       className="case-sheet fixed inset-0 z-50 overflow-y-auto bg-night outline-none"
     >
       <div className="reader-bar">
@@ -267,149 +461,69 @@ export default function CaseStudy({ project, prev, next, onClose }) {
           <button type="button" onClick={onClose}>
             <ArrowLeft size={18} /> All work
           </button>
-          <span>{project.title}</span>
-          <label className="choose-chapter">
-            Sections <ChevronDown size={15} />
-            <select aria-label="Jump to a section" value="" onChange={(event) => jump(event.target.value)}>
-              <option value="" disabled>
-                Sections
-              </option>
-              {chapters.map(([id, title]) => (
-                <option key={id} value={id}>
-                  {title}
+          <span className={c ? undefined : "guide-crumb"}>
+            <span className="reader-name">{profile.name} &nbsp; / &nbsp; </span>
+            {project.title}
+          </span>
+          {c && (
+            <label className="choose-chapter">
+              Sections <ChevronDown size={15} />
+              <select aria-label="Jump to a section" value="" onChange={(event) => jump(event.target.value)}>
+                <option value="" disabled>
+                  Sections
                 </option>
-              ))}
-            </select>
-          </label>
-          <CopyLink
-            getAddress={() =>
-              address(chapterNav.current.querySelector('[aria-current="location"]')?.dataset.section, true)
-            }
-          />
+                {chapters.map(([id, title]) => (
+                  <option key={id} value={id}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="reader-actions">
+            <a href={"mailto:" + profile.email} aria-label="Email David Antwi" title="Email David Antwi">
+              <Mail size={17} aria-hidden="true" />
+              <span>Email</span>
+            </a>
+            <a
+              href={profile.resume}
+              aria-label="David Antwi’s resume"
+              title="Resume (PDF)"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <FileText size={17} aria-hidden="true" />
+              <span>Resume</span>
+            </a>
+            <CopyLink
+              getAddress={() =>
+                address(
+                  c
+                    ? chapterNav.current.querySelector('[aria-current="location"]')?.dataset.section
+                    : "architecture",
+                  true,
+                )
+              }
+            />
+          </div>
         </div>
-        <i ref={ruler} aria-hidden="true" className="reading-progress" />
+        {c && <i ref={ruler} aria-hidden="true" className="reading-progress" />}
       </div>
       <article className="shell study">
-        <header className="study-heading">
-          <div>
-            <p className="eyebrow">
-              {c.ongoing && <span className="running-project">Ongoing</span>}
-              {project.stage} &nbsp; / &nbsp; {project.year}
-            </p>
-            <h1>{project.title}</h1>
-            <p className="deck">{c.oneLiner}</p>
-            <a
-              className="study-question"
-              href="#challenge"
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-                event.preventDefault();
-                jump("challenge");
-              }}
-            >
-              {c.question} <ArrowDownRight size={18} />
-            </a>
-          </div>
-          <aside>
-            <p className="eyebrow">My role</p>
-            <p>{c.scope}</p>
-            <div className="flex flex-wrap gap-2 my-5">
-              {project.tags.map((t) => (
-                <span className="chip" key={t}>
-                  {t}
-                </span>
-              ))}
-            </div>
-            <div className="flex gap-3 flex-wrap">
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  jump("demo");
-                  scroller.current
-                    .querySelector("#demo video")
-                    ?.play()
-                    .catch(() => {});
-                }}
-              >
-                {project.cover?.replica ? "Try demo" : project.cover?.video ? "Watch demo" : "View project"}{" "}
-                <ArrowRight size={16} />
-              </button>
-              <button type="button" className="btn blueprint-jump" onClick={() => jump("architecture")}>
-                <DraftingCompass size={16} aria-hidden="true" /> Blueprint
-              </button>
-              {c.comparison && (
-                <button className="btn" onClick={() => jump("comparison")}>
-                  Compare flights <ArrowDownRight size={16} />
-                </button>
-              )}
-              {project.live && (
-                <a href={project.live} target="_blank" rel="noreferrer" className="btn">
-                  {game ? "Play game" : "Live site"} <ExternalLink size={15} />
-                </a>
-              )}
-              {project.code && (
-                <a href={project.code} target="_blank" rel="noreferrer" className="btn">
-                  <Github size={15} /> Code
-                </a>
-              )}
-              {project.press && (
-                <a href={project.press.url} target="_blank" rel="noreferrer" className="btn">
-                  {project.press.name} <ExternalLink size={15} />
-                </a>
-              )}
-            </div>
-          </aside>
-        </header>
-        <ul className="outcomes blue-paper" id="results" aria-label="Results">
-          {c.results?.map((r) => (
-            <li key={r.label}>
-              <strong>{r.value}</strong>
-              {r.label}
-            </li>
-          ))}
-        </ul>
-        <div id="demo">
-          {live ? (
-            <iframe
-              src={project.live}
-              title={project.title + " live"}
-              className="aspect-video w-full"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              allow="autoplay; fullscreen; gamepad"
-            />
-          ) : (
-            <Media project={project} eager full />
-          )}
-          <div className="demo-note">
-            <p>
-              {project.cover?.replica && <strong>Interactive demo. </strong>}
-              {project.cover?.note}
-            </p>
-            {project.preview && (
-              <button className="btn" onClick={() => setLive(!live)}>
-                {live ? "Back to preview" : game ? "Play here" : "Load live site"}
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="reading">
-          <nav ref={chapterNav} aria-label="In this case study">
-            <p className="eyebrow">On this page</p>
-            {chapters.map(([id, title]) => (
-              <button key={id} data-section={id} onClick={() => jump(id)}>
-                {title}
-              </button>
-            ))}
-          </nav>
-          <div className="chapters">
-            {c.sections.map((section) => (
-              <Chapter key={section.id} section={section} progress={progress} />
-            ))}
-          </div>
-        </div>
+        {c ? (
+          <FullStudy
+            project={project}
+            progress={progress}
+            chapters={chapters}
+            chapterNav={chapterNav}
+            jump={jump}
+          />
+        ) : (
+          <Guide project={project} progress={progress} />
+        )}
         <nav
           className="mt-6 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"
-          aria-label="More case studies"
+          aria-label={c ? "More case studies" : "More project blueprints"}
         >
           {prev && (
             <button

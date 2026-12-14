@@ -562,3 +562,127 @@
     font-size: clamp(47px, 13vw, 65px);
   }
 }
+
+/* Direct project links should carry David's name and contact information with them. */
+.reader-actions,
+.reader-actions a,
+.project-guide header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.reader-actions {
+  gap: 20px;
+  font-size: 15px;
+}
+.reader-actions a {
+  min-height: 40px;
+}
+.reader-actions a:hover,
+.project-guide header a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reader-actions .copy-url {
+  width: 12em;
+}
+.project-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.86fr);
+  align-items: start;
+  gap: 4.5%;
+  padding: clamp(28px, 4vw, 62px) 0 26px;
+}
+.project-guide header {
+  display: grid;
+  gap: 18px;
+}
+.project-guide h1 {
+  font: clamp(54px, 5.15vw, 78px)/0.9 var(--display);
+  letter-spacing: -0.015em;
+  text-shadow: 0 3px #b9d9f5;
+  text-wrap: balance;
+}
+.project-guide .deck {
+  font-size: clamp(17px, 1.43vw, 19px);
+  color: var(--ink);
+}
+.guide-award,
+.project-guide header a {
+  font: 600 16px/1.4 var(--body);
+  color: var(--accent);
+}
+.guide-role {
+  border-left: 2px solid #87b6df;
+  padding-left: 16px;
+  color: var(--muted);
+  font: 16px/1.5 var(--body);
+}
+.guide-role .eyebrow {
+  margin-bottom: 6px;
+}
+.project-guide .arch figcaption {
+  margin-top: 20px;
+  font: 15px/1.55 var(--body);
+  color: var(--muted);
+}
+@media (max-width: 965px) {
+  .project-guide {
+    max-width: 742px;
+    margin-inline: auto;
+    grid-template-columns: 100%;
+    gap: 28px;
+  }
+  .project-guide header {
+    gap: 14px;
+  }
+}
+@media (max-width: 800px) {
+  .reader-actions {
+    gap: 6px;
+  }
+  .reader-actions a {
+    width: 34px;
+    justify-content: center;
+  }
+  .reader-actions a span {
+    display: none;
+  }
+  .reader-actions .copy-url {
+    max-width: 90px;
+  }
+  .reader-actions:has(.copy-url) a {
+    display: none;
+  }
+}
+@media (max-width: 415px) {
+  .reader-bar .shell {
+    gap: 2px;
+    font-size: 14px;
+  }
+  .reader-bar button,
+  .reader-bar .choose-chapter {
+    gap: 3px;
+  }
+  .reader-actions {
+    gap: 1px;
+  }
+  .reader-actions a {
+    width: 31px;
+  }
+  .project-guide h1 {
+    font-size: clamp(44px, 13.3vw, 54px);
+  }
+}
+
+@media (max-width: 800px) {
+  .reader-bar .shell > span.guide-crumb {
+    display: block;
+    margin-inline: 6px;
+    font-size: 13px;
+  }
+  .guide-crumb .reader-name {
+    display: none;
+  }
+}

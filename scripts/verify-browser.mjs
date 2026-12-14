@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
-import { profile, caseStudies, projects, notebook } from "../src/data/profile.js";
+import { profile, caseStudies, guides, projects, notebook } from "../src/data/profile.js";
 import { messages } from "../src/data/blueprint.js";
 import { filmFrames } from "../src/components/wake.js";
 
@@ -136,13 +136,28 @@ try {
   ]) {
     await page.locator("#work").getByRole("button", { name: label, exact: true }).click();
     assert.equal(await cards.count(), caseStudies.filter((p) => p.category === category).length);
+    assert.equal(new URL(page.url()).searchParams.get("focus"), category);
+    const extra = page.locator(".work-related");
+    const related = guides.filter((p) => p.category === category);
+    if (related.length) {
+      if (!(await extra.evaluate((el) => el.open))) await extra.locator("summary").click();
+      await extra.locator(".blue-library a").first().waitFor();
+      assert.deepEqual(
+        await extra.locator("a").evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+        related.map((p) => "/work/" + p.slug),
+      );
+    }
   }
   await page.getByRole("button", { name: "Featured", exact: true }).click();
   await page.click(".work-more button");
   assert.equal(await cards.count(), caseStudies.length);
   async function checkBlueprint(project) {
     const board = page.locator(".arch");
-    const { nodes, edges, flow } = project.case.arch;
+    const { nodes, edges, flow } = project.blueprint;
+    await page.evaluate(() => document.fonts.ready);
+    for (const href of [profile.resume, "mailto:" + profile.email]) {
+      assert.equal(await page.locator(`.reader-actions a[href="${href}"]`).count(), 1, project.title);
+    }
     const slider = board.getByRole("slider", { name: "Flow position" });
     assert.equal(await slider.inputValue(), "0", project.slug + " must respect reduced motion");
     const art = await board.locator(".part-art").evaluateAll((els) =>
@@ -363,6 +378,61 @@ try {
   assert.equal(await page.locator(".index-rows details").count(), projects.length);
   await page.fill("#search-index", "Komet");
   assert.match(await page.innerText(".index-rows"), /In development/);
+
+  // Every short project has its own attributable story, full transport
+  // and stable chapter links. Use the real index to exercise history, too.
+  await page.setViewportSize({ width: 1180, height: 880 });
+  await page.click('.work-more a[href="#blueprints"]');
+  const library = page.locator("#projects .blue-library");
+  await library.waitFor();
+  assert.equal(await library.getByRole("link").count(), projects.length);
+  assert.equal(await library.locator("strong").first().innerText(), caseStudies[0].title);
+  await scan(page, "Blueprints", "#projects");
+  for (const project of guides) {
+    const { slug, blueprint } = project;
+    await library.locator(`a[href="/work/${slug}"]`).click();
+    await page.waitForSelector(".project-guide");
+    assert.equal(await page.locator(".project-guide h1").innerText(), project.title);
+    assert.equal(await page.locator(".guide-role p").textContent(), blueprint.ownership);
+    await scan(page, project.title, "dialog");
+    await checkBlueprint(project);
+    await page.getByRole("button", { name: "My work", exact: true }).click();
+    assert.equal(await page.locator("#part-description p").innerText(), blueprint.ownership);
+    await page.getByRole("button", { name: "Clear diagram selection" }).click();
+    for (const width of [320, 390, 700, 1024, 1180]) {
+      await page.setViewportSize({ width, height: 820 });
+      await page.waitForSelector(width <= 640 ? ".arch .vertical" : ".arch .wide");
+      const clipped = await page
+        .locator("dialog")
+        .evaluate((dialog) =>
+          [
+            ...dialog.querySelectorAll(
+              ".part,.board-head,.flow-tools,.project-guide header,.reader-bar .shell",
+            ),
+          ]
+            .filter(
+              (part) => part.scrollHeight > part.clientHeight + 2 || part.scrollWidth > part.clientWidth + 2,
+            )
+            .map((part) => part.className),
+        );
+      assert.deepEqual(clipped, [], slug + " clipping at " + width);
+      assert.ok(
+        await page.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        slug + " page overflow at " + width,
+      );
+    }
+    await close();
+    await library.waitFor();
+  }
+  await page.fill("#search-index", "Merge ranges");
+  await library.locator('a[href="/work/ymau-delegate-training?component=merge#architecture"]').click();
+  assert.equal(await page.locator(".component-title b").innerText(), "Merge ranges");
+  await close();
+  await page.fill("#search-index", "Remove the overlap");
+  await library.locator('a[href="/work/ymau-delegate-training?step=2#architecture"]').click();
+  assert.equal(await page.locator('.flow-notes [aria-hidden="false"] b').innerText(), "Remove the overlap");
+  await close();
+  console.log("Passed all project blueprints, ownership, link sharing, drawing layouts and library search.");
   await page.setViewportSize({ width: 375, height: 740 });
   await page.click(".more-sections summary");
   await page.click('.more-sections [href="#projects"]');
@@ -425,12 +495,19 @@ try {
     () => Math.abs(document.getElementById("work").getBoundingClientRect().top - 65) < 3,
   );
   await shared.goto("about:blank");
-  await shared.goto(base + "#work");
+  await shared.goto(base + "?focus=robotics#work");
   await shared.waitForSelector("#top[data-phase=skip]");
   await shared.evaluate(() => document.fonts.ready);
   await shared.waitForLoadState("networkidle");
   const atWork = (await shared.locator("#work").boundingBox()).y;
   assert.ok(atWork >= 60 && atWork <= 85, "Direct link to work at " + atWork);
+  assert.ok((await shared.innerText(".work-byline")).includes(profile.name));
+  assert.equal(await shared.locator(`.work-byline a[href="mailto:${profile.email}"]`).count(), 1);
+  assert.equal(
+    await shared.locator("#work article").count(),
+    caseStudies.filter((p) => p.category === "robotics").length,
+  );
+  await scan(shared, "Robotics application link", "#work");
   await shared.goto("about:blank");
   await shared.goto(base + "#notes");
   await shared.waitForSelector("#top[data-phase=skip]");
@@ -441,6 +518,7 @@ try {
     const board = await newPage({ viewport: { width: 1236, height: 870 } });
     await board.goto(base + "#now");
     await board.waitForSelector(".terrain");
+    assert.equal(await board.locator('#now a[href="#blueprints"]').count(), 1);
     const rover = board.locator(".rover-model");
     const terrain = board.locator(".terrain");
     const slider = board.getByRole("slider", { name: "Move rover" });
@@ -711,9 +789,11 @@ try {
   await fallback.close();
 
   const plain = await newPage({ javaScriptEnabled: false });
-  for (const item of caseStudies) {
+  for (const item of projects) {
     await plain.goto(base + "work/" + item.slug + "/");
     assert.equal(await plain.innerText("h1"), item.title);
+    assert.equal(await plain.locator("ol li").count(), item.blueprint.flow.length);
+    assert.ok((await plain.innerText("body")).includes(item.blueprint.ownership));
   }
   assert.deepEqual(issues, []);
   console.log(

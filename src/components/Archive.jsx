@@ -1,34 +1,55 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ExternalLink, Github, Newspaper, Play, Plus, Search, X } from "lucide-react";
-import { projects, categories, experience, caseStudies, building } from "../data/profile.js";
+import {
+  projects,
+  projectBySlug,
+  categories,
+  experience,
+  caseStudies,
+  building,
+  profile,
+} from "../data/profile.js";
 import PreviewModal from "./PreviewModal.jsx";
 import StudyLink from "./StudyLink.jsx";
+import { projectSections } from "../data/blueprint.js";
 
-// A shared #notes URL opens the full notebook. Leave that address once
-// the reader chooses a different search, so the link always works again.
-function leaveNotes() {
-  if (location.hash === "#notes") history.replaceState(history.state, "", "#projects");
-}
+const BlueprintList = lazy(() => import("./blueprint/BlueprintList.jsx"));
 
 const SHOWN = 6;
 const NOTES = "Engineering notes";
+const BOARDS = "Blueprints";
+const views = new Map([
+  ["#notes", NOTES],
+  ["#blueprints", BOARDS],
+]);
+const sharedView = () => views.get(location.hash);
+
+// Return to the normal index when a reader edits a shared search.
+function leaveView() {
+  if (sharedView()) history.replaceState(history.state, "", "#projects");
+}
+
 const glossary = Object.fromEntries(categories.map((c) => [c.id, c.label]));
 
 // A search should find the paragraph or component that explains a term.
 // Keep one result per article and take the reader straight to its best chapter.
 function chapterIndex(project) {
   const progress = building.find((b) => b.slug === project.slug);
-  return project.case.sections.map((s) => {
+  return projectSections(project).map((s) => {
     const passages = [
       ...s.body,
       ...(s.blueprint?.nodes || []).map((n) => [n.label, n.tech, n.detail].join(" · ")),
       ...(s.media || []).map((m) => m.caption),
       s.comparison?.summary,
+      s.blueprint?.trace,
+      s.blueprint?.summary,
       s.blueprint?.example,
       ...(s.blueprint?.flow || []).map((step) => [step.title, step.detail].join(" · ")),
       s.blueprint?.ownership,
       s.blueprint?.caption,
-      ...(s.id === "status" && progress ? [progress, ...progress.previous].map((e) => e.text) : []),
+      ...((s.id === "status" || !project.case) && progress
+        ? [progress, ...progress.previous].map((e) => e.text)
+        : []),
     ].filter(Boolean);
     const table = s.table || s.comparison;
     const index = [
@@ -50,29 +71,41 @@ function showChapter(entry, terms) {
   // An exact component name should open that part of the drawing, even if
   // its name occurs earlier in the story.
   const query = terms.join(" ");
-  const parts = entry.project.case.arch.nodes.filter((n) =>
+  const parts = entry.project.blueprint.nodes.filter((n) =>
     [n.label, ...n.tech.split(" · ")].some((word) => word.toLowerCase() === query),
   );
   if (parts.length === 1) {
     const [node] = parts;
     return {
       ...entry,
+      subtitle: entry.project.title,
       chapter: "architecture",
       component: node.id,
       title: node.label,
       body: [node.detail],
     };
   }
-  const steps = entry.project.case.arch.flow;
+  const steps = entry.project.blueprint.flow;
   const index = steps.findIndex((s) => s.title.toLowerCase() === query);
   if (index !== -1) {
     const step = steps[index];
-    return { ...entry, chapter: "architecture", step: index + 1, title: step.title, body: [step.detail] };
+    return {
+      ...entry,
+      subtitle: entry.project.title,
+      chapter: "architecture",
+      step: index + 1,
+      title: step.title,
+      body: [step.detail],
+    };
   }
+  if (entry.kind === "Projects" && !entry.chapters[0].index.includes(query)) return entry;
   const score = (text) => terms.filter((t) => text.includes(t)).length;
   const best = entry.chapters.reduce((a, b) => (score(a.index) >= score(b.index) ? a : b));
-  if (best.id === "challenge") return entry;
+  if (best.id === "challenge" || !score(best.index)) return entry;
   const matches = best.passages.filter((p) => score(p.toLowerCase()) > 0);
+  if (entry.kind === "Projects") {
+    return matches.length ? { ...entry, body: [entry.body[0], matches[0]], chapter: best.id } : entry;
+  }
   return {
     ...entry,
     chapter: best.id,
@@ -90,6 +123,7 @@ const records = [
       subtitle: `${glossary[p.category]} · ${p.case?.ongoing ? "Ongoing · " : ""}${p.stage}`,
       tags: p.tags,
       body: [p.description, ...(p.highlights || [])],
+      chapters: p.case ? undefined : chapterIndex(p),
       year: p.year,
       project: p,
     })),
@@ -111,7 +145,7 @@ const records = [
     tags: job.stack,
     body: [job.context, ...job.bullets],
     year: job.start.slice(-4),
-    project: caseStudies.find((p) => p.slug === job.caseSlug),
+    project: projectBySlug.get(job.projectSlug),
   })),
 ].map((entry) => ({
   ...entry,
@@ -133,18 +167,31 @@ const records = [
     .toLowerCase(),
 }));
 
+// The library has one row per project, even when an article also appears
+// separately under Engineering notes.
+const boardChapters = new Map(
+  records
+    .filter((r) => r.chapters)
+    .map((r) => [r.project.slug, r.chapters.find((section) => section.id === "architecture")]),
+);
+
 function Links({ p, preview, note, chapter, component, step }) {
   if (!p) return null;
   return (
     <div className="index-links">
-      {p.case && (
+      {(p.case || chapter) && (
         <StudyLink
           slug={p.slug}
           chapter={chapter || (note ? "challenge" : undefined)}
           component={component}
           step={step}
         >
-          {note ? "Read in context" : "Case study"} <ArrowUpRight size={15} />
+          {note || chapter ? "Read in context" : "Case study"} <ArrowUpRight size={15} />
+        </StudyLink>
+      )}
+      {!note && !chapter && (
+        <StudyLink slug={p.slug} chapter={p.case ? "architecture" : undefined}>
+          Blueprint <ArrowUpRight size={15} />
         </StudyLink>
       )}
       {p.live && (
@@ -174,31 +221,47 @@ function Links({ p, preview, note, chapter, component, step }) {
 
 export default function Archive() {
   const input = useRef(null);
-  const [kind, setKind] = useState(() => (location.hash === "#notes" ? NOTES : "All"));
+  const [kind, setKind] = useState(() => sharedView() ?? "All");
   const [query, setQuery] = useState("");
-  const [all, setAll] = useState(() => location.hash === "#notes");
+  const [all, setAll] = useState(() => Boolean(sharedView()));
   const [preview, setPreview] = useState(null);
   const terms = query.trim().toLowerCase().split(/\s+/);
+  const boards = kind === BOARDS;
   const matching = records.filter(
     (record) =>
       (kind === "All" ||
         record.kind === kind ||
+        (boards && record.kind === "Projects") ||
         (kind === "Prototypes" &&
           record.kind === "Projects" &&
           /prototype|experiment|development/i.test(record.project.stage))) &&
-      terms.every((word) => record.index.includes(word)),
+      terms.every(
+        (word) =>
+          record.index.includes(word) ||
+          (boards && boardChapters.get(record.project.slug).index.includes(word)),
+      ),
   );
   // Rank exact matches before truncating. A short step title like "Check
   // the turn" would otherwise lose to unrelated mentions of "return".
   const phrase = terms.join(" ");
-  const ranked = phrase ? matching.map((row) => showChapter(row, terms)) : matching;
+  const ranked = phrase
+    ? matching.map((row) => {
+        if (!boards) return showChapter(row, terms);
+        const hit = showChapter({ ...row, chapters: [boardChapters.get(row.project.slug)] }, terms);
+        return { ...hit, subtitle: row.subtitle };
+      })
+    : matching;
   if (phrase) {
     const rank = (row) => (row.title.toLowerCase() === phrase ? 2 : Number(row.index.includes(phrase)));
     ranked.sort((a, b) => rank(b) - rank(a));
   }
-  const rows = all ? ranked : ranked.slice(0, SHOWN);
+  if (boards && !phrase) {
+    // Keep a shared library in gallery order before the rest of the index.
+    ranked.sort((a, b) => (a.project.featured ?? Infinity) - (b.project.featured ?? Infinity));
+  }
+  const rows = all || boards ? ranked : ranked.slice(0, SHOWN);
   function reset() {
-    leaveNotes();
+    leaveView();
     setKind("All");
     setQuery("");
     setAll(false);
@@ -206,11 +269,11 @@ export default function Archive() {
   }
   useEffect(() => {
     function followLink(event) {
-      if (location.hash === "#notes") {
-        setKind(NOTES);
+      if (sharedView()) {
+        setKind(sharedView());
         setQuery("");
         setAll(true);
-      } else if (location.hash === "#projects" && event.oldURL.endsWith("#notes")) {
+      } else if (location.hash === "#projects" && views.has(new URL(event.oldURL).hash)) {
         setKind("All");
         setAll(false);
       }
@@ -237,9 +300,11 @@ export default function Archive() {
     <section id="projects">
       <div id="notes" className="work-head">
         <div className="index-title">
-          <h2>Index</h2>
+          <h2 id="blueprints">{boards ? BOARDS : "Index"}</h2>
           <p>
-            {projects.length} projects · {caseStudies.length} engineering notes · {experience.length} roles
+            {boards
+              ? `${projects.length} interactive walkthroughs by ${profile.name}`
+              : `${projects.length} projects · ${caseStudies.length} engineering notes · ${experience.length} roles`}
           </p>
         </div>
         <div className="index-search">
@@ -252,7 +317,7 @@ export default function Archive() {
             placeholder="Search projects, skills and notes"
             value={query}
             onChange={(e) => {
-              leaveNotes();
+              leaveView();
               setQuery(e.target.value);
               setAll(false);
             }}
@@ -271,12 +336,14 @@ export default function Archive() {
       </div>
       <div className="index-tools">
         <div className="filters" role="group" aria-label="Browse index">
-          {["All", "Projects", NOTES, "Experience", "Prototypes"].map((tab) => (
+          {["All", "Projects", BOARDS, NOTES, "Experience", "Prototypes"].map((tab) => (
             <button
               key={tab}
               aria-pressed={kind === tab}
               onClick={() => {
-                leaveNotes();
+                leaveView();
+                if (!query && (tab === BOARDS || tab === NOTES))
+                  history.replaceState(history.state, "", tab === BOARDS ? "#blueprints" : "#notes");
                 setKind(tab);
                 setAll(false);
               }}
@@ -289,60 +356,66 @@ export default function Archive() {
           {matching.length} {matching.length === 1 ? "result" : "results"}
         </span>
       </div>
-      <div className="index-rows">
-        {rows.map((row) => (
-          <details key={row.kind + (row.kind === NOTES ? row.project.slug + row.title : row.title)}>
-            <summary>
-              <span>{row.year}</span>
-              <h3>{row.title}</h3>
-              <span>
-                {row.kind === NOTES ? "Note · " : ""}
-                {row.subtitle}
-              </span>
-              <Plus size={18} />
-            </summary>
-            <div className="index-entry">
-              {row.body.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              {row.project?.award && <p className="text-ember">{row.project.award}</p>}
-              <div className="flex flex-wrap gap-2">
-                {row.tags.map((tag) => (
-                  <button
-                    className="chip"
-                    key={tag}
-                    onClick={() => {
-                      leaveNotes();
-                      setQuery(tag);
-                      setKind("All");
-                      setAll(false);
-                      input.current.focus({ preventScroll: true });
-                      input.current.closest("section").scrollIntoView();
-                    }}
-                  >
-                    {tag}
-                  </button>
+      {boards ? (
+        <Suspense fallback={<p role="status">Loading drawings…</p>}>
+          <BlueprintList rows={rows} />
+        </Suspense>
+      ) : (
+        <div className="index-rows">
+          {rows.map((row) => (
+            <details key={row.kind + (row.kind === NOTES ? row.project.slug + row.title : row.title)}>
+              <summary>
+                <span>{row.year}</span>
+                <h3>{row.title}</h3>
+                <span>
+                  {row.kind === NOTES ? "Note · " : ""}
+                  {row.subtitle}
+                </span>
+                <Plus size={18} />
+              </summary>
+              <div className="index-entry">
+                {row.body.map((line) => (
+                  <p key={line}>{line}</p>
                 ))}
-              </div>
-              {row.url && (
-                <div className="index-links">
-                  <a href={row.url} target="_blank" rel="noreferrer">
-                    Company website <ExternalLink size={14} />
-                  </a>
+                {row.project?.award && <p className="text-ember">{row.project.award}</p>}
+                <div className="flex flex-wrap gap-2">
+                  {row.tags.map((tag) => (
+                    <button
+                      className="chip"
+                      key={tag}
+                      onClick={() => {
+                        leaveView();
+                        setQuery(tag);
+                        setKind("All");
+                        setAll(false);
+                        input.current.focus({ preventScroll: true });
+                        input.current.closest("section").scrollIntoView();
+                      }}
+                    >
+                      {tag}
+                    </button>
+                  ))}
                 </div>
-              )}
-              <Links
-                p={row.project}
-                note={row.kind === NOTES}
-                chapter={row.chapter}
-                component={row.component}
-                step={row.step}
-                preview={setPreview}
-              />
-            </div>
-          </details>
-        ))}
-      </div>
+                {row.url && (
+                  <div className="index-links">
+                    <a href={row.url} target="_blank" rel="noreferrer">
+                      Company website <ExternalLink size={14} />
+                    </a>
+                  </div>
+                )}
+                <Links
+                  p={row.project}
+                  note={row.kind === NOTES}
+                  chapter={row.chapter}
+                  component={row.component}
+                  step={row.step}
+                  preview={setPreview}
+                />
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
       {!matching.length && (
         <div className="my-8">
           No matches.{" "}
@@ -351,11 +424,11 @@ export default function Archive() {
           </button>
         </div>
       )}
-      {matching.length > SHOWN && (
+      {!boards && matching.length > SHOWN && (
         <button
           className="btn mt-6"
           onClick={() => {
-            leaveNotes();
+            leaveView();
             if (all) input.current.closest("section").scrollIntoView();
             setAll(!all);
           }}

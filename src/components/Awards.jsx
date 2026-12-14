@@ -1,5 +1,5 @@
 import { ArrowUpRight, Newspaper, Trophy } from "lucide-react";
-import { achievements } from "../data/profile.js";
+import { achievements, projectBySlug } from "../data/profile.js";
 import StudyLink from "./StudyLink.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 
@@ -23,12 +23,13 @@ export default function Awards() {
                 {a.year} · {a.detail}
               </p>
               <div className="flex flex-wrap gap-x-4">
-                {a.caseSlug && (
+                {a.projectSlug && (
                   <StudyLink
                     className="mt-1 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-ember hover:underline"
-                    slug={a.caseSlug}
+                    slug={a.projectSlug}
                   >
-                    Case study <ArrowUpRight size={15} />
+                    {projectBySlug.get(a.projectSlug).case ? "Case study" : "Blueprint"}{" "}
+                    <ArrowUpRight size={15} />
                   </StudyLink>
                 )}
                 {a.press && (
@@ -51,8 +52,24 @@ export default function Awards() {
           <li key={a.title + a.event} className="flex gap-3">
             <span className="w-10 shrink-0 font-mono text-xs leading-5 text-mute">{a.year}</span>
             <span>
-              <span className="font-medium text-ink">{a.title}</span>
+              {a.projectSlug ? (
+                <StudyLink className="font-semibold text-ember hover:underline" slug={a.projectSlug}>
+                  {a.title}
+                </StudyLink>
+              ) : (
+                <span className="font-medium text-ink">{a.title}</span>
+              )}
               <span className="text-mute">, {a.event}</span>
+              {a.press && (
+                <a
+                  href={a.press.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 flex items-center gap-1 text-ember hover:underline"
+                >
+                  {a.press.name} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
             </span>
           </li>
         ))}

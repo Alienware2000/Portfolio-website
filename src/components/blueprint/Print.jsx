@@ -1,7 +1,7 @@
 import { useId, useMemo } from "react";
 import { arrange } from "./arrange";
 
-import Sketch from "./Sketch.jsx";
+// Only interactive boards and social cards need the animated drawings.
 const partTime = (t, start, end) => {
   const k = Math.min(1, Math.max(0, (t - start) / (end - start)));
   return k * k * (3 - 2 * k);
@@ -58,14 +58,24 @@ function Signal({ d, t }) {
   );
 }
 
-export default function Print({ spec, compact = false, active, selected, choose, inspect, step, progress }) {
+export default function Print({
+  spec,
+  compact = false,
+  active,
+  selected,
+  choose,
+  inspect,
+  step,
+  progress,
+  Sketch,
+}) {
   const tip = useId();
-  const illustrated = Boolean(choose);
+  const illustrated = Boolean(Sketch);
   const { width, height, nodeW, nodeH, wires, pos } = useMemo(
     () => arrange(spec, compact, illustrated),
     [spec, compact, illustrated],
   );
-  const Node = illustrated ? "button" : "span";
+  const Node = choose ? "button" : "span";
   const mine = active === "mine";
   const related = (edge) => edge.from === active || edge.to === active;
   const near = new Set(wires.filter(related).flatMap(({ from, to }) => [from, to]));
@@ -145,7 +155,7 @@ export default function Print({ spec, compact = false, active, selected, choose,
               height: (nodeH * 100) / height + "%",
             }}
             className={`part ${own ? "own" : ""} ${muted ? "dim" : ""}`}
-            {...(illustrated && {
+            {...(choose && {
               type: "button",
               onClick: () => choose(id),
               "aria-controls": "part-description",

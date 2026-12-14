@@ -1,4 +1,5 @@
-import { skills, education, about } from "../data/profile.js";
+import { ArrowUpRight } from "lucide-react";
+import { skills, education, about, profile } from "../data/profile.js";
 import SectionHeading from "./SectionHeading.jsx";
 
 /** Who I am first, then the short facts: education and the tools I use */
@@ -21,6 +22,18 @@ export default function Skills() {
           {about.map((p) => (
             <p key={p}>{p}</p>
           ))}
+          <a
+            href={profile.essay.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex flex-wrap items-center gap-x-2 font-semibold text-ember hover:underline"
+          >
+            <span className="font-mono text-xs uppercase tracking-wider text-mute">Personal essay</span>
+            <span className="inline-flex items-center gap-1">
+              {profile.essay.title}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </span>
+          </a>
         </div>
       </div>
 

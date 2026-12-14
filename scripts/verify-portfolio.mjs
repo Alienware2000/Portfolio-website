@@ -14,7 +14,7 @@ import {
   updated,
 } from "../src/data/profile.js";
 import { FILES } from "./agent-files.mjs";
-import { describeStep, messages } from "../src/data/blueprint.js";
+import { describeStep, messages, projectSections } from "../src/data/blueprint.js";
 
 const url = (name) => new URL("../dist/" + name, import.meta.url);
 const read = (name) => readFile(url(name), "utf8");
@@ -77,6 +77,13 @@ for (const [name, url] of [
 const index = await read("llms.txt");
 const sitemap = await read("sitemap.xml");
 assert.equal(schema(home).description, profile.tagline);
+assert.equal(schema(home).subjectOf.url, profile.essay.url);
+for (const text of [home, full, index]) includes(text, profile.essay.url);
+for (const award of achievements.filter((a) => a.press)) {
+  includes(home, award.press.url);
+  includes(full, award.press.url);
+  assert.ok(resume.awards.some((entry) => entry.title === award.title && entry.url === award.press.url));
+}
 assert.equal(resume.meta.lastModified, updated);
 for (const body of [resume.basics.summary, full, index, home]) {
   includes(body, profile.tagline);
@@ -90,22 +97,27 @@ assert.deepEqual(
 for (const [i, project] of projects.entries()) {
   assert.ok(project.stage && project.year && project.description && project.tags.length, project.title);
   includes(full, `### ${project.title}\n\n${project.stage} · ${project.year}`);
-  includes(home, `<strong>${escape(project.title)}</strong> (${escape(project.stage)})`);
+  includes(
+    home,
+    `<a href="/work/${project.slug}"><strong>${escape(project.title)}</strong></a> (${escape(project.stage)})`,
+  );
+  includes(home, `href="/work/${project.slug}#architecture"`);
+  assert.match(project.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.equal(resume.projects[i].description, `${project.stage}. ${project.description}`);
   if (project.featured) assert.ok(project.case, project.title);
 }
-const slugs = new Set(caseStudies.map((p) => p.slug));
-assert.equal(slugs.size, caseStudies.length);
+const slugs = new Set(projects.map((p) => p.slug));
+assert.equal(slugs.size, projects.length);
+assert.equal((sitemap.match(/<loc>/g) || []).length, projects.length + 1);
 for (const item of [...experience, ...leadership, ...achievements]) {
-  if (item.caseSlug) assert.ok(slugs.has(item.caseSlug), item.caseSlug);
+  if (item.projectSlug) assert.ok(slugs.has(item.projectSlug), item.projectSlug);
 }
 for (const item of [...building, ...notebook]) {
   if (item.slug) assert.ok(slugs.has(item.slug), item.slug);
 }
 includes(home, 'id="notes"');
-for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
-  includes(home, `/work/${slug}#challenge`);
-  includes(index, `/work/${slug}#challenge`);
+includes(home, 'id="blueprints"');
+for (const { slug, title, case: study, stage, cover, code, blueprint } of projects) {
   const html = await checkPage(`work/${slug}/index.html`, slug);
   const markdown = await read(`work/${slug}.md`);
   assert.equal(schema(html).name, title);
@@ -113,15 +125,54 @@ for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
   includes(html, `href="/work/${slug}.md"`);
   includes(sitemap, `/work/${slug}</loc>`);
   includes(index, `/work/${slug}.md) · ${stage}`);
-  includes(markdown, study.question);
-  includes(markdown, study.scope);
   includes(full, markdown);
-  const sections = study.sections.map(({ id }) => id);
-  assert.equal(new Set(sections).size, sections.length, slug + " duplicate chapter");
-  for (const chapter of ["demo", "challenge", "solution", "results", "decisions", "architecture", "status"]) {
-    includes(html, `id="${chapter}"`);
+  includes(html, 'id="architecture"');
+  includes(html, `href="${profile.resume}"`);
+  includes(html, `href="mailto:${profile.email}"`);
+  assert.ok(
+    blueprint?.nodes.some((node) => node.mine),
+    slug + " has no contribution marked",
+  );
+  assert.equal(
+    new Set(blueprint.flow.map(({ title }) => title)).size,
+    blueprint.flow.length,
+    slug + " duplicate step title",
+  );
+  if (study) {
+    includes(home, `/work/${slug}#challenge`);
+    includes(index, `/work/${slug}#challenge`);
+    includes(markdown, study.question);
+    includes(markdown, study.scope);
+    const sections = study.sections.map(({ id }) => id);
+    assert.equal(new Set(sections).size, sections.length, slug + " duplicate chapter");
+    for (const chapter of [
+      "demo",
+      "challenge",
+      "solution",
+      "results",
+      "decisions",
+      "architecture",
+      "status",
+    ]) {
+      includes(html, `id="${chapter}"`);
+    }
+    if (cover.replica) await stat(new URL(`../src/replicas/${cover.replica}.jsx`, import.meta.url));
+    for (const file of [
+      cover.img,
+      cover.video,
+      ...(study.media || []).flatMap((m) => [m.poster, m.img, m.video]),
+    ]) {
+      if (file) assert.ok((await stat(url(file.slice(1)))).size, file);
+    }
+  } else {
+    assert.ok(blueprint.summary && blueprint.caption, slug + " missing project context");
+    if (code) assert.ok(blueprint.source, slug + " missing a code example");
+    for (const sentence of [blueprint.summary, blueprint.caption]) {
+      includes(markdown, sentence);
+      includes(html, escape(sentence));
+    }
   }
-  for (const { id, title, nav, body, source, interactive } of study.sections) {
+  for (const { id, title, nav, body, source, interactive } of projectSections({ case: study, blueprint })) {
     assert.ok(id && title && nav && body, slug + " missing chapter data");
     assert.match(id, /^[a-z][a-z-]*$/);
     includes(html, `id="${id}"`);
@@ -137,20 +188,12 @@ for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
     }
     if (interactive) assert.ok(["focus", "ghost", "rover", "parking"].includes(interactive), slug);
   }
-  if (cover.replica) await stat(new URL(`../src/replicas/${cover.replica}.jsx`, import.meta.url));
-  for (const file of [
-    cover.img,
-    cover.video,
-    ...(study.media || []).flatMap((m) => [m.poster, m.img, m.video]),
-  ]) {
-    if (file) assert.ok((await stat(url(file.slice(1)))).size, file);
-  }
-  const nodes = new Set(study.arch.nodes.map((node) => node.id));
-  assert.ok(study.arch.ownership && !nodes.has("mine"), slug + " needs a distinct contribution summary");
-  includes(html, escape(study.arch.ownership));
-  includes(markdown, study.arch.ownership);
-  assert.equal(nodes.size, study.arch.nodes.length);
-  const { flow, trace, example, edges } = study.arch;
+  const nodes = new Set(blueprint.nodes.map((node) => node.id));
+  assert.ok(blueprint.ownership && !nodes.has("mine"), slug + " needs a distinct contribution summary");
+  includes(html, escape(blueprint.ownership));
+  includes(markdown, blueprint.ownership);
+  assert.equal(nodes.size, blueprint.nodes.length);
+  const { flow, trace, example, edges } = blueprint;
   assert.ok(trace && example && flow.length > 0, slug + " needs a blueprint example");
   includes(markdown, example);
   includes(html, escape(example));
@@ -163,32 +206,32 @@ for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
   );
   for (const [i, step] of flow.entries()) {
     assert.ok(step.title && step.detail && step.via.length, slug + " incomplete step " + (i + 1));
-    const route = describeStep(study.arch, step);
+    const route = describeStep(blueprint, step);
     for (const passage of [step.title, route, step.detail]) {
       includes(markdown, passage);
       includes(html, escape(passage));
     }
     includes(markdown, "/work/" + slug + "?step=" + (i + 1) + "#architecture");
   }
-  for (const node of study.arch.nodes) {
+  for (const node of blueprint.nodes) {
     assert.ok(node.sketch, slug + " missing illustration for " + node.id);
     assert.ok(node.detail && node.tech && node.label, slug + " missing explanation for " + node.id);
     assert.ok(
-      study.arch.edges.some((e) => [e.from, e.to].includes(node.id)),
+      blueprint.edges.some((e) => [e.from, e.to].includes(node.id)),
       slug + " disconnected part " + node.id,
     );
     includes(html, escape(node.detail));
     includes(markdown, node.detail);
   }
-  for (const layout of [study.arch.grid, study.arch.narrow]) {
+  for (const layout of [blueprint.grid, blueprint.narrow]) {
     for (const row of layout)
-      assert.equal(row.split(" ").length, layout === study.arch.grid ? 3 : 2, slug + " row width");
+      assert.equal(row.split(" ").length, layout === blueprint.grid ? 3 : 2, slug + " row width");
     const ids = layout
       .join(" ")
       .split(" ")
       .filter((s) => s !== ".");
     assert.deepEqual(ids.sort(), [...nodes].sort(), slug + " blueprint component mismatch");
-    for (const { from, to, label } of study.arch.edges) {
+    for (const { from, to, label } of blueprint.edges) {
       assert.ok(label, slug + " missing connection label");
       assert.ok(nodes.has(from) && nodes.has(to), slug);
       const cell = (id) =>
@@ -198,7 +241,7 @@ for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
       assert.ok(Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1, slug + " diagram skips a grid cell");
     }
   }
-  if (study.comparison) {
+  if (study?.comparison) {
     for (const row of study.comparison.rows) {
       includes(markdown, row.join(" | "));
       includes(html, row[0]);
@@ -213,5 +256,5 @@ for (const column of [1, 2])
     1920,
   );
 console.log(
-  `Verified ${projects.length} projects, ${caseStudies.length} case studies, ${slugs.size + 1} share cards and ${Object.keys(FILES).length} generated files.`,
+  `Verified ${projects.length} projects, ${caseStudies.length} case studies, ${slugs.size} interactive blueprints, ${slugs.size + 1} share cards and ${Object.keys(FILES).length} generated files.`,
 );

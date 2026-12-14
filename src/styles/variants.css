@@ -124,3 +124,22 @@
   width: 510px;
   margin-bottom: 40px;
 }
+
+.share-art:has(.share-board) {
+  grid-template-columns: minmax(0, 1fr) 575px;
+  gap: 32px;
+  padding-inline: 48px;
+}
+.share-art:has(.share-board) .share-copy h1 {
+  font-size: 72px;
+  text-wrap: balance;
+}
+.share-board {
+  margin-bottom: 58px;
+}
+.share-board .board-head {
+  padding: 14px 16px;
+}
+.share-board .board-head strong {
+  font: 600 21px var(--body);
+}

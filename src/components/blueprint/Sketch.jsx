@@ -3,9 +3,15 @@ import Navigation from "./Navigation";
 import Places from "./Places";
 import Media from "./Media";
 import Systems from "./Systems";
+import Studio from "./Studio";
+import Workshop from "./Workshop";
+import Mechanics from "./Mechanics";
 
 const drawings = new Map();
 for (const [draw, kinds] of [
+  [Studio, "gallery crop painting week book highlight newspaper wave record intervals certificate"],
+  [Workshop, "globe glasses people graph bottles weave castle blocks ladder"],
+  [Mechanics, "sensor chip joint key gamepad"],
   [Navigation, "rover terrain flag route pursuit camera wheel floor lidar flightPath pilot brake copter"],
   [
     Systems,

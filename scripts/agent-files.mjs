@@ -1,7 +1,7 @@
 // Builds the machine-readable versions of the site from src/data/profile.js,
 // so people, search engines, and AI agents all read the same facts.
 import * as data from "../src/data/profile.js";
-import { describeStep } from "../src/data/blueprint.js";
+import { describeStep, projectSections } from "../src/data/blueprint.js";
 
 const SITE = "https://davidantwi.vercel.app";
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -16,7 +16,7 @@ const iso = (text) => {
 const UPDATED = data.updated;
 const AGENT_LINKS = [
   ["/llms.txt", "Profile for AI agents (Markdown, start here)"],
-  ["/llms-full.txt", "Everything in one file: profile, every case study, and current work"],
+  ["/llms-full.txt", "Everything in one file: profile, case studies, project blueprints and current work"],
   ["/resume.md", "Full profile (Markdown)"],
   ["/resume.json", "Full profile (JSON Resume schema)"],
   ["/sitemap.xml", "Every page"],
@@ -93,7 +93,10 @@ export function toMarkdown() {
     if (pr.award) out.push(`Recognition: ${pr.award}`, "");
     if (pr.metric) out.push(`Scale: ${pr.metric}`, "");
     if (pr.highlights) out.push(...pr.highlights.map((h) => `- ${h}`), "");
-    if (pr.case) out.push(`Case study: ${SITE}/work/${pr.slug} (Markdown: ${SITE}/work/${pr.slug}.md)`, "");
+    out.push(
+      `[${pr.case ? "Case study" : "Project blueprint"}](${SITE}/work/${pr.slug}) · [Markdown](${SITE}/work/${pr.slug}.md)`,
+      "",
+    );
     out.push(`Tech: ${pr.tags.join(", ")}${links(pr) ? `. Links: ${links(pr)}` : ""}`, "");
   }
   out.push(
@@ -118,7 +121,7 @@ export function toMarkdown() {
     ...education.map((e) => `- ${e.school}, ${e.degree} (${e.dates})${e.detail ? `. ${e.detail}` : ""}`),
     "",
   );
-  out.push("## About", "", ...about, "");
+  out.push("## About", "", ...about, "", `Personal essay · [${p.essay.title}](${p.essay.url})`, "");
   return out.join("\n");
 }
 
@@ -163,11 +166,19 @@ export function toLlmsTxt() {
       (c) => `- [${c.title}](${SITE}/work/${c.slug}.md) · ${c.stage}. ${c.case.oneLiner}`,
     ),
     "",
+    "## Project blueprints",
+    "",
+    ...data.guides.map(
+      (pr) => `- [${pr.title}](${SITE}/work/${pr.slug}.md) · ${pr.stage}. ${pr.blueprint.summary}`,
+    ),
+    "",
     "## Awards",
     "",
     ...wins.map((a) => `- ${a.title}, ${a.event} (${a.year}): ${a.detail}`),
     "",
     "## More",
+    "",
+    `- [${p.essay.title}](${p.essay.url}) · Personal essay`,
     "",
     ...AGENT_LINKS.filter(([href]) => href !== "/llms.txt").map(
       ([href, label]) => `- [${label}](${SITE}${href})`,
@@ -188,11 +199,14 @@ export function toLlmsFull() {
     "# Case studies",
     "",
     ...data.caseStudies.flatMap((pr) => [toCaseMarkdown(pr), "---", ""]),
+    "# Project blueprints",
+    "",
+    ...data.guides.flatMap((pr) => [toCaseMarkdown(pr), "---", ""]),
   ].join("\n");
 }
 
 export function toSitemap() {
-  const urls = ["/", ...data.caseStudies.map((pr) => `/work/${pr.slug}`)];
+  const urls = ["/", ...data.projects.map((pr) => `/work/${pr.slug}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${UPDATED}</lastmod></url>`)
     .join("\n")}\n</urlset>\n`;
@@ -241,7 +255,13 @@ export function toJsonResume() {
       endDate: iso(e.dates),
       courses: e.detail ? [e.detail] : [],
     })),
-    awards: achievements.map((a) => ({ title: a.title, awarder: a.event, date: a.year, summary: a.detail })),
+    awards: achievements.map((a) => ({
+      title: a.title,
+      awarder: a.event,
+      date: a.year,
+      summary: a.detail,
+      url: a.press?.url,
+    })),
     skills: skills.map((s) => ({ name: s.title, keywords: s.items })),
     languages: [
       { language: "English", fluency: "Native" },
@@ -256,7 +276,7 @@ export function toJsonResume() {
         ...(pr.highlights || []),
       ],
       keywords: pr.tags,
-      url: pr.live || pr.code || (pr.case ? `${SITE}/work/${pr.slug}` : undefined),
+      url: pr.live || pr.code || `${SITE}/work/${pr.slug}`,
       repository: pr.code,
       type: pr.category,
     })),
@@ -277,6 +297,7 @@ export function toJsonLd() {
     description: p.tagline,
     image: `${SITE}/images/image.png`,
     sameAs: [p.github, p.linkedin, p.x],
+    subjectOf: { "@type": "Article", headline: p.essay.title, url: p.essay.url },
     affiliation: [
       { "@type": "CollegeOrUniversity", name: "Yale University" },
       ...experience.filter((j) => j.active).map((j) => ({ "@type": "Organization", name: j.org })),
@@ -326,21 +347,27 @@ export function toStaticHtml() {
       (j) =>
         `<h3>${esc(j.role)}, ${j.url ? `<a href="${esc(j.url)}">${esc(j.org)}</a>` : esc(j.org)} (${esc(j.start)} to ${esc(j.end)})</h3><p>${esc(j.context)}</p>${li(j.bullets.map(esc))}`,
     ),
-    '<h2 id="projects">Projects</h2>',
+    '<h2 id="projects"><span id="blueprints">Projects and blueprints</span></h2>',
     li(
       projects.map(
         (pr) =>
-          `<strong>${esc(pr.title)}</strong> (${esc(pr.stage)}). ${esc(pr.description)}${pr.award ? ` (${esc(pr.award)})` : ""}${pr.metric ? ` (${esc(pr.metric)})` : ""}${pr.live ? ` <a href="${pr.live}">Live</a>` : ""}${pr.code ? ` <a href="${pr.code}">Code</a>` : ""}`,
+          `<a href="/work/${pr.slug}"><strong>${esc(pr.title)}</strong></a> (${esc(pr.stage)}) · <a href="/work/${pr.slug}#architecture">Blueprint</a> · <a href="/work/${pr.slug}.md">Markdown</a>. ${esc(pr.description)}${pr.award ? ` (${esc(pr.award)})` : ""}${pr.metric ? ` (${esc(pr.metric)})` : ""}${pr.live ? ` <a href="${pr.live}">Live</a>` : ""}${pr.code ? ` <a href="${pr.code}">Code</a>` : ""}`,
       ),
     ),
     '<h2 id="leadership">Leadership</h2>',
     li(leadership.map((g) => `<strong>${esc(g.role)}, ${esc(g.org)}</strong>: ${esc(g.text)}`)),
     '<h2 id="awards">Awards</h2>',
-    li(achievements.map((a) => `${esc(a.title)}, ${esc(a.event)} (${esc(a.year)})`)),
+    li(
+      achievements.map(
+        (a) =>
+          `${esc(a.title)}, ${esc(a.event)} (${esc(a.year)})${a.press ? ` · <a href="${a.press.url}">${esc(a.press.name)}</a>` : ""}`,
+      ),
+    ),
     "<h2>Skills</h2>",
     li(skills.map((s) => `${esc(s.title)}: ${esc(s.items.join(", "))}`)),
     '<h2 id="skills">About</h2>',
     ...data.about.map((paragraph) => `<p>${esc(paragraph)}</p>`),
+    `<p>Personal essay · <a href="${p.essay.url}">${esc(p.essay.title)}</a></p>`,
     "<h2>Education</h2>",
     li(education.map((e) => `${esc(e.school)}, ${esc(e.degree)} (${esc(e.dates)})`)),
   ].join("\n");
@@ -396,23 +423,25 @@ function renderStudy(pr, html) {
     }
   };
   out.push(html ? "<h1>" + esc(pr.title) + "</h1>" : "# " + pr.title, "");
-  paragraph((html ? "" : "> ") + text(c.oneLiner));
-  paragraph(text([c.ongoing && "Ongoing", pr.stage, c.scope].filter(Boolean).join(" · ")));
+  paragraph((html ? "" : "> ") + text(c?.oneLiner ?? pr.blueprint.summary));
+  paragraph(text([c?.ongoing && "Ongoing", pr.stage, pr.year, c?.scope].filter(Boolean).join(" · ")));
   if (pr.award) paragraph(text(pr.award));
   if (pr.metric) paragraph(text(pr.metric));
-  heading("Results", "results");
-  list(c.results.map((r) => text(r.value + " " + r.label)));
-  heading("Demo", "demo");
-  const media = pr.cover.video || pr.cover.img;
-  if (media) paragraph(link(pr.cover.alt || pr.title, SITE + media));
-  if (pr.cover.replica)
-    paragraph(
-      html
-        ? "The interactive demo uses sample data and requires JavaScript."
-        : link("Try the demo with sample data", SITE + "/work/" + pr.slug + "#demo"),
-    );
-  if (pr.cover.note) paragraph(text(pr.cover.note));
-  for (const chapter of c.sections) {
+  if (c) {
+    heading("Results", "results");
+    list(c.results.map((r) => text(r.value + " " + r.label)));
+    heading("Demo", "demo");
+    const media = pr.cover.video || pr.cover.img;
+    if (media) paragraph(link(pr.cover.alt || pr.title, SITE + media));
+    if (pr.cover.replica)
+      paragraph(
+        html
+          ? "The interactive demo uses sample data and requires JavaScript."
+          : link("Try the demo with sample data", SITE + "/work/" + pr.slug + "#demo"),
+      );
+    if (pr.cover.note) paragraph(text(pr.cover.note));
+  }
+  for (const chapter of projectSections(pr)) {
     heading(chapter.title, chapter.id);
     for (const p of chapter.body) paragraph(text(p));
     if (chapter.comparison) {
@@ -483,6 +512,8 @@ function renderStudy(pr, html) {
         " · " +
         link("Markdown", "/work/" + pr.slug + ".md") +
         " · " +
+        link("Resume (PDF)", data.profile.resume) +
+        " · " +
         link("Full profile", "/llms.txt"),
     );
   else paragraph(link("Read on the website", SITE + "/work/" + pr.slug));
@@ -498,17 +529,17 @@ export function toCaseHtml(pr) {
 
 // Share previews: per-project title and description for /work/<slug>
 export function caseMeta() {
-  return data.caseStudies.map((pr) => ({
+  return data.projects.map((pr) => ({
     slug: pr.slug,
     title: `${pr.title} | David Antwi`,
-    description: pr.case.oneLiner,
+    description: pr.case?.oneLiner ?? pr.blueprint.summary,
     image: `${SITE}/og/${pr.slug}.jpg`,
     html: toCaseHtml(pr),
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "CreativeWork",
       name: pr.title,
-      description: pr.case.oneLiner,
+      description: pr.case?.oneLiner ?? pr.blueprint.summary,
       url: `${SITE}/work/${pr.slug}`,
       image: `${SITE}/og/${pr.slug}.jpg`,
       creativeWorkStatus: pr.stage,
@@ -525,7 +556,7 @@ export const FILES = {
   "sitemap.xml": toSitemap,
   "resume.md": toMarkdown,
   "resume.json": () => JSON.stringify(toJsonResume(), null, 2),
-  ...Object.fromEntries(data.caseStudies.map((pr) => [`work/${pr.slug}.md`, () => toCaseMarkdown(pr)])),
+  ...Object.fromEntries(data.projects.map((pr) => [`work/${pr.slug}.md`, () => toCaseMarkdown(pr)])),
   "robots.txt": () =>
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n\n# AI agents: start at ${SITE}/llms.txt (everything in one file: ${SITE}/llms-full.txt)\n`,
 };

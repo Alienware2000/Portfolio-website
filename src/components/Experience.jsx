@@ -1,5 +1,5 @@
 import { Plus, ArrowRight, ArrowUpRight } from "lucide-react";
-import { experience } from "../data/profile";
+import { experience, projectBySlug } from "../data/profile";
 import SectionHeading from "./SectionHeading";
 import StudyLink from "./StudyLink.jsx";
 export default function Experience() {
@@ -7,15 +7,18 @@ export default function Experience() {
     <section id="experience">
       <SectionHeading title="Experience" />
       {experience.map((job, i) => (
-        <details key={job.org} open={i === 0}>
+        <details id={job.id} key={job.org} open={i === 0}>
           <summary>
             <span>
               {job.start} — {job.end}
             </span>
-            <h3>
-              {job.org}
-              <small>{job.role}</small>
-            </h3>
+            <div>
+              <h3>
+                {job.org}
+                <small>{job.role}</small>
+              </h3>
+              <p className="role-highlight">{job.highlight}</p>
+            </div>
             <Plus size={22} />
           </summary>
           <div className="job-body">
@@ -42,9 +45,10 @@ export default function Experience() {
                 </span>
               ))}
             </div>
-            {job.caseSlug && (
-              <StudyLink slug={job.caseSlug} className="inline-flex items-center gap-2 mt-4 text-ember">
-                Case study <ArrowRight size={16} />
+            {job.projectSlug && (
+              <StudyLink slug={job.projectSlug} className="inline-flex items-center gap-2 mt-4 text-ember">
+                {projectBySlug.get(job.projectSlug).case ? "Case study" : "Blueprint"}{" "}
+                <ArrowRight size={16} />
               </StudyLink>
             )}
           </div>

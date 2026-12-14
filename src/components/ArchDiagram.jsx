@@ -5,17 +5,22 @@ import { messages, describeStep } from "../data/blueprint.js";
 import Print from "./blueprint/Print";
 import Transport from "./blueprint/Transport";
 import useFlow from "./blueprint/useFlow";
-import "./ArchDiagram.css";
+import Sketch from "./blueprint/Sketch";
 
-export function PlanPreview({ spec }) {
-  return (
-    <span className="blue-paper plan-preview" aria-hidden="true">
-      <span className="plan-legend">
-        <DraftingCompass size={16} /> System blueprint
-      </span>
-      <Print spec={spec} />
+// The phone drawing leaves the wires free of tiny type. Name the receiving
+// part and the payload here, including both halves of a split or join.
+function received(spec, step) {
+  const deliveries = new Map();
+  for (const { to, label } of messages(spec.edges)) {
+    if (!step.via.includes(label)) continue;
+    if (!deliveries.has(to)) deliveries.set(to, []);
+    deliveries.get(to).push(label);
+  }
+  return Array.from(deliveries, ([id, labels]) => (
+    <span key={id}>
+      {labels.join(" + ")} → {spec.nodes.find((node) => node.id === id).label}
     </span>
-  );
+  ));
 }
 
 export default function ArchDiagram({ spec }) {
@@ -105,6 +110,7 @@ export default function ArchDiagram({ spec }) {
           </div>
         </div>
         <Print
+          Sketch={Sketch}
           spec={spec}
           active={selected || (!step && hover)}
           step={step}
@@ -146,6 +152,11 @@ export default function ArchDiagram({ spec }) {
                   <div key={title} aria-hidden={i !== flow.step}>
                     <b>{title}</b>
                     {i > 0 && i === flow.step && <span className="sr-only">{describeStep(spec, step)}</span>}
+                    {i > 0 && compact && (
+                      <small className="flow-route" aria-hidden="true">
+                        {received(spec, spec.flow[i - 1])}
+                      </small>
+                    )}
                     <p>{detail}</p>
                   </div>
                 ))}

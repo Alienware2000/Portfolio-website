@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { leadership } from "../data/profile.js";
+import { leadership, projectBySlug } from "../data/profile.js";
 import StudyLink from "./StudyLink.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 
@@ -17,12 +17,13 @@ export default function Leadership() {
             </div>
             <div>
               <p className="text-[15px] leading-relaxed text-ink/85">{g.text}</p>
-              {g.caseSlug && (
+              {g.projectSlug && (
                 <StudyLink
-                  slug={g.caseSlug}
+                  slug={g.projectSlug}
                   className="mt-1 inline-flex min-h-[40px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-ember hover:text-gold"
                 >
-                  Case study <ArrowRight size={12} aria-hidden="true" />
+                  {projectBySlug.get(g.projectSlug).case ? "Case study" : "Blueprint"}{" "}
+                  <ArrowRight size={12} aria-hidden="true" />
                 </StudyLink>
               )}
             </div>

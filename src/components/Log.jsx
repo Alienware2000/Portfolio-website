@@ -1,5 +1,5 @@
-import { ArrowUpRight } from "lucide-react";
-import { building, updated } from "../data/profile.js";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { building, updated, projects } from "../data/profile.js";
 import StudyLink from "./StudyLink.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import DrawingBoard from "./DrawingBoard";
@@ -13,7 +13,15 @@ export default function Log() {
         Updated {new Date(updated).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
       </SectionHeading>
       <div className="workbench">
-        <DrawingBoard />
+        <div>
+          <DrawingBoard />
+          <a
+            className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-ember hover:underline"
+            href="#blueprints"
+          >
+            Browse all {projects.length} blueprints <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
         <ul className="updates">
           {building.map((b) => (
             <li key={b.tag}>
@@ -21,7 +29,7 @@ export default function Log() {
                 {b.slug ? (
                   <StudyLink slug={b.slug}>
                     {b.tag}
-                    <span className="sr-only"> case study</span>
+                    <span className="sr-only"> project</span>
                     <ArrowUpRight size={19} aria-hidden="true" />
                   </StudyLink>
                 ) : (

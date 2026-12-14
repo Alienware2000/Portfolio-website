@@ -74,13 +74,20 @@ export default function Landing({ shot, phase, onLoaded, onReplay }) {
                 <span className="sr-only">{profile.name}’s </span>Engineering notes
               </p>
               <h2>
-                My favorite bugs
+                Inside my
                 <br />
-                pass the tests<span>.</span>
+                projects<span>.</span>
               </h2>
               {notebook.map((note, i) => (
                 <StudyLink slug={note.slug} chapter="challenge" key={note.slug} {...mark(i)}>
-                  <span>0{i + 1}</span> {note.title} <ArrowUpRight size={19} />
+                  <span className="note-id" aria-hidden="true">
+                    0{i + 1}
+                  </span>
+                  <span>
+                    <small>{note.project}</small>
+                    {note.title}
+                  </span>
+                  <ArrowUpRight size={19} aria-hidden="true" />
                 </StudyLink>
               ))}
               <div className="note-actions">
@@ -88,7 +95,7 @@ export default function Landing({ shot, phase, onLoaded, onReplay }) {
                   Explore work <ArrowDown size={16} />
                 </a>
                 <a href="#notes" className="to-notes">
-                  All {caseStudies.length} notes <ArrowDown size={16} />
+                  All {caseStudies.length} articles <ArrowDown size={16} />
                 </a>
               </div>
             </div>

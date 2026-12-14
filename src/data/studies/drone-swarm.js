@@ -21,7 +21,7 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "Did the drone actually learn to avoid obstacles?",
+      title: "The shortcut my drone found",
       body: [
         "I trained a drone to cross an obstacle course. Its score looked promising. Then I watched it head straight for the edge of the map and fly down an empty lane.",
         "The drone had solved the task I gave it. My score couldn’t tell whether it had learned to navigate through obstacles. I withdrew that result, extended the field past the boundary and tightened the collision checks.",

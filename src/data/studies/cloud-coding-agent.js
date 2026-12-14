@@ -20,7 +20,7 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "Who checks the verifier?",
+      title: "How a cached page fooled my agent",
       body: [
         "I stopped the server on purpose, then asked the agent to check the app. It came back with a passing verdict and a screenshot of a perfectly healthy page.",
         "Both pieces of evidence came from the same browser. Chrome had served the old page from its cache. The screenshot was genuine. I’d designed a check that could pass without the server ever answering.",

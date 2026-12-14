@@ -157,7 +157,7 @@ export function toLlmsTxt() {
     "## Engineering notes",
     "",
     ...data.caseStudies.map(
-      (pr) => `- [${pr.case.question}](${SITE}/work/${pr.slug}#challenge) · ${pr.title}`,
+      (pr) => `- [${pr.case.noteTitle}](${SITE}/work/${pr.slug}#challenge) · ${pr.title}`,
     ),
     "",
     "## Case studies",
@@ -332,7 +332,7 @@ export function toStaticHtml() {
     '<h2 id="notes">Engineering notes</h2>',
     li(
       data.caseStudies.map(
-        (pr) => `<a href="/work/${pr.slug}#challenge">${esc(pr.case.question)}</a> · ${esc(pr.title)}`,
+        (pr) => `<a href="/work/${pr.slug}#challenge">${esc(pr.case.noteTitle)}</a> · ${esc(pr.title)}`,
       ),
     ),
     `<h2 id="now">Building now (as of ${UPDATED})</h2>`,

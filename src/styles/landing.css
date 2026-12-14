@@ -318,10 +318,17 @@
   gap: 14px;
   font: 600 clamp(15px, 1.36vw, 19px)/1.33 var(--body);
   letter-spacing: -0.02em;
-  padding: 17px 2px;
+  padding: 13px 2px;
   border-top: 1px solid #9ab5d5;
 }
-.notebook a span {
+.notebook a small {
+  display: block;
+  margin-bottom: 3px;
+  font: 500 12px/1.25 var(--mono);
+  color: #235387;
+  letter-spacing: 0;
+}
+.notebook .note-id {
   font: 13px var(--mono);
   color: var(--accent);
 }
@@ -464,7 +471,7 @@
     margin: 13px 0 20px;
   }
   .notebook a {
-    padding: 12px 0;
+    padding: 8px 0;
     gap: 10px;
     font-size: 15px;
   }
@@ -472,7 +479,11 @@
     padding-top: 15px;
     font-size: 15px;
   }
-  .notebook a span {
+  .notebook a small {
+    font-size: 11px;
+    margin-bottom: 1px;
+  }
+  .notebook .note-id {
     font-size: 12px;
   }
   .callout a {
@@ -519,7 +530,7 @@
     margin: 10px 0 15px;
   }
   .notebook a {
-    padding: 9px 0;
+    padding: 6px 0;
     font-size: 14px;
   }
   .notebook .note-actions a {
@@ -528,6 +539,12 @@
   }
   .robot figcaption {
     bottom: -26px;
+  }
+}
+@media (max-width: 360px) {
+  .notebook > a {
+    gap: 7px;
+    font-size: 14px;
   }
 }
 @media (max-width: 410px) and (max-height: 630px) {
@@ -539,9 +556,6 @@
   }
   .landing h1 {
     margin: 9px 0 6px;
-  }
-  .notebook a {
-    padding: 7px 0;
   }
   .callout a {
     width: 27px;

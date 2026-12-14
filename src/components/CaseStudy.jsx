@@ -283,7 +283,7 @@ function FullStudy({ project, progress, chapters, chapterNav, jump }) {
               jump("challenge");
             }}
           >
-            {c.question} <ArrowDownRight size={18} />
+            {c.noteTitle} <ArrowDownRight size={18} />
           </a>
         </div>
         <aside>

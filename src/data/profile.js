@@ -26,13 +26,6 @@ export const profile = {
   resumeImage: "/resume.png",
 };
 
-// Short paths from the exploded view to the underlying engineering notes.
-export const notebook = [
-  { slug: "drone-swarm", title: "A drone flew around its obstacle course." },
-  { slug: "cloud-coding-agent", title: "My agent approved an offline web app." },
-  { slug: "yais-platform", title: "Could ten sign-ups block a campus?" },
-];
-
 export const stats = [
   { value: "17,000+", label: "partners in 30+ countries on a platform I co-built" },
   { value: "6,000+", label: "delegates on a conference registration platform I built" },
@@ -702,6 +695,12 @@ export const SECTIONS = [
 ];
 
 export const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
+
+// Use the same article title in the robot, the index and the project itself.
+export const notebook = ["drone-swarm", "cloud-coding-agent", "yais-platform"].map((slug) => {
+  const project = projectBySlug.get(slug);
+  return { slug, project: project.title, title: project.case.noteTitle };
+});
 
 // Keep long reads in gallery order and short blueprints in project order.
 export const guides = projects.filter((p) => !p.case);

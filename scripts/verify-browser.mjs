@@ -96,11 +96,15 @@ try {
   await page.keyboard.press("Home");
   await scan(page, "Engineering notes");
   for (const note of notebook) {
+    const article = page.locator(`.notebook > a[href="/work/${note.slug}#challenge"]`);
+    assert.equal(await article.locator("small").innerText(), note.project);
+    assert.ok((await article.innerText()).includes(note.title));
     for (const source of [".notebook", ".callouts"]) {
       const href = `/work/${note.slug}#challenge`;
       await page.click(`${source} a[href="${href}"]`);
       await page.waitForSelector(".case-sheet");
       assert.equal(page.url(), new URL(href, base).href);
+      assert.equal(await page.locator("#challenge h2").innerText(), note.title);
       const box = await page.locator("#challenge h2").boundingBox();
       assert.ok(box.y >= 65 && box.y < 160, `${note.slug} at ${box.y}px`);
       await close();
@@ -108,6 +112,10 @@ try {
     }
   }
   await page.click(".notebook .to-notes");
+  await page
+    .getByRole("heading", { name: "Engineering notes", exact: true })
+    .and(page.locator("#projects h2"))
+    .waitFor();
   await page.waitForSelector('#projects .filters button[aria-pressed="true"]:has-text("Engineering notes")');
   assert.equal(await page.locator(".index-rows details").count(), caseStudies.length);
   await page.goBack();

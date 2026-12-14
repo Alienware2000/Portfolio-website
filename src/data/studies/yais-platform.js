@@ -21,7 +21,7 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "What if the whole campus shares one IP address?",
+      title: "When a campus looks like one user",
       body: [
         "Imagine ticket sales open at midnight. Ten students in the same college ask for verification codes. A minute later, the eleventh tries to register and gets turned away.",
         "That was possible with my first registration limit. It counted requests by IP address. A campus full of people could look like one very persistent visitor.",

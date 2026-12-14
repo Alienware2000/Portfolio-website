@@ -141,7 +141,7 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
   if (study) {
     includes(home, `/work/${slug}#challenge`);
     includes(index, `/work/${slug}#challenge`);
-    includes(markdown, study.question);
+    includes(markdown, study.noteTitle);
     includes(markdown, study.scope);
     const sections = study.sections.map(({ id }) => id);
     assert.equal(new Set(sections).size, sections.length, slug + " duplicate chapter");

@@ -129,7 +129,7 @@ const records = [
     })),
   ...caseStudies.map((p) => ({
     kind: NOTES,
-    title: p.case.question,
+    title: p.case.noteTitle,
     subtitle: p.title,
     tags: p.tags,
     body: p.case.hardPart.split("\n"),
@@ -300,11 +300,13 @@ export default function Archive() {
     <section id="projects">
       <div id="notes" className="work-head">
         <div className="index-title">
-          <h2 id="blueprints">{boards ? BOARDS : "Index"}</h2>
+          <h2 id="blueprints">{boards || kind === NOTES ? kind : "Index"}</h2>
           <p>
             {boards
               ? `${projects.length} interactive walkthroughs by ${profile.name}`
-              : `${projects.length} projects · ${caseStudies.length} engineering notes · ${experience.length} roles`}
+              : kind === NOTES
+                ? `${caseStudies.length} articles by ${profile.name}`
+                : `${projects.length} projects · ${caseStudies.length} engineering notes · ${experience.length} roles`}
           </p>
         </div>
         <div className="index-search">

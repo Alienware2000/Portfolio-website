@@ -16,7 +16,7 @@ function study(article) {
   const chapter = (id) => article.sections.find((s) => s.id === id);
   return {
     ...article,
-    question: chapter("challenge").title,
+    noteTitle: chapter("challenge").title,
     hardPart: chapter("challenge").body.join("\n"),
     arch: chapter("architecture").blueprint,
     media: chapter("footage")?.media,

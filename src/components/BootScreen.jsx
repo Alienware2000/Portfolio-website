@@ -27,7 +27,7 @@ export default function BootScreen({ shot, variant, loaded, onReveal, onDone }) 
     // Advance only on a rendered frame. Safari can pause callbacks while
     // warming the GPU, restoring the tab, or resizing its browser chrome.
     const clock = shot.current;
-    let frame, last;
+    let frame, last, waiting;
     const reset = () => {
       last = undefined;
     };
@@ -41,9 +41,18 @@ export default function BootScreen({ shot, variant, loaded, onReveal, onDone }) 
       const previous = clock.time;
       const dt = Math.max(0, Math.min(50, now - (last ?? now)));
       last = now;
-      clock.time = Math.min(duration, previous + dt);
-      if (clock.time === duration) return onDone(true);
-      clock.paint?.(clock.time);
+      const next = Math.min(duration, previous + dt);
+      if (next === duration) return onDone(true);
+      // A fallback frame can still be decoding. Hold the current pose
+      // instead of skipping the shot or leaving a blank canvas.
+      if (clock.paint?.(next) === false) {
+        waiting ??= now;
+        if (now - waiting > 1600) return onDone(false);
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      waiting = undefined;
+      clock.time = next;
       const p = Math.min(clock.time / revealAt, 1);
       progress.current.style.transform = `scaleX(${0.025 + 0.975 * p * p * (3 - 2 * p)})`;
       if (previous < revealAt && clock.time >= revealAt) onReveal();

@@ -2,6 +2,16 @@ import { eases } from "animejs/easings";
 
 export const revealAt = 1560;
 export const duration = revealAt + 1080;
+export const filmFrames = 64;
+
+export function shotDensity(width, height) {
+  const phone = Math.min(width, height) < 600;
+  return Math.min(
+    Math.max(1.5, devicePixelRatio),
+    Math.sqrt((phone ? 3_600_000 : 1_850_000) / (width * height)),
+    4096 / Math.max(width, height),
+  );
+}
 
 // Both renderers use the same camera move, from the visor to the landing scene.
 export function shotAt(ms, { width, height, figure }) {

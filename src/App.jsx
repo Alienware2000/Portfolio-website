@@ -76,6 +76,7 @@ export default function App() {
   const replay = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     shot.current.time = 0;
+    if (!shot.current.paint) setLoaded(false);
     setPhase("loading");
   }, []);
   const ready = phase === "launch" || phase === "skip";

@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { shotAt } from "./wake.js";
+import { shotAt, shotDensity } from "./wake.js";
 import { dressCanopy, dressCuff, dressSide } from "./foliage.js";
 import { makeDrawing } from "./drawing.js";
 import { sunMark } from "./sunrise.js";
@@ -47,7 +47,9 @@ export function launch(canvas, controls) {
     const material = lit
       ? new T.MeshBasicMaterial({ color })
       : new T.MeshStandardMaterial({ color, roughness: 0.52, metalness: 0.15 });
-    const mesh = new T.Mesh(new RoundedBoxGeometry(w, h, d, r < 0.07 ? 1 : 2, r), material);
+    // Only the large shells and luminous eyes fill the opening close-up.
+    const segments = r >= 0.36 ? 4 : r < 0.07 && !lit ? 1 : 2;
+    const mesh = new T.Mesh(new RoundedBoxGeometry(w, h, d, segments, r), material);
     mesh.position.set(x, y, z);
     g.add(mesh);
     return mesh;
@@ -93,16 +95,16 @@ export function launch(canvas, controls) {
     new T.MeshBasicMaterial({ color: 0xfff6d9, side: T.DoubleSide }),
   );
   core.add(spark);
-  const texture = document.createElement("canvas");
-  texture.width = texture.height = 128;
-  const ctx = texture.getContext("2d");
-  const halo = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  halo.addColorStop(0, "#fffffff5");
-  halo.addColorStop(0.25, "#ffffff6c");
-  halo.addColorStop(1, "#ffffff00");
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, 128, 128);
-  const map = new T.CanvasTexture(texture);
+  // Linear filtering keeps the glow smooth at close range. Use a radial
+  // texture directly so transparent canvas readback can't dither the eyes.
+  const pixels = new Uint8Array(128 * 128 * 4).fill(255);
+  for (let i = 0; i < 128 * 128; i++) {
+    const d = Math.hypot((i % 128) - 63.5, Math.floor(i / 128) - 63.5) / 64;
+    pixels[i * 4 + 3] = Math.round(245 * Math.max(0, 1 - d) ** 2.88);
+  }
+  const map = new T.DataTexture(pixels, 128, 128);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
   const glows = [];
   function glow(g, x, y, z, size, color) {
     const light = new T.Sprite(
@@ -364,13 +366,9 @@ export function launch(canvas, controls) {
     surfaceCtx.drawImage(valley, 0, 0, surface.width, surface.height);
     horizon.needsUpdate = true;
     const full = phase === "loading" || phase === "reveal";
-    const density = Math.min(
-      Math.max(1.5, devicePixelRatio),
-      // Keep the full-screen multisampled buffer affordable on high-DPI phones.
-      full && Math.min(width, height) < 600 ? 1.8 : Infinity,
-      Math.sqrt(1_850_000 / (width * height)),
-      4096 / Math.max(width, height),
-    );
+    // Preserve the phone's physical pixels throughout the dolly back. The
+    // close-up uses the same density as the small, interactive landing pose.
+    const density = import.meta.env.DEV && controls.film ? 1 : shotDensity(width, height);
     if (canvas.width !== Math.floor(width * density) || canvas.height !== Math.floor(height * density))
       renderer.setSize(width * density, height * density, false);
     viewport = full ? { width, height, figure: canvas.parentNode.getBoundingClientRect() } : null;
@@ -388,8 +386,15 @@ export function launch(canvas, controls) {
       camera.updateProjectionMatrix();
     }
   }
-  function frameShot({ x, y, size }) {
+  function frameShot({ x, y, size, closeup, pan }) {
     const { width, height } = viewport;
+    if (import.meta.env.DEV && controls.film) {
+      // Bake only the moving character. RecordedWake applies the same
+      // camera move at playback so it can land on any size of phone.
+      x = width / 2;
+      y = height / 2;
+      size = height / T.MathUtils.lerp(closeup, 1.11, pan);
+    }
     const unit = size / 8;
     camera.left = -x / unit;
     camera.right = (width - x) / unit;
@@ -458,7 +463,7 @@ export function launch(canvas, controls) {
       controls.override ?? (distance > 0 ? T.MathUtils.clamp(lastScroll / (distance * 0.78), 0, 1) : 0);
     if (!controls.paused) open = T.MathUtils.damp(open, target, controls.override === null ? 13 : 5.5, dt);
     else if (controls.override !== null) open = controls.override;
-    const shot = viewport ? shotAt(controls.shot.time, viewport) : landing;
+    const shot = viewport ? shotAt(time * 1000, viewport) : landing;
     const { wake, pan, closeup } = shot;
     if (viewport) frameShot(shot);
     const progress = pan * open;

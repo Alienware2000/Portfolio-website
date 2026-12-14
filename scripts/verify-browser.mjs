@@ -470,6 +470,20 @@ try {
     reducedMotion: "no-preference",
   };
   const slowPhone = await newPage(phone);
+  const recordedRequests = [];
+  slowPhone.on("request", (request) => {
+    if (request.url().includes("/images/wake/")) recordedRequests.push(request.url());
+  });
+  const assertRetina = async (canvas) => {
+    assert.ok(
+      await canvas.evaluate(
+        (el) =>
+          el.width >= el.clientWidth * devicePixelRatio - 1 &&
+          el.height >= el.clientHeight * devicePixelRatio - 1,
+      ),
+      "Low-resolution phone close-up",
+    );
+  };
   await slowPhone.route(/\/assets\/probe-.*\.js$/, async (route) => {
     // The old 4.1s cutoff interrupted the camera move after a slow download.
     await new Promise((resolve) => setTimeout(resolve, 2300));
@@ -477,6 +491,7 @@ try {
   });
   await slowPhone.goto(base + "#top");
   await slowPhone.waitForSelector(".ignition.running");
+  await assertRetina(slowPhone.locator(".robot.ready canvas"));
   // A busy main thread used to advance the reveal timer while the robot
   // couldn't draw. Measure the next frame across a deliberate half-second gap.
   const jumped = await slowPhone.evaluate(async () => {
@@ -503,6 +518,7 @@ try {
   await slowPhone.waitForSelector(".ignition.running");
   await slowPhone.tap(".ignition button");
   await slowPhone.waitForSelector('#top[data-phase=skip] .robot[data-paused="true"]');
+  assert.deepEqual(recordedRequests, [], "Live renderer loaded fallback frames");
   await slowPhone.close();
 
   const fallback = await newPage(phone);
@@ -515,6 +531,7 @@ try {
   await fallback.goto(base);
   await fallback.waitForSelector(".ignition.running");
   await fallback.waitForSelector(".robot .film-actor");
+  await assertRetina(fallback.locator(".film-actor"));
   const dark = await fallback.locator(".film-actor").screenshot();
   await fallback.waitForSelector("#top[data-phase=reveal]");
   assert.ok(!dark.equals(await fallback.locator(".film-actor").screenshot()), "Recorded shot didn't move");

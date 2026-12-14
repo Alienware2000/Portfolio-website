@@ -29,6 +29,9 @@ export default function Sculpture({ shot, landscape, phase, open, setOpen, mark,
       if (cancel) return;
       dispose?.();
       dispose = undefined;
+      // Hold the shot at the lost context’s last pose until the film is ready.
+      if (controls.current.phase === "loading" || controls.current.phase === "reveal")
+        controls.current.shot.paint = () => false;
       setRenderer("still");
     };
     const load = async () => {

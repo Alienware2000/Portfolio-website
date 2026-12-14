@@ -70,6 +70,7 @@ npm run test:browser
 ```
 
 - **cards** launches a temporary local Vite server and uses Chrome to regenerate 1200 × 630 images in `public/og/`. Run this after changing titles, preview copy or demo artwork.
+- Run `node scripts/render-wake.mjs` after changing the robot or its opening poses. It renders the transparent fallback in `public/images/wake/` using the same model and light rig as the live shot. Browsers with WebGL skip those files.
 - **verify** lints, builds and checks project data, internal links, share cards, diagrams, SEO metadata and generated HTML, Markdown and JSON.
 - **test:browser** runs against the built site using local Chrome. It checks the intro, reduced motion, the fallback without WebGL, direct chapter links, keyboard navigation, the index, mobile layouts, demo interactions and automated accessibility rules. For another installed Chromium channel set `CHROME_CHANNEL`.
 

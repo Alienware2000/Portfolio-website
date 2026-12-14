@@ -84,10 +84,13 @@ export function Sidebar({ s, onKofi, press }) {
         <h1 className="text-sm font-bold uppercase tracking-widest">Intentionality</h1>
         <span className="rounded-lg p-1.5 text-[rgb(var(--hi))]"><Crown size={14} /></span>
       </div>
-      <div className="shrink-0 px-6 pb-4">
+      <div className="relative shrink-0 px-6 pb-4">
         <button
           type="button"
           onClick={onKofi}
+          aria-label="Ask Kofi"
+          aria-expanded={Boolean(s.kofiOpen)}
+          aria-keyshortcuts="Control+Shift+K"
           className={cx(
             "flex w-full items-center gap-3 rounded-xl border border-[rgba(var(--acc),0.2)] bg-[rgba(var(--acc),0.1)] px-4 py-3 transition-all duration-200 hover:bg-[rgba(var(--acc),0.2)]",
             press === "kofi" && "iq-press"
@@ -95,8 +98,8 @@ export function Sidebar({ s, onKofi, press }) {
         >
           <Sparkles size={20} className="text-[rgb(var(--acc))]" />
           <span className="whitespace-nowrap font-medium">Ask Kofi</span>
-          <span className="ml-auto whitespace-nowrap text-xs text-[var(--t3)]">Ctrl+Shift+K</span>
         </button>
+        <kbd aria-hidden="true" className="pointer-events-none absolute right-10 top-[17px] font-sans text-xs text-[var(--t3)]">Ctrl+Shift+K</kbd>
       </div>
       <div className="shrink-0 px-6 pb-4">
         <div className="-mx-3 space-y-3 rounded-lg p-3">
@@ -164,7 +167,8 @@ export function Header({ onBrainDump, press, synced }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={onBrainDump} className={cx(chip, "hover:border-[rgb(var(--acc))] hover:text-[rgb(var(--acc))]", press === "bd" && "iq-press !border-[rgb(var(--acc))] !text-[rgb(var(--acc))]")}>
+        <button type="button" onClick={onBrainDump} aria-label="Brain Dump ⌘K" aria-keyshortcuts="Meta+K Control+K"
+          className={cx(chip, "hover:border-[rgb(var(--acc))] hover:text-[rgb(var(--acc))]", press === "bd" && "iq-press !border-[rgb(var(--acc))] !text-[rgb(var(--acc))]")}>
           <Brain size={16} />
           <span>Brain Dump</span>
           <kbd className="rounded bg-[var(--hover)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--t3)]">⌘K</kbd>
@@ -210,7 +214,7 @@ export function Briefing({ s }) {
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-[rgba(var(--hi),0.1)] p-2"><Sparkles size={18} className="text-[rgb(var(--hi))]" /></div>
           <div>
-            <h3 className="text-sm font-semibold">Good evening, Maya!</h3>
+            <h2 className="text-sm font-semibold">Good evening, Maya!</h2>
             <p className="text-xs text-[var(--t3)]">{encouragement(s)}</p>
           </div>
         </div>
@@ -522,7 +526,9 @@ function Launcher({ s, act, press }) {
   const bonus = focusXp(p.work) - Math.round(p.work * 0.6);
   return (
     <div className="glass-p relative overflow-hidden rounded-xl">
-      <button type="button" onClick={act.toggleLauncher} className={cx("flex w-full items-center justify-between p-4 transition-colors hover:bg-[var(--hover)]", press === "launcher" && "bg-[var(--hover)]")}>
+      <button type="button" onClick={act.toggleLauncher} aria-expanded={s.launcher}
+        aria-label={`Start Focus Session ${p.work} min work • ${p.brk}m break +${focusXp(p.work)} XP 50% min to earn`}
+        className={cx("flex w-full items-center justify-between p-4 transition-colors hover:bg-[var(--hover)]", press === "launcher" && "bg-[var(--hover)]")}>
         <div className="flex items-center gap-4">
           <div className="relative h-12 w-12">
             <Ring size={80} r={35} stroke={4} pct={25} gradient />
@@ -695,6 +701,7 @@ export function BrainDump({ bd, act, press, compact }) {
           <button type="button" onClick={act.closeBd} aria-label="Close dialog" className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[var(--hover)]"><X size={18} className="text-[var(--t3)]" /></button>
         </div>
         <textarea
+          aria-label="Brain Dump notes"
           value={bd.text}
           onChange={(e) => act.editBd(e.target.value)}
           rows={5}
@@ -797,6 +804,7 @@ export function Kofi({ kofi, open, act, press }) {
   const sendable = kofi?.input.trim();
   return (
     <div
+      inert={!open}
       className="absolute right-0 top-0 z-50 flex h-full w-[400px] flex-col border-l border-[var(--line)] bg-[var(--elev)] shadow-2xl"
       style={{ transform: open ? "none" : "translateX(105%)", transition: "transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1)" }}
     >
@@ -880,6 +888,7 @@ export function Kofi({ kofi, open, act, press }) {
       <form onSubmit={(e) => { e.preventDefault(); act.kofiSend(); }} className="border-t border-[var(--line)] p-4">
         <div className={cx("flex items-end gap-2 rounded-xl border bg-[var(--card)] transition-colors", kofi?.input ? "border-[rgb(var(--acc))]" : "border-[var(--line)]")}>
           <textarea
+            aria-label="Message Kofi"
             value={kofi?.input || ""}
             onChange={(e) => act.kofiInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); act.kofiSend(); } }}
@@ -887,7 +896,7 @@ export function Kofi({ kofi, open, act, press }) {
             rows={1}
             className="min-h-[44px] flex-1 resize-none bg-transparent px-4 py-3 text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
           />
-          <button type="submit" disabled={!sendable} className={cx("m-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors", sendable ? "bg-[rgb(var(--acc))] text-white" : "text-[var(--t3)]", press === "send" && "iq-press")}>
+          <button type="submit" aria-label="Send message" disabled={!sendable} className={cx("m-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors", sendable ? "bg-[rgb(var(--acc))] text-white" : "text-[var(--t3)]", press === "send" && "iq-press")}>
             <Send size={18} />
           </button>
         </div>
@@ -926,7 +935,7 @@ export function LevelUp({ level, onClose }) {
 }
 
 export const STYLE = `
-.iq{--base:#18181b;--elev:#1f1f23;--card:#27272a;--hover:#3f3f46;--t1:#fff;--t2:#b5b5b5;--t3:#71717a;--acc:220,38,38;--hi:251,191,36;--ok:34,197,94;--fire:249,115,22;--info:59,130,246;--high:239,68,68;--med:234,179,8;--low:82,82,82;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);font-family:Geist,Inter,system-ui,sans-serif;color:var(--t1);background:var(--base);-webkit-font-smoothing:antialiased;line-height:1.5}
+.iq{--base:#18181b;--elev:#1f1f23;--card:#27272a;--hover:#3f3f46;--t1:#fff;--t2:#cacaca;--t3:#bbbcc6;--acc:220,38,38;--hi:251,191,36;--ok:34,197,94;--fire:249,115,22;--info:59,130,246;--high:239,68,68;--med:234,179,8;--low:82,82,82;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);font-family:Geist,Inter,system-ui,sans-serif;color:var(--t1);background:var(--base);-webkit-font-smoothing:antialiased;line-height:1.5}
 .iq .font-mono{font-family:"Geist Mono","JetBrains Mono",ui-monospace,monospace;font-feature-settings:"tnum" on,"lnum" on}
 .iq .glass{background:rgba(39,39,42,.8);backdrop-filter:blur(12px);border:1px solid var(--line)}
 .iq .glass-e{background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(12px)}

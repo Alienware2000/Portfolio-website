@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 
 // Every knob the Design Lab exposes. First option of each is the default.
 export const KNOBS = [
-  { key: "hero", label: "Hero", options: ["split", "minimal", "card"] },
-  { key: "bg", label: "Background", options: ["particles", "grid", "both", "plain"] },
+  { key: "hero", label: "Hero", options: ["orbit", "split", "minimal", "card"] },
+  { key: "bg", label: "Background", options: ["plain", "particles", "grid", "both"] },
   { key: "accent", label: "Accent", options: ["ember", "cyan", "lime", "violet", "gold"] },
-  { key: "heading", label: "Headings", options: ["pixel", "sans", "mono"] },
+  { key: "heading", label: "Headings", options: ["sans", "pixel", "mono"] },
   { key: "panel", label: "Panels", options: ["clean", "pixel", "soft"] },
-  { key: "intro", label: "Intro", options: ["workspace", "terminal", "off"] },
+  { key: "intro", label: "Intro", options: ["workspace", "off", "terminal"] },
   { key: "scan", label: "Scanlines", options: ["off", "on"] },
 ];
 
@@ -51,12 +51,12 @@ export const labEnabled = DEV && path === "/lab";
 export const slot = (name) => decode(read(`design-${name}`) || encode(name === "b" ? PRESETS.Arcade : DEFAULTS));
 
 export function useDesign() {
-  const [design, setDesign] = useState(() => (DEV ? decode(params.get("d") || read("design") || "") : DEFAULTS));
+  const [design, setDesign] = useState(() => (DEV && (labEnabled || isEmbed || params.has("d")) ? decode(params.get("d") || read("design") || "") : DEFAULTS));
 
   useEffect(() => {
     const root = document.documentElement;
     for (const k of ["accent", "heading", "panel"]) root.dataset[k] = design[k];
-    if (DEV && !isEmbed) write("design", encode(design));
+    if (labEnabled && !isEmbed) write("design", encode(design));
   }, [design]);
 
   const set = useCallback((patch) => setDesign((d) => ({ ...d, ...patch })), []);

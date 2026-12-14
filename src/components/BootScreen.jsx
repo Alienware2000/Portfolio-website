@@ -1,89 +1,47 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { sunMark } from "./sunrise";
 
-const DURATION = 1300;
-
-/**
- * Entrance overlay: the name on black, then "> Entering digital workspace"
- * with a loading bar. Shown once per session; any key or click skips it.
- * Calls onDone when the page underneath is revealed.
- */
-const TERMINAL_LINES = [
-  "DAVID-OS v2.8 // booting",
-  "loading experience.dat ........ OK",
-  "loading projects.dat .......... OK",
-  "mounting rover autonomy ....... OK",
-  "player one ready",
-];
-
-export default function BootScreen({ onDone, variant = "workspace", force = false }) {
-  const [phase, setPhase] = useState(() => {
-    if (variant === "off") return "gone";
-    if (force) return "show";
-    try {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "gone";
-      return sessionStorage.getItem("booted") === "1" ? "gone" : "show";
-    } catch {
-      return "gone";
-    }
-  });
+export default function BootScreen({ variant, loaded, onReveal, onDone }) {
+  useEffect(() => {
+    const skip = (event) => {
+      // A keyboard skip must not activate the replay button still holding focus.
+      if (event?.key === " " || event?.key === "Enter") event.preventDefault();
+      onDone(false);
+    };
+    const events = ["keydown", "pointerdown", "wheel", "touchstart"];
+    events.forEach((name) => window.addEventListener(name, skip, { passive: name !== "keydown" }));
+    const timeout = setTimeout(skip, 4100);
+    return () => {
+      clearTimeout(timeout);
+      events.forEach((name) => window.removeEventListener(name, skip));
+    };
+  }, [onDone]);
 
   useEffect(() => {
-    if (phase === "gone") {
-      onDone();
-      return;
-    }
-    if (phase === "leaving") {
-      const t = setTimeout(() => setPhase("gone"), 300);
-      return () => clearTimeout(t);
-    }
-    const leave = () => {
-      try { sessionStorage.setItem("booted", "1"); } catch { /* storage unavailable */ }
-      setPhase("leaving");
-    };
-    const auto = setTimeout(leave, DURATION);
-    window.addEventListener("keydown", leave);
-    window.addEventListener("pointerdown", leave);
+    if (!loaded) return;
+    const reveal = setTimeout(onReveal, 1560);
+    const finish = setTimeout(() => onDone(true), 2640);
     return () => {
-      clearTimeout(auto);
-      window.removeEventListener("keydown", leave);
-      window.removeEventListener("pointerdown", leave);
+      clearTimeout(reveal);
+      clearTimeout(finish);
     };
-  }, [phase, onDone]);
+  }, [loaded, onReveal, onDone]);
 
-  if (phase === "gone") return null;
   return (
-    <div
-      role="presentation"
-      className={`fixed inset-0 z-[100] grid cursor-pointer place-items-center bg-night transition-opacity duration-300 ${
-        phase === "leaving" ? "opacity-0" : "opacity-100"
-      }`}
-    >
-      {variant === "terminal" ? (
-        <div className="w-full max-w-md px-6 font-mono text-sm text-mint">
-          {TERMINAL_LINES.map((l, i) => (
-            <p key={l} className="mb-1" style={{ animation: `intro-rise 0.15s ${i * 0.26}s both` }}>
-              <span className="text-mute">&gt;</span> {l}
-            </p>
-          ))}
-          <p className="blink mt-8 text-center font-pixel text-2xl text-ember" style={{ animationDelay: "1.4s" }}>PRESS ANY KEY</p>
+    <div className={"ignition" + (loaded ? " running" : "")} role="status">
+      <div className="film-strip">
+        <div className="signature">
+          <svg aria-hidden="true" viewBox="0 0 24 18" fill="currentColor" shapeRendering="crispEdges">
+            <path d={sunMark} />
+          </svg>
+          {variant === "terminal" ? "> DAVID-OS // booting" : "David Antwi"}
+          <span className="sr-only">Loading portfolio</span>
         </div>
-      ) : (
-      <div className="grid place-items-center gap-4 px-6 text-center">
-          <p
-            className="text-5xl font-medium leading-none tracking-tight text-ink sm:text-6xl md:text-7xl"
-            style={{ animation: "intro-rise 0.6s 0.1s both" }}
-          >
-            David Antwi
-          </p>
-          <p className="font-mono text-sm tracking-wide text-mute sm:text-base" style={{ animation: "intro-rise 0.5s 0.3s both" }}>
-            {"> Entering digital workspace"}
-            <span className="blink">_</span>
-          </p>
-          <div className="mt-2 h-1 w-40 bg-raised" style={{ animation: "intro-rise 0.5s 0.4s both" }}>
-            <div className="h-full origin-left bg-ember" style={{ animation: `intro-load ${DURATION - 500}ms 0.4s steps(12) both` }} />
-          </div>
-        </div>
-      )}
+        <button onClick={() => onDone(false)}>Skip intro ↵</button>
+      </div>
+      <div className="film-line">
+        <i />
+      </div>
     </div>
   );
 }

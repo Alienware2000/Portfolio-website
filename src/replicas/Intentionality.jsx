@@ -355,6 +355,10 @@ export default function Intentionality({ mode = "cover", playing = true }) {
     return () => { clearTimeout(wait); clearInterval(iv); };
   }, [streaming, playing, edit]);
 
+  // Move focus only when a visitor opens a tool, never during the scripted preview.
+  const focusControl = (name) => requestAnimationFrame(() => {
+    rootRef.current?.querySelector(`[aria-label="${name}"]`)?.focus({ preventScroll: true });
+  });
   const act = {
     toggleTask: (id) => edit((d) => toggleTask(d, id, nid())),
     toggleHabit: (id) => edit((d) => toggleHabit(d, id, nid())),
@@ -372,14 +376,26 @@ export default function Intentionality({ mode = "cover", playing = true }) {
     }),
     completeFocus: () => edit((d) => completeFocus(d, nid())),
     abandonFocus: () => edit((d) => { d.focus = idleFocus(); }),
-    openBd: () => edit((d) => { if (!d.bd) openBd(d); }),
-    closeBd: () => edit((d) => { d.bd = null; }),
+    openBd: () => {
+      edit((d) => { if (!d.bd) openBd(d); });
+      focusControl("Brain Dump notes");
+    },
+    closeBd: () => {
+      edit((d) => { d.bd = null; });
+      focusControl("Brain Dump ⌘K");
+    },
     editBd: (v) => edit((d) => { d.bd.text = v; }),
     processBd: () => edit((d) => { if (d.bd.text.trim()) d.bd.phase = "processing"; }),
     createOne: (i) => edit((d) => createSugg(d, i)),
     createAll: () => edit((d) => d.bd.sugg.forEach((_, i) => createSugg(d, i))),
-    openKofi: () => edit((d) => { d.kofiOpen = true; d.kofi = d.kofi || { msgs: [], input: "" }; }),
-    closeKofi: () => edit((d) => { d.kofiOpen = false; }),
+    openKofi: () => {
+      edit((d) => { d.kofiOpen = true; d.kofi = d.kofi || { msgs: [], input: "" }; });
+      focusControl("Message Kofi");
+    },
+    closeKofi: () => {
+      edit((d) => { d.kofiOpen = false; });
+      focusControl("Ask Kofi");
+    },
     kofiInput: (v) => edit((d) => { d.kofi.input = v; }),
     kofiSend: () => edit((d) => {
       const q = d.kofi.input.trim();
@@ -411,6 +427,18 @@ export default function Intentionality({ mode = "cover", playing = true }) {
       onPointerDownCapture={takeOver}
       onWheelCapture={takeOver}
       onKeyDownCapture={takeOver}
+      onKeyDown={(event) => {
+        if (!full) return;
+        if (event.key === "Escape" && (s.bd || s.kofiOpen)) {
+          event.preventDefault();
+          if (s.bd) act.closeBd();
+          else act.closeKofi();
+        } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          if (event.shiftKey && !s.bd) act.openKofi();
+          else if (!s.kofiOpen) act.openBd();
+        }
+      }}
     >
       <style>{STYLE}</style>
       <div
@@ -419,7 +447,8 @@ export default function Intentionality({ mode = "cover", playing = true }) {
         aria-hidden={full ? undefined : "true"}
       >
         <Sidebar s={s} onKofi={act.openKofi} press={s.press} />
-        <main ref={mainRef} className="iq-scroll absolute inset-y-0 left-64 right-0 overflow-y-auto overflow-x-hidden">
+        <div ref={mainRef} role="region" aria-label="Intentionality dashboard" tabIndex={full ? 0 : undefined}
+          className="iq-scroll absolute inset-y-0 left-64 right-0 overflow-y-auto overflow-x-hidden focus-visible:-outline-offset-4 focus-visible:outline-white">
           <div className="mx-auto w-full max-w-5xl px-8 py-6">
             <div className="space-y-8">
               <Header onBrainDump={act.openBd} press={s.press} synced={full} />
@@ -443,7 +472,7 @@ export default function Intentionality({ mode = "cover", playing = true }) {
               </div>
             </div>
           </div>
-        </main>
+        </div>
         {s.bd && <BrainDump bd={s.bd} act={act} press={s.press} compact={!full} />}
         <Kofi kofi={s.kofi} open={s.kofiOpen} act={act} press={s.press} />
         <XpToasts fx={s.fx} />

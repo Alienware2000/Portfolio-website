@@ -94,13 +94,13 @@
   \resumeSubHeadingListStart
 
     \resumeSubheading
-      {Beakr, Inc. (Stealth Startup)}{May 2026 -- Aug 2026}
+      {\href{https://www.thebeakr.com/}{Beakr, Inc.}}{May 2026 -- Aug 2026}
       {Software Engineering Intern, AI memory platform for life sciences research}{New York, NY}
       \resumeItemListStart
-        \resumeItem{Designed and shipped Beakr Interviews: an AI system that finds gaps in a lab's knowledge base, interviews the right scientist by voice or text, and writes cited wiki entries (Python, Next.js, Postgres).}
-        \resumeItem{Built the agent's action layer: confirmation-gated writes across 19 external services and local coding agents (Claude Code, Codex), with audit logs.}
+        \resumeItem{Shipped Beakr Interviews, an AI system that identifies gaps in a lab's knowledge base, interviews scientists by voice or text and writes cited wiki entries (Python, Next.js, Postgres).}
+        \resumeItem{Added user approval and audit logs for writes to 19 external services and for launching local coding agents (Claude Code and Codex).}
         \resumeItem{Rebuilt the desktop agent's file search in Rust (parallel indexing, frecency ranking, live file watching) for 80K+ files.}
-        \resumeItem{Took the desktop agent (Rust, Tauri) from buggy to client-ready on Windows, fixing 35 release-blocking defects.}
+        \resumeItem{Fixed 35 release-blocking defects in the Windows desktop agent (Rust, Tauri) ahead of its client release.}
       \resumeItemListEnd
 
     \resumeSubheading
@@ -120,18 +120,18 @@
       {O'Hern Lab, Yale Mechanical Engineering}{Sep 2026 -- Present}
       {Undergraduate Researcher, industry-sponsored autonomous drone swarm project}{New Haven, CT}
       \resumeItemListStart
-        \resumeItem{Lead sim-to-real for autonomous drone swarms, from simulation and RL training toward real Crazyflie drones.}
-        \resumeItem{Designed the RL environment and trained PPO navigation policies in a JAX simulator I built, reaching the goal in 92\% of never-seen obstacle courses, where flying straight succeeds in 32\%.}
-        \resumeItem{Built an EKF-SLAM estimator that corrects odometry drift, raising success from 83\% to 94\% with 5 known landmarks.}
+        \resumeItem{Built simulators and trained navigation policies for Crazyflie drones using reinforcement learning (PPO) in JAX.}
+        \resumeItem{Compared my policy with a grid planner on 10,000 unseen simulated courses. With a known position, the policy reached the goal 94.9\% of the time vs. 87.2\% for the planner. With position drift, it reached 82.8\% vs. 73.4\%.}
+        \resumeItem{Added a lidar brake that cut crashes from 276 to 14 per 1,920 simulated flights. Arrivals rose from 74.4\% to 81.0\%.}
       \resumeItemListEnd
 
     \resumeSubheading
       {Yale Undergraduate Robotics, Mars Rover Team}{Sep 2026 -- Present}
       {Autonomy Lead, University Rover Challenge 2027}{New Haven, CT}
       \resumeItemListStart
-        \resumeItem{Built the rover's ROS 2 navigation stack: mission state machine, slope-aware A*, camera-based replanning, pure pursuit and visual servoing to targets.}
-        \resumeItem{Built a bespoke software-in-the-loop MuJoCo simulator on a laser survey of the 1-square-mile competition site that runs full missions through the rover's own code.}
-        \resumeItem{Set up the team's Docker dev environment and GitHub Actions CI, which runs simulator tests on every pull request.}
+        \resumeItem{Led development of the rover's ROS 2 navigation stack, including slope-aware A*, camera-based replanning, path following and visual servoing to targets.}
+        \resumeItem{Built a MuJoCo simulator from a survey of the competition site. The team's navigation stack reached the goal on 2,066 of 2,129 simulated routes across 225 terrain tiles.}
+        \resumeItem{Fixed a camera update bug that caused false obstacles, raising passes on a slow-speed course from 1 to 16 of 20.}
       \resumeItemListEnd
 
   \resumeSubHeadingListEnd
@@ -142,19 +142,19 @@
       \resumeProjectHeading
           {\textbf{Yale Model African Union Platform} $|$ \emph{Next.js, TypeScript, Supabase, Stripe}}{2026}
           \resumeItemListStart
-            \resumeItem{Replaced the Squarespace site and manual registration with a platform for 6,000+ delegates from 170+ delegations.}
+            \resumeItem{Built registration and payments for Yale Model African Union. Over 6,000 delegates from 171 delegations signed up.}
             \resumeItem{Built the board's review desk for applications and 1,300+ financial aid requests, with blind review.}
           \resumeItemListEnd
       \resumeProjectHeading
           {\textbf{Better Of\kern0ptfice Hours} $|$ \emph{1st Place, YaleAI x SpaceXAI Cursor Build Challenge}}{2026}
           \resumeItemListStart
-            \resumeItem{Built a real-time multimodal voice agent tutor that reads a student's problem set, talks them through it and draws on a live whiteboard.}
+            \resumeItem{Co-built a tutor that reads a student's problem set, talks through the concepts and draws on a live whiteboard.}
             \resumeItem{Built the voice loop with interruption-safe turn-taking and an SVG whiteboard synced to the tutor's speech.}
           \resumeItemListEnd
       \resumeProjectHeading
           {\textbf{BENMP Partner Platform} $|$ \emph{Next.js, TypeScript, Supabase}}{2026}
           \resumeItemListStart
-            \resumeItem{Built and launched the partner platform for an international nonprofit, scaling to 30+ countries and 17,000+ partners.}
+            \resumeItem{Co-built a platform for an international nonprofit that manages 17,000+ partner records across 30+ countries.}
             \resumeItem{Built an AI assistant over partner data, mobile money reconciliation, and a zero-loss migration of 26,000+ records.}
           \resumeItemListEnd
     \resumeSubHeadingListEnd

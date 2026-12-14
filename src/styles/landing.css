@@ -1,0 +1,559 @@
+/* Landing scene and profile */
+
+#top {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: calc(var(--height) + 52svh);
+  --height: max(590px, 100svh - var(--mast-height));
+}
+.stage {
+  position: sticky;
+  top: min(var(--mast-height), 100svh - var(--height));
+  height: var(--height);
+  overflow: hidden;
+  background: #83cefc;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.landing {
+  height: 95%;
+  position: relative;
+  display: grid;
+  grid-template-columns: 53% 47%;
+  align-items: center;
+}
+.availability {
+  font: 500 13px var(--mono);
+  gap: 13px;
+  color: var(--ink);
+}
+.availability i {
+  background: #008765;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 4px #f2fff282;
+}
+.landing h1 {
+  font: min(10.8vw, 151px)/0.85 var(--display);
+  margin: 28px 0 15px -0.02em;
+  white-space: nowrap;
+  text-shadow:
+    0 0.036em #fffde7,
+    0 0.065em #5f9dda;
+}
+.landing h1 span,
+.landing h2 span {
+  color: var(--accent);
+}
+.landing h2 {
+  font: 600 clamp(19px, 2vw, 30px) var(--body);
+  letter-spacing: -0.035em;
+}
+.landing h2 span {
+  padding: 0 0.18em;
+}
+.summary {
+  margin: 18px 0 30px;
+  max-width: 26em;
+  color: #173551;
+  font-size: clamp(16px, 1.34vw, 20px);
+  line-height: 1.53;
+  text-wrap: pretty;
+}
+.summary a {
+  font-weight: 600;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+  text-decoration-color: #2365af80;
+}
+.summary a:hover {
+  text-decoration-color: currentColor;
+}
+.summary a svg {
+  display: inline;
+  vertical-align: text-top;
+}
+.actions {
+  gap: 8px;
+}
+.actions a:not(:first-child) {
+  width: 42px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.actions a:not(:first-child) svg {
+  width: 21px;
+}
+
+.actions .btn {
+  padding: 14px 21px;
+  gap: 16px;
+  margin-right: 15px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+@media (min-width: 801px) and (max-width: 960px) and (orientation: landscape) {
+  .actions {
+    gap: 3px;
+  }
+  .actions .btn {
+    padding: 13px 14px;
+    gap: 10px;
+    margin-right: 5px;
+  }
+}
+.robot {
+  position: relative;
+  width: min(110%, calc(var(--height) * 0.84));
+  justify-self: center;
+  aspect-ratio: 1;
+}
+.robot canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pan-y;
+  position: relative;
+  opacity: 0;
+}
+.robot canvas:active {
+  cursor: grabbing;
+}
+.robot figcaption {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  transform: translateX(-50%);
+  gap: 2px;
+  white-space: nowrap;
+}
+.robot button {
+  height: 36px;
+  gap: 10px;
+  background: #fffef6f5;
+  color: var(--ink);
+  padding: 0 12px;
+  font: 12px var(--mono);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-copy > * {
+    animation: arrive 0.64s backwards;
+  }
+  .intro-copy h1 {
+    animation-delay: 0.09s;
+  }
+  .intro-copy h2 {
+    animation-delay: 0.18s;
+  }
+  .summary {
+    animation-delay: 0.26s;
+  }
+  .actions {
+    animation-delay: 0.34s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #top {
+    height: var(--height);
+  }
+}
+
+.robot.still,
+#top[data-phase="skip"] .robot.pending {
+  background: url(/images/probe.png) center/contain no-repeat;
+}
+#top:has(.robot.still) {
+  height: var(--height);
+}
+#top[data-open="true"] .stage:has(.still) {
+  --unfold: 1;
+}
+.robot.still canvas {
+  visibility: hidden;
+}
+.robot.still .callouts {
+  display: none;
+}
+
+.sky {
+  pointer-events: none;
+  overflow: hidden;
+}
+.sky canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+}
+.robot figcaption {
+  box-shadow: 2px 3px var(--ink);
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  gap: 1px;
+}
+.robot button:hover {
+  background: var(--tint);
+}
+.robot button[data-view]:hover {
+  background: var(--accent);
+  color: white;
+}
+@media (max-width: 390px) {
+  .robot button {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+.intro-copy {
+  padding-bottom: 7%;
+}
+
+@media (max-width: 370px) {
+  .actions {
+    gap: 2px;
+  }
+  .actions .btn {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .availability {
+    font-size: 10px;
+  }
+}
+
+/* Pull the scene away to reveal the engineering notebook. */
+.stage {
+  --unfold: 0;
+  --sheet: clamp(0, (var(--unfold) - 0.06) / 0.79, 1);
+}
+.draft-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #eff8ff;
+  background-image:
+    linear-gradient(#2376a513 1px, transparent 1px), linear-gradient(90deg, #2376a513 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 50% 50%;
+  /* The same line in viewport coordinates as the model's shader. */
+  clip-path: polygon(
+    0 calc(109.21% - var(--sheet) * 150%),
+    100% calc(140.79% - var(--sheet) * 150%),
+    100% 100%,
+    0 100%
+  );
+}
+.draft-sky canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  image-rendering: pixelated;
+  opacity: calc(0.64 - 0.31 * var(--sheet));
+  mask-image: linear-gradient(transparent 1%, #0005 24%, #0003 58%, #000 99%);
+}
+.draft-sky::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 32%;
+  top: calc(109.21% - var(--sheet) * 150%);
+  background: #3778c0;
+  clip-path: polygon(0 0, 100% 98.7%, 100% calc(98.7% + 2px), 0 2px);
+}
+.intro-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  align-items: center;
+}
+.intro-copy,
+.notebook {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.21s,
+    transform 0.3s cubic-bezier(0.18, 0.69, 0.26, 1);
+}
+.intro-stack > [inert] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-18px);
+  transition:
+    opacity 0.12s,
+    transform 0.23s ease;
+}
+.notebook {
+  max-width: min(94%, 490px);
+  margin-bottom: 3%;
+}
+.notebook[inert] {
+  transform: translateY(20px);
+}
+.notebook h2 {
+  font: clamp(54px, 5.7vw, 91px)/0.88 var(--display);
+  text-shadow: 0 4px #bcd8f7;
+  margin: 19px 0 30px;
+  letter-spacing: 0;
+}
+.notebook h2 span {
+  padding: 0;
+}
+.notebook a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 clamp(15px, 1.36vw, 19px)/1.33 var(--body);
+  letter-spacing: -0.02em;
+  padding: 17px 2px;
+  border-top: 1px solid #9ab5d5;
+}
+.notebook a span {
+  font: 13px var(--mono);
+  color: var(--accent);
+}
+.notebook a svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.note-actions {
+  border-top: 1px solid #9ab5d5;
+  display: flex;
+  gap: clamp(22px, 3vw, 46px);
+}
+.notebook .note-actions a {
+  font-size: 16px;
+  padding-top: 28px;
+  color: var(--accent);
+  border: 0;
+}
+.notebook .note-actions svg {
+  margin-left: 0;
+}
+.notebook a[data-current],
+.notebook a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.callouts {
+  z-index: 3;
+  opacity: clamp(0, var(--unfold) * 4 - 2.5, 1);
+}
+.callouts,
+.callout {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.callout svg {
+  stroke: #366391;
+  stroke-width: 1.2;
+}
+.callout a {
+  position: absolute;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  background: #f8fbff;
+  font: 14px var(--mono);
+  border: 1px solid currentColor;
+  box-shadow: 2px 2px #84aada;
+}
+.callouts[inert] a {
+  pointer-events: none;
+}
+.callout:nth-child(1) a {
+  left: 12%;
+  top: 19%;
+}
+.callout:nth-child(2) a {
+  left: 92%;
+  top: 57%;
+}
+.callout:nth-child(3) a {
+  left: 13%;
+  top: 87%;
+}
+.callout[data-current] a {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.callout[data-current] svg {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+/* In portrait, let the model take the space left after the copy. Both
+   faces of the text stack set its height so opening never shifts the scene. */
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
+  #top {
+    --height: max(640px, 100svh - var(--mast-height));
+  }
+  .landing {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+    padding: clamp(22px, 15svh - 86px, 125px) 0 58px;
+  }
+  .intro-stack {
+    max-width: 500px;
+  }
+  .intro-copy {
+    padding-bottom: 0;
+  }
+  .landing h1 {
+    font-size: min(20vw, 116px);
+    margin: 22px 0 12px;
+  }
+  .summary {
+    margin: 13px 0 21px;
+  }
+  .availability {
+    font-size: clamp(10px, 3vw, 13px);
+  }
+  .actions {
+    gap: clamp(1px, calc(5vw - 15px), 8px);
+  }
+  .actions a:not(:first-child) {
+    flex: 1 1 42px;
+    min-width: 32px;
+    max-width: 44px;
+  }
+  .actions .btn {
+    flex: none;
+    gap: clamp(8px, calc(7vw - 17px), 16px);
+    padding: 12px clamp(10px, calc(10vw - 22px), 15px);
+    margin-right: 4px;
+  }
+  .robot {
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    max-height: min(90vw, 560px);
+    max-width: 100%;
+  }
+  .robot figcaption {
+    bottom: -23px;
+  }
+  .notebook {
+    max-width: 100%;
+    margin-bottom: 0;
+  }
+  .notebook h2 {
+    font-size: clamp(48px, 13vw, 70px);
+    margin: 13px 0 20px;
+  }
+  .notebook a {
+    padding: 12px 0;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .notebook .note-actions a {
+    padding-top: 15px;
+    font-size: 15px;
+  }
+  .notebook a span {
+    font-size: 12px;
+  }
+  .callout a {
+    width: 32px;
+    font-size: 12px;
+  }
+  .landing .intro-copy h2 {
+    font-size: clamp(18px, 4.8vw, 26px);
+  }
+}
+@media (min-width: 660px) and (max-width: 1100px) and (min-height: 960px) and (orientation: portrait) {
+  .intro-stack {
+    max-width: 548px;
+  }
+  .landing h1 {
+    font-size: 127px;
+  }
+  .landing .summary {
+    font-size: 19px;
+  }
+  .notebook a {
+    font-size: 18px;
+    padding: 16px 0;
+  }
+}
+@media (max-width: 800px) and (max-height: 739px) {
+  #top {
+    --height: max(568px, 100svh - var(--mast-height));
+  }
+  .landing {
+    padding: 18px 0 46px;
+    gap: 1px;
+  }
+  .landing h1 {
+    font-size: min(20vw, 90px);
+    margin: 13px 0 8px;
+  }
+  .summary {
+    margin: 9px 0 15px;
+    font-size: 15px;
+  }
+  .notebook h2 {
+    font-size: min(12.5vw, 53px);
+    margin: 10px 0 15px;
+  }
+  .notebook a {
+    padding: 9px 0;
+    font-size: 14px;
+  }
+  .notebook .note-actions a {
+    padding-top: 12px;
+    font-size: 14px;
+  }
+  .robot figcaption {
+    bottom: -26px;
+  }
+}
+@media (max-width: 410px) and (max-height: 630px) {
+  #top {
+    --height: max(503px, 100svh - var(--mast-height));
+  }
+  .landing {
+    padding-top: 8px;
+  }
+  .landing h1 {
+    margin: 9px 0 6px;
+  }
+  .notebook a {
+    padding: 7px 0;
+  }
+  .callout a {
+    width: 27px;
+  }
+  .robot figcaption {
+    bottom: -37px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-copy,
+  .notebook,
+  .intro-stack > [inert] {
+    transition: none;
+  }
+}

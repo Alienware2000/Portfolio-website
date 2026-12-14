@@ -1,19 +1,21 @@
 // Single source of truth for everything on the site.
 import { cases } from "./cases.js";
+import updates from "./updates.json" with { type: "json" };
+import { currentProgress } from "./progress.js";
 // Work experience mirrors the resume; keep the two in sync when either changes.
 // Experience is ordered by signal (strongest roles first), not by start date.
 
 export const profile = {
   name: "David Antwi",
   role: "Software Engineer",
-  focus: "AI agents · Full-stack products · Robotics autonomy",
+  focus: "AI agents · Robotics · Full-stack development",
   school: "Yale University, EECS, Class of 2028",
   location: "New Haven, CT",
   status: "Seeking Summer 2027 software engineering internships",
-  prev: "Prev: SWE Intern at Beakr · SynovAI",
-  tagline:
-    "I build AI systems and full-stack products that real people use, from a platform running in 30+ countries to the autonomy stack for Yale's Mars rover.",
+  prev: "Former software engineering intern at Beakr and SynovAI",
+  tagline: "I build AI agents, teach robots to navigate, and ship web apps used by thousands.",
   email: "david.antwi@yale.edu",
+  beakr: "https://www.thebeakr.com/",
   github: "https://github.com/Alienware2000",
   linkedin: "https://www.linkedin.com/in/david-antwi-b17727205/",
   x: "https://x.com/antwidavid389",
@@ -21,11 +23,18 @@ export const profile = {
   resumeImage: "/resume.png",
 };
 
+// Short paths from the exploded view to the underlying engineering notes.
+export const notebook = [
+  { slug: "drone-swarm", title: "A drone flew around its obstacle course." },
+  { slug: "cloud-coding-agent", title: "My agent approved an offline web app." },
+  { slug: "yais-platform", title: "Could ten sign-ups block a campus?" },
+];
+
 export const stats = [
   { value: "17,000+", label: "partners in 30+ countries on a platform I co-built" },
   { value: "6,000+", label: "delegates on a conference registration platform I built" },
   { value: "2", label: "startup software engineering internships" },
-  { value: "4", label: "hackathon wins in 2026" },
+  { value: "4", label: "hackathon awards in 2026" },
 ];
 
 // The hero shows three; every current role is still in Experience, Leadership, and Building now
@@ -37,14 +46,15 @@ export const now = [
 
 export const experience = [
   {
-    org: "Beakr, Inc. (Stealth Startup)",
+    org: "Beakr, Inc.",
+    url: profile.beakr,
     role: "Software Engineering Intern",
     context: "AI memory platform for life sciences research · New York, NY",
     start: "May 2026",
     end: "Aug 2026",
     bullets: [
       "Designed and shipped Beakr Interviews, an AI system that finds gaps in a lab's knowledge base, interviews the right researcher by text or voice, and turns answers into cited wiki entries (Python, Postgres, Redis Streams, per-organization feature flags).",
-      "Led the computer-use desktop agent: rebuilt search over 80K+ files, made every answer cite its source file, and got it running reliably on Windows by fixing 35 release-blocking defects (Rust).",
+      "Led development of the desktop agent in Rust. Rebuilt search across 80,000+ files, added source citations and fixed 35 defects blocking the Windows release.",
       "Extended the desktop agent to launch and supervise coding agents (Claude Code, Codex) on the user's computer, with explicit approval before each run and a full audit log.",
       "Built the agent's write access to 19 external services, with scoped permissions and user confirmation before every action.",
     ],
@@ -74,8 +84,8 @@ export const experience = [
     active: true,
     bullets: [
       "Built the rover's autonomy in ROS 2 (route planning, path following, camera-guided final approach, mission runner) and a MuJoCo simulator that runs that same code on survey data of the real competition site.",
-      "Tested it across the site: 1,807 of 1,811 routes arrived over 225 tiles, and long-route planning took the hardest fair mission from 1 of 3 to 3 of 3, stopping within 0.87 m of the post.",
-      "Built a test harness with a strict referee, same-seed old-vs-new comparisons, and a fairness check that flags impossible courses; used it to trace a slow-speed failure to the camera counting one view many times, raising passes from 1 to 16 of 20.",
+      "Ran 2,129 simulated drives across 225 tiles of surveyed terrain. The rover reached 2,066 goals overall, including 1,807 of the 1,811 routes that passed our clearance check.",
+      "Built a simulator referee and compared code changes on identical courses. Traced a slow-speed failure to the camera counting a single view repeatedly. After the fix, the rover passed 16 of 20 trials, up from one.",
       "Used the simulator to settle the camera mount (hard tests from 60 to 79 of 80), which the mechanical team adopted, and merged 70+ pull requests as Autonomy Lead.",
     ],
     stack: ["ROS 2", "Python", "MuJoCo", "Path planning", "Docker", "GitHub Actions"],
@@ -89,7 +99,8 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Trained a drone with reinforcement learning (PPO, JAX) to cross obstacle fields using only four narrow distance sensors and a drifting position estimate; it reaches the goal in 94.9% of 10,000 unseen worlds, vs 87.2% for a classic planner with the same sensors.",
+      "Trained a navigation policy in JAX using PPO and four distance sensors. On 10,000 unseen simulated courses, it reached the goal 94.9% of the time with a known position and 82.8% with drift. A grid planner reached 87.2% and 73.4% under the same conditions.",
+      "Built a lidar brake that cut crashes from 276 to 14 per 1,920 simulated flights. Arrivals rose from 74.4% to 81.0%, with more timeouts.",
       "Made the drone simulator 1,600x faster (from 50x to 80,000x real time) by rewriting its flight loop as one compiled JAX program that runs thousands of worlds at once.",
       "Caught the first learning result gaming its test, redesigned the task from measurements, and ran an audit that traced about 880 reported numbers to their result files.",
     ],
@@ -106,8 +117,8 @@ export const experience = [
     bullets: [
       "Co-built and launched the organization's partner management platform, now holding 17,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
       "Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.",
-      "Built a grounded, read-only AI assistant over partner data: code computes every figure, the model only explains it.",
-      "Archived 26,000+ legacy records with zero loss, then took the hub platform from Ghana to 30+ countries in a month.",
+      "Built a read-only AI assistant for the partner database. Application code computes the figures and the model explains them.",
+      "Archived 26,000+ legacy records and reconciled the new partner list against that archive as the team expanded to 30+ countries.",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "WhatsApp/SMS"],
   },
@@ -131,7 +142,7 @@ export const experience = [
     end: "May 2026",
     bullets: [
       "Worked on smart wearable systems that combine sensors, soft actuators, and machine learning for adaptive motion support.",
-      "Wrote the C++ firmware for an upper-body soft exosuit sensing rig: four BNO085 IMUs behind an I2C multiplexer, capacitive touch sensing, a custom quaternion library, and joint-angle estimation.",
+      "Wrote C++ firmware for an upper-body soft exosuit. The rig combines four BNO085 IMUs on an I2C multiplexer with capacitive touch sensing. I wrote a quaternion library to estimate joint angles.",
     ],
     stack: ["C++", "Embedded", "IMUs", "Sensor fusion"],
   },
@@ -143,14 +154,15 @@ export const leadership = [
     role: "Project Director",
     dates: "Aug 2026 → Now",
     active: true,
-    text: "Run the project teams program that places undergraduates on semester-long teams building applied AI.",
+    text: "I match undergraduates with semester-long teams building applied AI projects.",
   },
   {
     org: "Yale Model African Union",
+    caseSlug: "ymau-registration-desk",
     role: "Lead Developer · Committee Chair",
     dates: "Nov 2025 → Now",
     active: true,
-    text: "Rebuilt the conference site and built the registration platform (6,000+ delegates and 171 delegations for YMAU VI), and chaired a 30-delegate committee at the Accra conference.",
+    text: "I built the registration system for 6,000+ delegates from 171 delegations. I also chaired a committee of 30 delegates at the Accra conference.",
   },
   {
     org: "Yale Africa Innovation Symposium",
@@ -158,7 +170,7 @@ export const leadership = [
     caseSlug: "yais-platform",
     dates: "Sep 2026 → Now",
     active: true,
-    text: "Lead technology for YAIS V: launched the new website on the official domain and built the ticketing platform, which opened sales on Nov 15 with verified registration, Stripe checkout, QR passes and a staff check-in desk. Before that, as Student Ambassador for the Tech & AI Innovation Lab, co-led the AI founder simulation that won Best Innovation Lab at YAIS IV.",
+    text: "I lead technology for YAIS V. I launched the site and built ticketing, from registration through check-in. At YAIS IV, I co-led an AI founder simulation that won Best Innovation Lab.",
   },
   {
     org: "Goldman Sachs",
@@ -170,24 +182,66 @@ export const leadership = [
     org: "Yale Computer Society",
     role: "Software Developer · Catalyst Mentor",
     dates: "Sep 2025 → Now",
-    text: "Contribute to the Yale Meals app, and mentored 5 students from their first React project to a deployed build.",
+    text: "I contribute to Yale Meals and mentored five students from their first React project through deployment.",
   },
 ];
 
 // category: ai | product | robotics | game
-// Case-study projects first; the rest are listed strongest first within each year ("More projects" keeps this order).
+// The index distinguishes prototypes and research from applications in use.
+// A case study needs an identifiable role, an engineering decision, and evidence.
 export const projects = [
   {
+    title: "Komet",
+    stage: "In development",
+    year: 2026,
+    category: "product",
+    description: "I worked on the native iOS and Android versions of a Yale dating app. I connected the phone’s photo picker to the existing crop tool and tested the app in the iOS Simulator and Android emulator.",
+    tags: ["Capacitor", "JavaScript", "iOS", "Android"],
+  },
+  {
+    title: "Plan-It",
+    stage: "Course project",
+    year: 2026,
+    category: "product",
+    description: "I built a group trip planner for Yale ENAS 3110. Friends suggest activities and vote, then the app drafts a daily itinerary. Organizers can review suggestions and adjust the schedule on a map and calendar.",
+    tags: ["Next.js", "Supabase", "Claude"],
+  },
+  {
+    title: "Classmate",
+    stage: "Course project",
+    year: 2026,
+    category: "product",
+    description: "For our software engineering team project at Yale, I wrote the Canvas calendar importer and built the weekly schedule, including conflict markers. The planning assistant proposes changes and applies them to Classmate only after the student approves.",
+    tags: ["Next.js", "TypeScript", "PostgreSQL", "iCalendar", "Vitest"],
+  },
+  {
+    title: "Adventure Worlds",
+    stage: "Product contribution",
+    year: 2026,
+    category: "product",
+    description: "I worked on a family storytelling app that turns toys into narrated adventures. I synced text highlights to the narration, built a box customization and order review flow, and tested both checkout paths in Stripe’s sandbox.",
+    tags: ["Next.js", "Supabase", "Stripe", "Audio"],
+  },
+  {
+    title: "Mine",
+    stage: "Prototype",
+    year: 2026,
+    category: "ai",
+    description: "I prototyped a search tool for two synthetic patient charts. The agent returns a quote for each finding. The server checks the quotation against the original text and sends mismatches back for correction.",
+    tags: ["TypeScript", "Next.js", "Claude", "Retrieval"],
+  },
+  {
     title: "Better Office Hours",
+    stage: "Hackathon winner",
     slug: "better-office-hours",
     year: 2026,
     cover: { replica: "OfficeHours", note: "The hosted app is only switched on for demos, so this copy plays example lessons through the same interface.", scene: "board", host: "better office hours · voice session" },
     case: cases["better-office-hours"],
-    featured: 6,
+    featured: 3,
     category: "ai",
     award: "1st place · YaleAI x SpaceXAI Cursor Build Challenge",
     description:
-      "A real-time voice tutor that talks students through concepts and problems while drawing diagrams and equations on a live whiteboard or highlighting their uploaded notes. It gives hints, not answers.",
+      "A voice tutor that walks through problems by drawing diagrams, writing equations and marking up uploaded notes. In our winning prototype, I worked on what students see and hear, including what happens when they interrupt.",
     highlights: [
       "Custom SVG whiteboard engine with local LaTeX rendering and keyframe animations timed to the agent's speech.",
       "Voice loop with on-device speech detection, ElevenLabs transcription and speech, and interruption-safe turn-taking.",
@@ -197,18 +251,18 @@ export const projects = [
   },
   {
     title: "Intentionality",
+    stage: "Live app",
     slug: "intentionality",
     year: 2025,
     cover: { replica: "Intentionality", note: "Users' accounts are private, so this copy of the logged-in app runs on sample data. The live site is linked above.", img: "/work/intentionality.jpg", alt: "Intentionality landing page", host: "intentionality.io · command center" },
     case: cases["intentionality"],
-    featured: 8,
     category: "ai",
     metric: "300+ users",
     description:
-      "A gamified productivity platform for students: quests, XP, streaks, focus sessions, and friend accountability, with an AI planner grounded in your calendar and coursework.",
+      "I built a study app where students turn coursework into quests, earn XP in focus sessions and track streaks with friends. The planner works from their actual courses and calendar.",
     highlights: [
-      "AI planner with failover across two LLM providers.",
-      "Syncs with Google Calendar and Canvas; row-level security on every table.",
+      "When an AI provider reaches its quota, the planner can switch to a second provider.",
+      "The app syncs with Canvas and Google Calendar. Each database table enforces its own access rules.",
     ],
     tags: ["Next.js", "TypeScript", "Supabase", "LLMs"],
     live: "https://intentionality.io",
@@ -217,52 +271,55 @@ export const projects = [
   },
   {
     title: "Cloud Coding Agent",
+    stage: "Experiment",
     slug: "cloud-coding-agent",
     year: 2026,
     cover: { replica: "CloudAgent", note: "The real app sits behind a login and makes paid model calls, so this copy plays example tasks through the same interface.", scene: "agent", host: "cloud-coding-agent" },
     case: cases["cloud-coding-agent"],
-    featured: 7,
     category: "ai",
     description:
-      "A coding agent in a cloud sandbox that never grades its own homework. It writes a definition of done, builds, then a second agent with fresh context and read-only access tests the running app and shows evidence for every check.",
+      "I split coding and verification between two agents. One works in a cloud sandbox. The other opens the app with read-only tools and tries to reproduce the requested behavior.",
     highlights: [
-      "Screenshots and verdicts are captured and computed by the harness, never by the model.",
-      "Built an eval that grades the verifier with ground-truth probes and repeated trials. Its first run caught a real false pass, which I fixed mechanically.",
+      "The test runner captures browser screenshots and computes the verdict for each check.",
+      "I compared the verdicts against independent HTTP requests. The first run uncovered a cached page that made an offline app look healthy.",
     ],
     tags: ["TypeScript", "Agents", "Evals", "Sandboxes"],
   },
   {
     title: "BENMP Partner Platform",
+    stage: "In use",
     slug: "benmp-partner-platform",
     year: 2026,
-    cover: { replica: "PartnerImport", note: "The real platform holds 17,000+ people's records and phone numbers, so this copy of its interface runs on sample data.", scene: "hubs", host: "benmp partners · hub workspace" },
+    cover: { replica: "PartnerImport", note: "Try importing a spreadsheet and correcting flagged rows. The example records are fictional.", scene: "hubs", host: "benmp partners · hub workspace" },
     case: cases["benmp-partner-platform"],
-    featured: 3,
+    featured: 6,
     category: "product",
     metric: "17,000+ partners · 110+ hubs",
     description:
-      "The partner management system for an international organization. Hub admins upload spreadsheets through a validating import wizard; the office reconciles giving and messages partners from one console.",
+      "I co-built a platform for an international organization with more than 17,000 partner records. Regional admins upload spreadsheets and fix errors before the office reconciles payments.",
     highlights: [
-      "Excel/CSV import wizard with identical client and server validation and per-country phone parsing.",
-      "Bank and mobile money statement reconciliation, and a read-only AI assistant that only explains numbers the code computed.",
+      "The Excel and CSV importer reads phone numbers in the context of the country that submitted the file.",
+      "The office can reconcile bank and mobile money statements. A read-only assistant explains the totals calculated by the application.",
     ],
     tags: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
   },
   {
     title: "Mars Rover Autonomy",
+    stage: "Simulation",
     slug: "mars-rover-autonomy",
     year: 2026,
     cover: { video: "/videos/rover/sim-lab.mp4", img: "/videos/rover/sim-lab.jpg", alt: "Rover Sim Lab replaying a full simulated drive: the planner map fills in as the rover explores, beside the synced 3D view and telemetry", host: "rover sim lab · across the yard (simulation)", note: "A full simulated drive in Rover Sim Lab, which I built: the planner's map fills in as the rover explores, next to the synced 3D view and telemetry. Six minutes of driving at 12x speed." },
     case: cases["mars-rover-autonomy"],
-    featured: 4,
+    featured: 1,
     category: "robotics",
     metric: "URC 2027 · Autonomy Lead",
     description:
-      "Autonomy for Yale's Mars rover: planning, driving and mission code in ROS 2, and a MuJoCo simulator that runs that same code on survey data of the real competition site. 1,807 of 1,811 routes arrived across the site, and long-route planning took the hardest fair mission from 1 of 3 to 3 of 3.",
+      "I lead autonomy for Yale’s Mars rover. I built the planner, driving controls and mission runner in ROS 2, plus a MuJoCo simulator that runs the same code on surveyed competition terrain. The rover completed 2,066 of 2,129 simulated routes.",
     tags: ["ROS 2", "Python", "MuJoCo", "Path planning", "Simulation"],
   },
   {
     title: "TicketDodge",
+    stage: "Hackathon project",
     slug: "ticketdodge",
     year: 2026,
     cover: { img: "/work/ticketdodge.jpg", alt: "TicketDodge map showing ticket risk near Broadway" },
@@ -270,7 +327,7 @@ export const projects = [
 
     category: "product",
     award: "Best Use of Cursor · Ramp Builders Cup",
-    description: "A map that scores parking-ticket risk street by street from NYC Open Data, for as long as you plan to park.",
+    description: "I mapped ticket patterns on eight streets near the Flatiron District. A driver can compare streets using the starting hour and the planned length of a stay.",
     tags: ["Next.js", "TypeScript", "Leaflet", "Open data"],
     live: "https://ticketdodge.vercel.app",
     preview: true,
@@ -278,11 +335,12 @@ export const projects = [
   },
   {
     title: "Ember Run",
+    stage: "Playable prototype",
     slug: "ember-run",
     year: 2026,
-    cover: { img: "/work/emberrun.jpg", alt: "Ember Run character select screen" },
+    cover: { video: "/videos/ember.mp4", img: "/work/emberrun.jpg", host: "Ember Run · Chapter one", note: "Use the arrow keys to move, Space to jump and Shift to dash. Chain moves to build speed.", alt: "A courier jumping across the rooftops in Ember Run" },
     case: cases["ember-run"],
-
+    featured: 4,
     category: "game",
     description:
       "A 2D anime parkour game about flow and momentum. Six characters with distinct kits, three chapters, boss fights, and music synthesized in code.",
@@ -292,11 +350,13 @@ export const projects = [
   },
   {
     title: "YMAU Registration and Review Desk",
+    stage: "In use",
     slug: "ymau-registration-desk",
     year: 2026,
     cover: { replica: "RegistrationDesk", note: "The real desk holds delegates' personal data, so this copy of it runs on sample data.", img: "/work/ymau.jpg", alt: "Yale Model African Union VI homepage", host: "secretariat desk · yalemodelau.org" },
     case: cases["ymau-registration-desk"],
-    featured: 1,
+    featured: 2,
+    metric: "6,000+ delegates",
     category: "product",
     description:
       "Conference site, Stripe registration, and a blind-review desk for delegate applications and financial aid. 6,000+ delegates and 171 delegations signed up for YMAU VI so far.",
@@ -306,6 +366,7 @@ export const projects = [
   },
   {
     title: "Crazyflie Drone Swarm",
+    stage: "Simulation",
     slug: "drone-swarm",
     year: 2026,
     cover: { video: "/videos/drone/what-it-knows.mp4", img: "/videos/drone/what-it-knows.jpg", alt: "A simulated drone with four narrow sensor beams crossing an obstacle field, beside its own fading memory of what it has seen", host: "sim lab · four beams and a fading memory (simulation)", note: "What the drone works with: four narrow beams, a memory of recent hits and empty squares that fades, and a position estimate (red dashes) that drifts away from where it really is." },
@@ -314,36 +375,46 @@ export const projects = [
     category: "robotics",
     metric: "O'Hern Lab · Yale",
     description:
-      "Reinforcement learning for an O'Hern Lab Crazyflie swarm. A drone with four narrow distance sensors and a drifting position reaches its goal in 94.9% of 10,000 unseen worlds, vs 87.2% for a classic planner with the same sensors, in a JAX simulator I made 1,600x faster.",
+      "I build simulated navigation tests for Crazyflie drones at Yale’s O’Hern Lab. On 10,000 unseen courses, my four-sensor policy reached the goal 94.9% of the time with a known position and 82.8% with position drift. In a separate lidar experiment, a brake cut crashes from 276 to 14 per 1,920 simulated flights.",
     tags: ["Python", "JAX", "MuJoCo", "Reinforcement learning", "Crazyflie"],
   },
   {
     title: "Eli",
+    slug: "eli",
+    stage: "Hackathon prototype",
+    cover: {
+      replica: "EliBoard",
+      fluid: true,
+      host: "Eli · sample campus board",
+      note: "Switch between the original announcements and the board, then select a pin to see its source. This illustration uses fictional events and runs entirely in your browser.",
+    },
+    case: cases.eli,
     year: 2026,
     category: "ai",
     award: "1st place · Yale Computer Society x SpaceX Super Intelligence Grokathon",
     description:
-      "An agent for Yale campus life, built in under 3 hours, that won the Grokathon out of 150+ students and was covered by the Yale Daily News. It reads club emails, the events calendar and every dining hall menu, then keeps a live 3D map of campus showing tonight's events, free food, open dining halls and closing deadlines. Every card links back to its source.",
-    tags: ["Next.js", "TypeScript", "Grok", "Agents", "MapLibre"],
+      "I built Eli to answer questions like “What’s happening on campus tonight?” It combines club announcements, Yale’s event calendar and dining menus on a 3D map. Students can open an event to check where the information came from.",
+    tags: ["Next.js", "TypeScript", "Grok", "Agents", "MapLibre", "SQLite"],
     code: "https://github.com/Alienware2000/Eli",
     press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" },
   },
   {
     title: "Ocura",
+    stage: "Hackathon prototype",
     year: 2026,
     category: "ai",
     award: "2nd place · Google x Yale SOM Build with AI Hackathon",
     description:
-      "Smart glasses software for people who are blind or have low vision: a voice-in, voice-out assistant that describes the scene and can keep looking for an object in the background. I built the vision adapter, streaming speech, and the background search that can interrupt itself and resume.",
+      "A voice assistant for smart glasses that describes a scene to people who are blind or have low vision. I connected the vision model, streamed speech and built a background search that can pause for a question and resume looking for an object.",
     tags: ["Python", "Gemini", "Streaming TTS", "Voice AI"],
   },
   {
     title: "YAIS Platform",
+    stage: "Live site",
     slug: "yais-platform",
     year: 2026,
     cover: { img: "/work/yais.jpg", alt: "Yale Africa Innovation Symposium homepage", host: "yaleafricainnovation.org" },
     case: cases["yais-platform"],
-    featured: 2,
     category: "product",
     metric: "Ticket sales live",
     description:
@@ -353,6 +424,7 @@ export const projects = [
   },
   {
     title: "Press Archive",
+    stage: "Prototype",
     year: 2026,
     category: "ai",
     description:
@@ -361,6 +433,7 @@ export const projects = [
   },
   {
     title: "Northline",
+    stage: "Fellowship project",
     year: 2026,
     category: "product",
     description:
@@ -369,24 +442,59 @@ export const projects = [
     code: "https://github.com/Goldman-Sachs-Emerging-Leaders-Group2/Goldman-Emerging-Leaders-Group2",
   },
   {
+    title: "Seto Lab website",
+    stage: "Prototype",
+    year: 2026,
+    category: "product",
+    description: "I explored nine designs for a Yale research lab’s website, including a rotatable globe for field sites and satellite imagery that readers can compare across years.",
+    tags: ["JavaScript", "CSS", "Data visualization"],
+  },
+  {
+    title: "Roll Call",
+    stage: "Local tool",
+    year: 2026,
+    category: "ai",
+    description: "I compared four speech APIs on the same recording. In Roll Call, you can select a stretch of the waveform and score two things separately. Did the service identify the speaker? Did it get the words right?",
+    tags: ["Python", "FastAPI", "FFmpeg", "Diarization"],
+  },
+  {
+    title: "Resonance",
+    stage: "Prototype",
+    year: 2026,
+    category: "product",
+    description: "A music recognition prototype that records a short clip in the browser and sends it to a song identification service.",
+    tags: ["TypeScript", "Web Audio", "React"],
+  },
+  {
     title: "African Allied Health Network",
+    stage: "Private app",
     year: 2026,
     category: "product",
     description:
-      "A private networking platform for an allied healthcare summit community: profiles, a searchable directory, connections, and realtime messaging. Installable as a phone app.",
+      "A private directory for an allied health summit. Members can find each other, connect and send messages in real time. They can install the site on a phone.",
     tags: ["Next.js", "Supabase", "PWA"],
   },
   {
+    title: "APO Skincare",
+    stage: "Storefront",
+    year: 2026,
+    category: "product",
+    description: "I worked on the storefront and connected two product sizes to Stripe checkout. I also prepared the site for Vercel, including clean URLs and image sizing.",
+    tags: ["JavaScript", "Stripe", "Vercel"],
+  },
+  {
     title: "HJC Portal",
+    stage: "Conference tool",
     year: 2026,
     category: "product",
     description:
-      "A conference logistics portal that replaced spreadsheets: access-code login, three roles, itineraries, an audit log, and PDF/CSV export.",
+      "A conference logistics portal that replaced spreadsheets. Staff sign in with an access code, manage itineraries across three roles and export records as PDFs or CSVs. An audit log tracks changes.",
     tags: ["Next.js", "Supabase"],
     code: "https://github.com/Alienware2000/HJC-Portal",
   },
   {
     title: "YArt Match",
+    stage: "Team project",
     year: 2026,
     category: "product",
     description: "A swipe-and-match app over the Yale Art Gallery collection. I built the profile page and stats API, the era chart, and a frontend redesign.",
@@ -394,6 +502,7 @@ export const projects = [
   },
   {
     title: "Biomedical Research Agent",
+    stage: "CLI tool",
     year: 2026,
     category: "ai",
     description: "A command-line research agent that answers biomedical questions with tools over PubMed, OpenAlex, UniProt, and the Protein Data Bank.",
@@ -402,23 +511,34 @@ export const projects = [
   },
   {
     title: "CircleBack",
+    stage: "Prototype",
     year: 2026,
     category: "ai",
-    description: "A voice-first networking CRM: talk about who you met, and it builds a 3D knowledge graph of your network.",
+    description: "Describe someone you just met and CircleBack adds them to a 3D graph of your contacts.",
     tags: ["Next.js", "FastAPI", "MongoDB", "ElevenLabs"],
     code: "https://github.com/Alienware2000/CircleBack",
   },
   {
+    title: "Castle Generator",
+    stage: "Experiment",
+    year: 2026,
+    category: "game",
+    description: "A Python experiment that generates a Minecraft data pack for building a moated castle. It places the walls and floors before the ladders and lanterns that depend on them.",
+    tags: ["Python", "Procedural generation", "Minecraft"],
+  },
+  {
     title: "YMAU Delegate Training Platform",
+    stage: "In use",
     year: 2026,
     category: "product",
     description:
-      "Video training platform for 335+ delegates, with watch-time tracking that merges watched segments so skipping ahead does not count, quizzes, and QR-verifiable certificates.",
+      "A video course for 335+ delegates, with quizzes and QR-verifiable certificates. The player merges watched intervals so skipping to the end won’t mark a video complete.",
     tags: ["Next.js", "Firebase", "TypeScript"],
     code: "https://github.com/dennisephraim/ymau-training-platform",
   },
   {
     title: "EESA Feast 2026",
+    stage: "Event site",
     year: 2025,
     category: "product",
     description: "The website for a national student conference, with patterns drawn in SVG from woven textile designs.",
@@ -427,22 +547,25 @@ export const projects = [
   },
   {
     title: "Game Agents",
+    stage: "Experiment",
     year: 2025,
     category: "ai",
-    description: "Agent loops built from scratch, no frameworks: custom grid worlds, a tool interface, a planner, and an MCP server so any client can play.",
+    description: "I wrote a planner and a set of grid worlds in Python. An MCP server lets a client inspect the world, choose a move and see the result.",
     tags: ["Python", "Agents", "MCP"],
     code: "https://github.com/Alienware2000/game-agents",
   },
   {
     title: "ExoSense",
+    stage: "Lab research",
     year: 2025,
     category: "robotics",
-    description: "Multi-sensor firmware for calibrating an upper-body soft exosuit: four IMUs, capacitive sensing, and joint-angle estimation on a Feather nRF52840.",
+    description: "I wrote firmware to calibrate an upper-body soft exosuit. A Feather nRF52840 reads four inertial sensors and capacitive touch signals to estimate joint angles.",
     tags: ["C++", "Embedded", "IMUs"],
     code: "https://github.com/Alienware2000/FaboIMUrig",
   },
   {
     title: "Academic Matcher",
+    stage: "Prototype",
     year: 2025,
     category: "ai",
     description: "A retrieval tool that matches students to research labs based on what professors actually work on.",
@@ -451,6 +574,7 @@ export const projects = [
   },
   {
     title: "Journal.ai",
+    stage: "Prototype",
     year: 2025,
     category: "ai",
     description: "Voice and written journaling that transcribes entries and turns them into cleaner writing, summaries, and reflections.",
@@ -459,24 +583,18 @@ export const projects = [
   },
   {
     title: "Imitation Learning Agents",
+    stage: "Research",
     year: 2023,
     category: "robotics",
-    description: "High school research on teaching simulated agents by imitation instead of slow trial-and-error reinforcement learning. Took it to ISEF.",
+    description: "In high school, I studied how simulated agents learn by imitating demonstrations. I took the project to ISEF.",
     tags: ["Python", "Deep learning", "Simulation"],
   },
 ];
 
-// "Building now": what I'm working on right now, one line per project (not a changelog).
-// Update the list and `updated` whenever the work changes; agents read `updated` as "current as of".
-export const updated = "2026-11-20";
-export const building = [
-  { tag: "Drone swarm", slug: "drone-swarm", text: "Training the drone in building floors with walls, rooms and doorways, where lidar now corrects its drift; then a first flight on a real Crazyflie." },
-  { tag: "YAIS", slug: "yais-platform", text: "Ticket sales for YAIS V are open: keeping registration, payments and receipts steady through Early Bird." },
-  { tag: "YMAU", slug: "ymau-registration-desk", text: "Running the YMAU VI registration platform as 6,000+ delegates sign up: payments, financial aid review, and keeping the database fast under load." },
-  { tag: "Mars Rover", slug: "mars-rover-autonomy", text: "A fixed benchmark of 36 fair missions on 12 hills of the competition site, half held out, then the rover's first drive under its own code." },
-  { tag: "BENMP", slug: "benmp-partner-platform", text: "Keeping the partner data trustworthy: reconciled every live record against the 26,000-record archive after admins questioned the count." },
-  { tag: "muSim", org: "Saxena Lab", text: "Generalizing the lab's reinforcement-learning controllers for musculoskeletal models to new bodies, and making the code modular and faster to train." },
-];
+// Add a dated progress note with npm run note. The website and its
+// machine-readable versions share the same ordering and review date.
+export const updated = updates[0].date;
+export const building = currentProgress(updates);
 
 export const categories = [
   { id: "all", label: "All" },
@@ -488,9 +606,9 @@ export const categories = [
 
 // tier: gold = competition wins, silver = fellowships and selections
 export const achievements = [
-  { tier: "gold", title: "1st Place", event: "Yale Computer Society x SpaceX Super Intelligence Grokathon", year: "2026", detail: "Eli · out of 150+ students", press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" } },
-  { tier: "gold", title: "1st Place", event: "YaleAI x SpaceXAI Cursor Build Challenge", year: "2026", detail: "Better Office Hours" },
-  { tier: "gold", title: "Best Use of Cursor", event: "Ramp Builders Cup", year: "2026", detail: "TicketDodge" },
+  { tier: "gold", title: "1st Place", event: "Yale Computer Society x SpaceX Super Intelligence Grokathon", year: "2026", caseSlug: "eli", detail: "Eli · out of 150+ students", press: { name: "Yale Daily News", url: "https://yaledailynews.com/articles/yale-computer-society-brings-spacex-sponsored-ai-hackathon-to-coders" } },
+  { tier: "gold", title: "1st Place", event: "YaleAI x SpaceXAI Cursor Build Challenge", year: "2026", caseSlug: "better-office-hours", detail: "Better Office Hours" },
+  { tier: "gold", title: "Best Use of Cursor", event: "Ramp Builders Cup", year: "2026", caseSlug: "ticketdodge", detail: "TicketDodge" },
   { tier: "gold", title: "2nd Place", event: "Google x Yale SOM Build with AI Hackathon", year: "2026", detail: "Ocura" },
   { tier: "gold", title: "Best Innovation Lab", event: "Yale Africa Innovation Symposium IV", year: "2026", detail: "Tech & AI Lab" },
   { tier: "silver", title: "Catapult Fellow", event: "Prometheus X", year: "2026", detail: "$5,000 grant" },
@@ -519,18 +637,19 @@ export const education = [
 ];
 
 export const about = [
-  "I learn by building. Most of what I know about software and AI comes from shipping things: startup internships, platforms for organizations I care about, and hackathon projects built in a weekend.",
-  "I care about tools that are useful and honest, like a voice tutor that teaches instead of handing out answers, or an AI assistant that only explains numbers the code already computed.",
-  "Outside of work I play a lot of video games, which is why this site looks the way it does, and why I'm making one of my own.",
+  "I study electrical engineering and computer science at Yale, where I lead autonomy for our Mars rover team. I’ve also built tools for researchers, students, and the people who run conferences.",
+  "Big Hero 6 and Iron Man helped get me into engineering. I love that moment when something you sketched starts moving on its own.",
+  "I like watching what happens after a test passes. In one simulation, my drone reached the goal by flying around the entire obstacle course. A coding agent I built once approved a web app after I’d turned off its server. In both cases, I had to rethink what I was measuring.",
+  "I love video games, especially the mechanics behind them. Building Ember Run gave me an excuse to figure out how to race a ghost of my best run.",
 ];
 
-// Order here drives the nav and the 1 to 6 keyboard shortcuts
-// `primary` items stay in the nav on small screens; the rest appear from laptop width up
+// Order here drives the nav and the 1 to 7 keyboard shortcuts
+// The desktop header shows primary links. Phones keep Work and Experience on the bar.
 export const SECTIONS = [
   { id: "work", label: "Work", primary: true },
-  { id: "now", label: "Now" },
   { id: "experience", label: "Experience", primary: true },
-  { id: "projects", label: "Projects", primary: true },
+  { id: "now", label: "Drawing board", primary: true },
+  { id: "projects", label: "Index", primary: true },
   { id: "leadership", label: "Leadership" },
   { id: "awards", label: "Awards" },
   { id: "skills", label: "About", primary: true },

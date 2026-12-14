@@ -1,0 +1,230 @@
+export default {
+  oneLiner:
+    "I lead autonomy for Yale’s Mars rover. I write the navigation software and built a simulator that lets the team test it on surveyed competition terrain while the chassis takes shape.",
+  scope: "Autonomy Lead · Yale Mars Rover Team · Sep 2026 to present · 70+ merged pull requests",
+  results: [
+    {
+      value: "1 → 16",
+      label: "passes in 20 slow-speed crater tests after changing how the camera votes",
+    },
+    {
+      value: "2,066 / 2,129",
+      label: "simulated routes completed across 225 terrain tiles",
+    },
+    {
+      value: "79 / 80",
+      label: "hard tests passed with the camera mount the team adopted",
+    },
+  ],
+  ongoing: true,
+  sections: [
+    {
+      id: "challenge",
+      nav: "Engineering note",
+      title: "Why did slowing down make the rover worse?",
+      body: [
+        "At 0.3 m/s the rover got boxed in on 19 of 20 simulated drives around a crater wall. A slower rover had more time to look at the ground. Somehow that made it see more walls.",
+        "I started logging where the planner changed its mind. In the replay, a stretch of open ground would slowly close up. The camera was looking at it twice a second, and my planner treated every frame as an independent vote. At 0.3 m/s that gave a patch of ground about 2.7 times as many votes as it got at 0.8 m/s.",
+        "The noise at the edge of the camera’s view kept landing in the same place. I’d accidentally made the map depend on how fast the rover was driving.",
+      ],
+    },
+    {
+      id: "solution",
+      nav: "The camera fix",
+      title: "One vote per viewpoint",
+      body: [
+        "I now remember where the rover was when it last voted on each cell. Another observation can count once the rover has moved at least 40 cm or turned 15 degrees. A new angle can confirm an obstacle or clear a bad reading.",
+        "I compared both versions on the same 20 random seeds per course. At the slower speed, the change took the crater drive from one pass to 16. I also reran the faster setting. The cross-yard score improved, but the crater score slipped from 15 to 13. I had fixed a speed-dependent bias. I still needed to understand the courses themselves.",
+      ],
+      kicker: "December 6, 2026",
+      table: {
+        caption: "Passes in 20 simulated runs per course and speed",
+        columns: ["Course", "Every frame", "New viewpoints"],
+        rows: [
+          ["Crater wall, 0.3 m/s", "1 / 20", "16 / 20"],
+          ["Cross yard, 0.3 m/s", "3 / 20", "13 / 20"],
+          ["Crater wall, 0.8 m/s", "15 / 20", "13 / 20"],
+          ["Cross yard, 0.8 m/s", "10 / 20", "14 / 20"],
+        ],
+      },
+    },
+    {
+      id: "architecture",
+      nav: "Architecture",
+      title: "Getting from a GPS goal to a stop",
+      body: [
+        "I use the same ROS 2 navigation code in simulation that we plan to run on the rover. The mission runner chooses a goal. A planner finds a route through traversable ground, and the follower steers until the camera can guide the final approach.",
+      ],
+      blueprint: {
+        ownership:
+          "I built the simulator and the software that chooses a route, follows it and handles the final approach. Teammates provide terrain mapping, localization and chassis control.",
+        caption:
+          "The simulator publishes sensor readings over ROS 2. That lets the team test how our separate pieces work together before the chassis is ready.",
+        trace: "Follow a mission",
+        grid: ["sim map .", "mission plan follow", ". chassis approach"],
+        narrow: ["sim map", "mission plan", "approach follow", "chassis ."],
+        nodes: [
+          {
+            id: "sim",
+            label: "Rover simulator",
+            tech: "MuJoCo",
+            mine: true,
+            detail:
+              "I model suspension and swerve drive on a terrain survey. The simulator publishes GPS, inertial measurements, wheel odometry and stereo images for the ROS 2 stack.",
+          },
+          {
+            id: "map",
+            label: "Terrain mapping",
+            tech: "Depth · slope",
+            detail:
+              "The team’s mapping interface describes the ground. Inside my planner I also keep a local record of camera observations so later views can correct earlier ones.",
+          },
+          {
+            id: "mission",
+            label: "Mission runner",
+            tech: "ROS 2 goals",
+            mine: true,
+            detail:
+              "My coordinator sends the next goal, waits for an outcome and handles cancellations and the trip back to base.",
+          },
+          {
+            id: "plan",
+            label: "Route planner",
+            tech: "A* · clearance",
+            mine: true,
+            detail:
+              "A* weighs grade, ditches and room for the chassis. On large maps I plan a longer route first, then pass intermediate goals to the local planner.",
+          },
+          {
+            id: "follow",
+            label: "Path follower",
+            tech: "Pure pursuit",
+            mine: true,
+            detail:
+              "The controller aims at a point ahead on the path, turning a sequence of map coordinates into steering and speed requests.",
+          },
+          {
+            id: "approach",
+            label: "Final approach",
+            tech: "Camera guidance",
+            mine: true,
+            detail:
+              "Near the target I switch to the camera. Wheel odometry tells me whether the rover has stayed still for two seconds. Small GPS shifts used to restart that timer.",
+          },
+          {
+            id: "chassis",
+            label: "Swerve drive",
+            tech: "Team drivers",
+            detail:
+              "The chassis interface receives drive requests. In simulation the physics model carries them out, so I can compare the actual stop with the estimated one.",
+          },
+        ],
+        edges: [
+          {
+            from: "sim",
+            to: "map",
+            label: "depth",
+          },
+          {
+            from: "map",
+            to: "plan",
+            label: "terrain",
+          },
+          {
+            from: "mission",
+            to: "plan",
+            label: "goal",
+          },
+          {
+            from: "plan",
+            to: "follow",
+            label: "route",
+          },
+          {
+            from: "follow",
+            to: "approach",
+            label: "handoff",
+          },
+          {
+            from: "approach",
+            to: "chassis",
+            label: "drive",
+          },
+        ],
+      },
+    },
+    {
+      id: "fairness",
+      nav: "Scoring a drive",
+      title: "Some of my tests asked for the impossible",
+      body: [
+        "The rover has to cross uneven ground and stop within a meter of a post. To judge a drive, I built a referee that can see the simulated rover’s true position. The driving software has to work from its sensors.",
+        "In a survey sweep, the rover reached 2,066 of 2,129 goals. When I inspected the misses, I found a disagreement about the rover’s width. The course generator allowed one cell of clearance. The planner required two. Some routes passed through gaps the rover was designed to refuse.",
+        "I checked every route again using the rover’s clearance rule on the true terrain. Of the 1,811 routes that check found passable, the rover finished 1,807. That’s a subset of the original sweep. The check is conservative enough that the rover also finished 259 routes it excluded.",
+        "I measured camera errors across 331 saved drives. For each test mission I scattered those errors over the true terrain 200 times and checked whether a route remained open. The crater route survived only 62% of those trials. That makes it a useful camera stress test and a poor way to compare two planners.",
+      ],
+    },
+    {
+      id: "footage",
+      nav: "Simulation footage",
+      title: "What a run looks like",
+      body: [],
+      media: [
+        {
+          video: "/videos/rover/crater-wall.mp4",
+          poster: "/videos/rover/crater-wall.jpg",
+          caption:
+            "At 10× speed, watch the rover plan around the crater wall in blue and drive the yellow path to the green goal. This scene uses Marsyard 2022 terrain from the open-source LeoRover simulator (MIT).",
+          title: "A detour around the crater",
+        },
+        {
+          img: "/videos/rover/plan-mission.jpg",
+          alt: "Sim Lab Plan screen showing a two-target mission on survey data of the competition site, with steep ground shaded red",
+          caption:
+            "I used the site survey to design a mission that follows competition rules. Red marks slopes that are too steep. The map also shows where the rover loses radio contact.",
+          title: "Planning a two-post mission",
+        },
+        {
+          img: "/videos/rover/site-mission-pass.jpg",
+          alt: "Sim Lab result for a passing two-target mission, stopping 0.82 m and 0.87 m from the posts",
+          caption: "The simulator measured where the rover stopped, 0.82 m and 0.87 m from the two posts.",
+          title: "Measuring the final stop",
+        },
+        {
+          img: "/videos/rover/site-coverage.jpg",
+          alt: "Grid of 225 tiles over the competition site, nearly all green",
+          caption:
+            "The survey covered 225 tiles. For this view I counted routes with enough clearance for the rover. It reached 1,807 of those 1,811 goals in simulation.",
+          title: "Coverage across 225 tiles",
+        },
+        {
+          img: "/videos/rover/fair-missions.jpg",
+          alt: "Map of 36 test missions on 12 hills of the competition site, half marked for tuning and half held out",
+          caption:
+            "I built a benchmark of 36 fair missions across 12 hills. I reserved six hills for testing so the rover encounters new terrain after tuning. Lines connect each start and goal.",
+          title: "Hills reserved for testing",
+        },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Camera window",
+      title: "A smaller world for the cameras",
+      body: [
+        "A large terrain mesh does two jobs in MuJoCo. It gives the wheels something to drive on and the cameras something to see. I can save rendering work by changing the second job independently.",
+        "On large maps the camera renderer gets a 120 m square of terrain. I move it only when the rover is more than 15 m from its center along either axis. In this drawing, reverse direction just after the square moves. It stays where it is until you cross the threshold again.",
+      ],
+      interactive: "rover",
+      kicker: "December 12, 2026",
+    },
+    {
+      id: "status",
+      nav: "Hardware handoff",
+      title: "One decision has already reached the mechanical team",
+      body: [
+        "I tested 12 camera positions in simulation. The best mount passed 79 of 80 hard tests, up from 60 with the earlier setup. The mechanical team adopted that position.",
+        "The driving results here are all simulated. I’ve set aside six of 12 hills in a 36-mission benchmark for testing after tuning. The next checks are the held-out missions, then camera and navigation tests on the onboard computer when the chassis is ready.",
+      ],
+    },
+  ],
+};

@@ -1,0 +1,240 @@
+/* Reuse the drafting marks for things visitors can inspect or operate. */
+.mast .main-links a {
+  position: relative;
+  white-space: nowrap;
+}
+.main-links a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 5px;
+  background:
+    linear-gradient(currentColor, currentColor) right center/5px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) left center/100% 1px no-repeat;
+  clip-path: inset(0 100% 0 0);
+}
+.main-links a:is(:hover, :focus-visible, [aria-current])::after {
+  clip-path: inset(0);
+}
+.wordmark span {
+  display: inline-block;
+}
+.actions a[aria-label] {
+  position: relative;
+}
+@media (min-width: 800px) and (hover: hover) {
+  .actions a[aria-label]::before {
+    content: attr(aria-label);
+    background: var(--ink);
+    color: white;
+    white-space: nowrap;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 100%;
+    padding: 6px 9px;
+    font: 12px var(--mono);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .actions a[aria-label]:is(:hover, :focus-visible)::before {
+    visibility: visible;
+  }
+}
+.actions a:focus-visible,
+.notebook a:focus-visible {
+  color: var(--accent);
+}
+.actions a.btn:focus-visible {
+  color: #fff;
+}
+.feature-grid .project-cover::after,
+.feature-grid .project-cover::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border: 2px solid var(--accent);
+  z-index: 2;
+  opacity: 0;
+}
+.feature-grid .project-cover::before {
+  left: -8px;
+  top: -11px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.feature-grid .project-cover::after {
+  right: -9px;
+  bottom: -5px;
+  border-left: 0;
+  border-top: 0;
+}
+.feature-grid .feature > a:is(:hover, :focus-visible) .project-cover::before,
+.feature-grid .feature > a:is(:hover, :focus-visible) .project-cover::after {
+  opacity: 1;
+}
+#experience summary:is(:hover, :focus-visible) h3,
+.index-rows summary:focus-visible h3,
+.study-question:focus-visible,
+.updates a:focus-visible {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .main-links a::after {
+    transition: clip-path 0.26s cubic-bezier(0.3, 0.66, 0.15, 1);
+  }
+  .cv,
+  .cv svg,
+  .summary svg,
+  .reading nav button::before,
+  .actions a[aria-label] svg,
+  .notebook a svg,
+  .feature-title svg,
+  .updates h3 svg,
+  .drawing-board figcaption svg,
+  .feature-links svg,
+  .work-more svg,
+  .study-question svg,
+  .reader-bar button:first-child svg,
+  .agent-links a,
+  #experience summary svg,
+  .index-rows summary svg,
+  .robot figcaption button svg,
+  .filters button,
+  .view-switch button,
+  .arch .ownership {
+    transition:
+      transform 0.24s cubic-bezier(0.23, 1.37, 0.44, 1),
+      background 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+  .mast a:is(:hover, :focus-visible) .wordmark span {
+    animation: dot-jump 0.45s steps(6);
+  }
+  .actions a[aria-label]:is(:hover, :focus-visible) svg {
+    transform: translateY(-3px) rotate(-5deg);
+  }
+  .actions a[aria-label]:is(:hover, :focus-visible)::before {
+    animation: tool-label 0.19s 0.21s backwards;
+  }
+  .cv:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px var(--ink);
+  }
+  .cv:hover svg,
+  .summary a:hover svg,
+  .notebook a[data-current] > svg,
+  .feature > a:is(:hover, :focus-visible) .feature-title svg,
+  .drawing-board figcaption a:hover svg,
+  .updates h3 a:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+  .reader-bar button:first-child:hover svg {
+    transform: translateX(-3px);
+  }
+  .feature-links a:first-child:hover svg,
+  .work-more a:hover svg {
+    transform: translateX(4px);
+  }
+  .study-question:hover svg {
+    transform: translate(3px, 3px);
+  }
+  .feature-links .plan-link:is(:hover, :focus-visible) svg {
+    transform: rotate(-24deg);
+  }
+  .feature-grid .project-cover::before,
+  .feature-grid .project-cover::after {
+    transform: scale(0.4);
+    transition:
+      opacity 0.22s,
+      transform 0.22s;
+  }
+  .feature-grid .feature > a:is(:hover, :focus-visible) .project-cover::before,
+  .feature-grid .feature > a:is(:hover, :focus-visible) .project-cover::after {
+    transform: scale(1);
+  }
+  .actions .btn:is(:hover, :focus-visible) svg,
+  .note-actions a:is(:hover, :focus-visible) svg {
+    animation: downbeat 0.53s ease-in-out;
+  }
+  .robot button[aria-label="Replay intro"]:hover svg {
+    transform: rotate(-70deg);
+  }
+  .robot button[aria-controls]:hover svg {
+    transform: rotate(-21deg);
+  }
+  .robot button:active svg,
+  .view-switch button:active svg {
+    transform: scale(0.84);
+  }
+  .callout[data-current] a {
+    animation: locate 0.36s ease-out;
+  }
+  .callout[data-current] path {
+    stroke-dasharray: 320;
+    animation: connect-note 0.25s ease-out;
+  }
+  .filters button:active,
+  .board-head button:active,
+  .brake-select button:active {
+    transform: translateY(1px);
+  }
+  .updates details[open] p,
+  #experience details[open] .job-body,
+  .index-rows details[open] .index-entry {
+    animation: reveal-entry 0.22s cubic-bezier(0.28, 0.74, 0.23, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature a:hover .media-frame,
+  .btn:active {
+    transform: none;
+  }
+}
+@keyframes locate {
+  from {
+    box-shadow: 0 0 0 0 #2869d685;
+  }
+  to {
+    box-shadow: 0 0 0 12px #2869d600;
+  }
+}
+@keyframes connect-note {
+  from {
+    stroke-dashoffset: 320;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dot-jump {
+  42% {
+    transform: translateY(-9px);
+  }
+  78% {
+    transform: translateY(1px);
+  }
+}
+@keyframes tool-label {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+@keyframes downbeat {
+  29% {
+    transform: translateY(5px);
+  }
+  67% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes reveal-entry {
+  from {
+    transform: translateY(-5px);
+    opacity: 0.5;
+  }
+}

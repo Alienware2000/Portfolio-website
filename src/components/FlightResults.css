@@ -1,0 +1,115 @@
+#comparison {
+  container-type: inline-size;
+}
+.flight-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+  row-gap: 12px;
+  margin-top: 25px;
+}
+.flight-label,
+#comparison figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.flight-label {
+  margin-bottom: 9px;
+  font: 15px var(--body);
+}
+.flight-label span {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.flight-grid svg {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight-grid path {
+    transition: opacity 0.16s;
+  }
+}
+#comparison figcaption {
+  margin: 6px 0 8px;
+  min-height: 35px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#comparison figcaption button {
+  color: var(--accent);
+  min-height: 35px;
+  white-space: nowrap;
+}
+#comparison table {
+  width: 100%;
+  font: 16px/1.4 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+#comparison th,
+#comparison td {
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+  padding: 6px;
+}
+#comparison thead th {
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 500;
+}
+#comparison th:first-child {
+  text-align: left;
+}
+#comparison th button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  text-align: left;
+  font-weight: 550;
+  color: var(--accent);
+}
+#comparison th button span {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+#comparison button:hover,
+#comparison button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#comparison tr[data-highlighted="true"] {
+  background: var(--tint);
+}
+#comparison td:last-child {
+  font-weight: 600;
+}
+@container (width < 500px) {
+  .flight-grid {
+    grid-template-columns: 1fr;
+  }
+  #comparison table {
+    font-size: 14px;
+  }
+  #comparison th,
+  #comparison td {
+    padding: 4px 3px;
+  }
+  #comparison th button {
+    gap: 6px;
+  }
+  #comparison figcaption {
+    min-height: 40px;
+  }
+}
+@container (width < 342px) {
+  #comparison table {
+    font-size: 13px;
+  }
+  #comparison th button span {
+    width: 8px;
+    height: 8px;
+  }
+}

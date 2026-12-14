@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import { SECTIONS } from "../data/profile.js";
 
-const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+const KONAMI = [
+  "ArrowUp",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowLeft",
+  "ArrowRight",
+  "b",
+  "a",
+];
 
 /** Number keys jump between sections; the Konami code unlocks a small easter egg. */
 export default function useShortcuts() {
@@ -11,7 +22,14 @@ export default function useShortcuts() {
     let progress = 0;
     let timer;
     const onKey = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.defaultPrevented ||
+        document.documentElement.dataset.overlay === "open"
+      )
+        return;
       const tag = e.target.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 

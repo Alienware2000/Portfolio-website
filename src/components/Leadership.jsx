@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { leadership } from "../data/profile.js";
-import { navigate } from "../lib/route.js";
+import StudyLink from "./StudyLink.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 
 export default function Leadership() {
@@ -18,17 +18,12 @@ export default function Leadership() {
             <div>
               <p className="text-[15px] leading-relaxed text-ink/85">{g.text}</p>
               {g.caseSlug && (
-                <a
-                  href={`/work/${g.caseSlug}`}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey) return;
-                    e.preventDefault();
-                    navigate(`/work/${g.caseSlug}`);
-                  }}
+                <StudyLink
+                  slug={g.caseSlug}
                   className="mt-1 inline-flex min-h-[40px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-ember hover:text-gold"
                 >
                   Case study <ArrowRight size={12} aria-hidden="true" />
-                </a>
+                </StudyLink>
               )}
             </div>
           </li>

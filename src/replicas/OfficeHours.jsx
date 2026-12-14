@@ -152,7 +152,7 @@ export default function OfficeHours({ mode = "cover", playing = true }) {
                 </span>
               )}
             </div>
-            <p className="mt-[0.9em] shrink-0 text-[0.7em] tracking-[0.035em] text-[#78716c]">{status}</p>
+            <p className="mt-[0.9em] shrink-0 text-[0.7em] tracking-[0.035em] text-[#655f59]">{status}</p>
             <Captions turns={f.turns} lesson={s.li} tight={view === "notes"} />
             {view === "notes" && <BoardPaper S={S} t={s.t} small full={full} ink={ink} onExpand={() => setOverride({ view: "board", li: s.li, notes: f.notes })} />}
           </section>
@@ -215,16 +215,16 @@ function Captions({ turns, lesson, tight }) {
   return (
     <div className={`relative flex min-h-0 w-full flex-1 flex-col ${tight ? "mt-[0.6em] min-h-[4.5em]" : "mt-[1em]"}`}>
       <div className="flex shrink-0 justify-end">
-        <span className="px-[0.5em] py-[0.25em] text-[0.62em] text-[#78716c]">Export</span>
+        <span className="px-[0.5em] py-[0.25em] text-[0.62em] text-[#655f59]">Export</span>
       </div>
       <div ref={ref} className="flex min-h-0 flex-1 flex-col gap-[0.8em] overflow-hidden px-[0.35em] pb-[0.5em] pt-[0.2em]">
         {turns.map((turn, i) => (
           <p
             key={`${lesson}-${turn.at}`}
-            className={`boh-cap m-0 shrink-0 text-[0.83em] leading-[1.5] transition-opacity ${turn.role === "tutor" ? "text-[#1c1917]" : "text-[#a8a29e]"}`}
-            style={{ opacity: i < turns.length - 3 ? 0.42 : 1, textWrap: "pretty" }}
+            className={`boh-cap m-0 shrink-0 text-[0.83em] leading-[1.5] transition-opacity ${turn.role === "tutor" ? "text-[#1c1917]" : "text-[#554f48]"}`}
+            style={{ opacity: i < turns.length - 3 ? 0.92 : 1, textWrap: "pretty" }}
           >
-            {turn.role === "student" && <span className="mb-[0.15em] block text-[0.72em] uppercase tracking-[0.09em] text-[#c4beb4]">You</span>}
+            {turn.role === "student" && <span className="mb-[0.15em] block text-[0.72em] uppercase tracking-[0.09em] text-[#584f48]">You</span>}
             {turn.text}
           </p>
         ))}
@@ -248,7 +248,7 @@ function Desk({ S, t, view, full, ink, onView }) {
             <Tab
               key={v}
               {...(full ? { type: "button", onClick: () => onView(v), "aria-pressed": view === v } : {})}
-              className={`rounded-full px-[0.9em] py-[0.45em] text-[0.72em] ${view === v ? "bg-[#fffcf6] text-[#292621] shadow-[0_1px_3px_#30241812]" : "text-[#78716c]"} ${full ? "cursor-pointer" : ""}`}
+              className={`rounded-full px-[0.9em] py-[0.45em] text-[0.72em] ${view === v ? "bg-[#fffcf6] text-[#292621] shadow-[0_1px_3px_#30241812]" : "text-[#655f59]"} ${full ? "cursor-pointer" : ""}`}
             >
               {label}
             </Tab>
@@ -542,7 +542,7 @@ function NotesDesk({ S, t }) {
       style={{ backgroundImage: "radial-gradient(rgba(48,36,24,0.045) 0.7px, transparent 0.7px)", backgroundSize: "3px 3px" }}
     >
       <div className="flex shrink-0 items-center gap-[0.75em] px-[0.25em] pb-[0.5em]">
-        <span className="min-w-0 flex-1 truncate text-[0.72em] tracking-[0.01em] text-[#78716c]">{n.file}</span>
+        <span className="min-w-0 flex-1 truncate text-[0.72em] tracking-[0.01em] text-[#655f59]">{n.file}</span>
         <DeskButton>Remove</DeskButton>
       </div>
       <div className="flex shrink-0 justify-center pb-[0.6em] pt-[0.1em]">

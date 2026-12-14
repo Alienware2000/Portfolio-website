@@ -1,88 +1,343 @@
-import { useState } from "react";
-import { ExternalLink, Github, Newspaper, Play } from "lucide-react";
-import { projects, categories } from "../data/profile.js";
-import SectionHeading from "./SectionHeading.jsx";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ExternalLink, Github, Newspaper, Play, Plus, Search, X } from "lucide-react";
+import { projects, categories, experience, caseStudies, building } from "../data/profile.js";
 import PreviewModal from "./PreviewModal.jsx";
-import { navigate } from "../lib/route.js";
+import StudyLink from "./StudyLink.jsx";
 
-// Everything not featured in Selected work, newest first
-const more = projects.filter((p) => !(p.case && p.featured)).sort((a, b) => (b.year || 0) - (a.year || 0));
-const SHOWN = 8;
+// A shared #notes URL opens the full notebook. Leave that address once
+// the reader chooses a different search, so the link always works again.
+function leaveNotes() {
+  if (location.hash === "#notes") history.replaceState(history.state, "", "#projects");
+}
 
-/** The rest of what I've built: one line each, filterable, short until expanded */
-export default function Archive() {
-  const [cat, setCat] = useState("all");
-  const [all, setAll] = useState(false);
-  const [preview, setPreview] = useState(null);
-  const matching = more.filter((p) => cat === "all" || p.category === cat);
-  const rows = all ? matching : matching.slice(0, SHOWN);
-  const counts = Object.fromEntries(categories.map((c) => [c.id, more.filter((p) => c.id === "all" || p.category === c.id).length]));
+const SHOWN = 6;
+const NOTES = "Engineering notes";
+const glossary = Object.fromEntries(categories.map((c) => [c.id, c.label]));
 
+// A search should find the paragraph or component that explains a term.
+// Keep one result per article and take the reader straight to its best chapter.
+function chapterIndex(project) {
+  const progress = building.find((b) => b.slug === project.slug);
+  return project.case.sections.map((s) => {
+    const passages = [
+      ...s.body,
+      ...(s.blueprint?.nodes || []).map((n) => [n.label, n.tech, n.detail].join(" · ")),
+      ...(s.media || []).map((m) => m.caption),
+      s.comparison?.summary,
+      s.blueprint?.ownership,
+      s.blueprint?.caption,
+      ...(s.id === "status" && progress ? [progress, ...progress.previous].map((e) => e.text) : []),
+    ].filter(Boolean);
+    const table = s.table || s.comparison;
+    const index = [
+      s.title,
+      s.nav,
+      ...passages,
+      table?.caption,
+      table?.columns.join(" "),
+      table?.rows.flat().join(" "),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return { id: s.id, title: s.title, index, passages };
+  });
+}
+
+function showChapter(entry, terms) {
+  if (!entry.chapters || !terms[0]) return entry;
+  // An exact component name should open that part of the drawing, even if
+  // its name occurs earlier in the story.
+  const query = terms.join(" ");
+  const parts = entry.project.case.arch.nodes.filter((n) =>
+    [n.label, ...n.tech.split(" · ")].some((word) => word.toLowerCase() === query),
+  );
+  if (parts.length === 1) {
+    const [node] = parts;
+    return {
+      ...entry,
+      chapter: "architecture",
+      component: node.id,
+      title: node.label,
+      body: [node.detail],
+    };
+  }
+  const score = (text) => terms.filter((t) => text.includes(t)).length;
+  const best = entry.chapters.reduce((a, b) => (score(a.index) >= score(b.index) ? a : b));
+  if (best.id === "challenge") return entry;
+  const matches = best.passages.filter((p) => score(p.toLowerCase()) > 0);
+  return {
+    ...entry,
+    chapter: best.id,
+    title: best.title,
+    body: matches.length ? matches.slice(0, 2) : best.passages.slice(0, 1),
+  };
+}
+const records = [
+  ...[...projects]
+    // Show the recent work outside the featured gallery first.
+    .sort((a, b) => b.year - a.year || Number(!!a.featured) - Number(!!b.featured))
+    .map((p) => ({
+      kind: "Projects",
+      title: p.title,
+      subtitle: `${glossary[p.category]} · ${p.case?.ongoing ? "Ongoing · " : ""}${p.stage}`,
+      tags: p.tags,
+      body: [p.description, ...(p.highlights || [])],
+      year: p.year,
+      project: p,
+    })),
+  ...caseStudies.map((p) => ({
+    kind: NOTES,
+    title: p.case.question,
+    subtitle: p.title,
+    tags: p.tags,
+    body: p.case.hardPart.split("\n"),
+    chapters: chapterIndex(p),
+    year: p.year,
+    project: p,
+  })),
+  ...experience.map((job) => ({
+    kind: "Experience",
+    title: job.org,
+    url: job.url,
+    subtitle: job.role,
+    tags: job.stack,
+    body: [job.context, ...job.bullets],
+    year: job.start.slice(-4),
+    project: caseStudies.find((p) => p.slug === job.caseSlug),
+  })),
+].map((entry) => ({
+  ...entry,
+  index: [
+    entry.title,
+    entry.subtitle,
+    entry.year,
+    ...entry.tags,
+    ...entry.body,
+    ...(entry.chapters || []).map((s) => s.index),
+    entry.project?.award,
+    entry.project?.stage,
+    entry.project?.case?.oneLiner,
+    entry.project?.case?.scope,
+    entry.project?.metric,
+    entry.project?.press?.name,
+  ]
+    .join(" ")
+    .toLowerCase(),
+}));
+
+function Links({ p, preview, note, chapter, component }) {
+  if (!p) return null;
   return (
-    <section id="projects" className="py-16">
-      <SectionHeading id="projects" title="More projects">
-        Hackathon builds, research, and tools, newest first.
-      </SectionHeading>
+    <div className="index-links">
+      {p.case && (
+        <StudyLink slug={p.slug} chapter={chapter || (note ? "challenge" : undefined)} component={component}>
+          {note ? "Read in context" : "Case study"} <ArrowUpRight size={15} />
+        </StudyLink>
+      )}
+      {p.live && (
+        <a href={p.live} target="_blank" rel="noreferrer">
+          Live site <ExternalLink size={14} />
+        </a>
+      )}
+      {p.preview && (
+        <button onClick={() => preview(p)}>
+          {p.category === "game" ? "Play" : "Preview"} <Play size={14} />
+        </button>
+      )}
+      {p.code && (
+        <a href={p.code} target="_blank" rel="noreferrer">
+          Code <Github size={15} />
+        </a>
+      )}
+      {p.press && (
+        <a href={p.press.url} target="_blank" rel="noreferrer">
+          {p.press.name}
+          <Newspaper size={15} />
+        </a>
+      )}
+    </div>
+  );
+}
 
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter by type">
-        {categories
-          .filter((c) => counts[c.id] > 0)
-          .map((c) => (
+export default function Archive() {
+  const input = useRef(null);
+  const [kind, setKind] = useState(() => (location.hash === "#notes" ? NOTES : "All"));
+  const [query, setQuery] = useState("");
+  const [all, setAll] = useState(() => location.hash === "#notes");
+  const [preview, setPreview] = useState(null);
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const matching = records.filter(
+    (record) =>
+      (kind === "All" ||
+        record.kind === kind ||
+        (kind === "Prototypes" &&
+          record.kind === "Projects" &&
+          /prototype|experiment|development/i.test(record.project.stage))) &&
+      terms.every((word) => record.index.includes(word)),
+  );
+  const rows = (all ? matching : matching.slice(0, SHOWN)).map((row) => showChapter(row, terms));
+  function reset() {
+    leaveNotes();
+    setKind("All");
+    setQuery("");
+    setAll(false);
+    input.current.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    function followLink(event) {
+      if (location.hash === "#notes") {
+        setKind(NOTES);
+        setQuery("");
+        setAll(true);
+      } else if (location.hash === "#projects" && event.oldURL.endsWith("#notes")) {
+        setKind("All");
+        setAll(false);
+      }
+    }
+    function onKey(event) {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== "k" ||
+        document.documentElement.dataset.overlay === "open"
+      )
+        return;
+      event.preventDefault();
+      reset();
+      input.current.closest("section").scrollIntoView({ behavior: "instant" });
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("hashchange", followLink);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("hashchange", followLink);
+    };
+  }, []);
+  return (
+    <section id="projects">
+      <div id="notes" className="work-head">
+        <div className="index-title">
+          <h2>Index</h2>
+          <p>
+            {projects.length} projects · {caseStudies.length} engineering notes · {experience.length} roles
+          </p>
+        </div>
+        <div className="index-search">
+          <Search size={18} />
+          <input
+            id="search-index"
+            type="text"
+            ref={input}
+            aria-label="Search projects, skills and notes"
+            placeholder="Search projects, skills and notes"
+            value={query}
+            onChange={(e) => {
+              leaveNotes();
+              setQuery(e.target.value);
+              setAll(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") reset();
+            }}
+          />
+          {query ? (
+            <button aria-label="Clear search" onClick={reset}>
+              <X size={16} />
+            </button>
+          ) : (
+            <kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl "}K</kbd>
+          )}
+        </div>
+      </div>
+      <div className="index-tools">
+        <div className="filters" role="group" aria-label="Browse index">
+          {["All", "Projects", NOTES, "Experience", "Prototypes"].map((tab) => (
             <button
-              key={c.id}
-              type="button"
-              aria-pressed={cat === c.id}
-              onClick={() => setCat(c.id)}
-              className={`btn min-h-[40px] !py-1.5 ${cat === c.id ? "btn-primary" : ""}`}
+              key={tab}
+              aria-pressed={kind === tab}
+              onClick={() => {
+                leaveNotes();
+                setKind(tab);
+                setAll(false);
+              }}
             >
-              {c.label}
-              <span className="opacity-60">{counts[c.id]}</span>
+              {tab}
             </button>
           ))}
+        </div>
+        <span role="status">
+          {matching.length} {matching.length === 1 ? "result" : "results"}
+        </span>
       </div>
-
-      <ul className="border-t border-line">
-        {rows.map((p) => (
-          <li key={p.title} className="grid items-baseline gap-x-6 gap-y-1 border-b border-line py-3.5 sm:grid-cols-[3rem_1fr_auto]">
-            <p className="font-mono text-xs text-mute">{p.year}</p>
-            <div className="min-w-0">
-              <h3 className="inline font-semibold text-ink">
-                {p.case ? (
-                  <a href={`/work/${p.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); navigate(`/work/${p.slug}`); }} className="hover:text-ember">{p.title} <span className="font-mono text-[11px] uppercase tracking-wider text-ember">Case study</span></a>
-                ) : p.title}
-              </h3>
-              {p.award && <span className="ml-3 font-mono text-[11px] uppercase tracking-wider text-gold">{p.award.split(" · ")[0]}</span>}
-              <p className="mt-0.5 text-sm leading-relaxed text-mute sm:line-clamp-2" title={p.description}>
-                {p.description}
-              </p>
+      <div className="index-rows">
+        {rows.map((row) => (
+          <details key={row.kind + (row.kind === NOTES ? row.project.slug : row.title)}>
+            <summary>
+              <span>{row.year}</span>
+              <h3>{row.title}</h3>
+              <span>
+                {row.kind === NOTES ? "Note · " : ""}
+                {row.subtitle}
+              </span>
+              <Plus size={18} />
+            </summary>
+            <div className="index-entry">
+              {row.body.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              {row.project?.award && <p className="text-ember">{row.project.award}</p>}
+              <div className="flex flex-wrap gap-2">
+                {row.tags.map((tag) => (
+                  <button
+                    className="chip"
+                    key={tag}
+                    onClick={() => {
+                      leaveNotes();
+                      setQuery(tag);
+                      setKind("All");
+                      setAll(false);
+                      input.current.focus({ preventScroll: true });
+                      input.current.closest("section").scrollIntoView();
+                    }}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+              {row.url && (
+                <div className="index-links">
+                  <a href={row.url} target="_blank" rel="noreferrer">
+                    Company website <ExternalLink size={14} />
+                  </a>
+                </div>
+              )}
+              <Links
+                p={row.project}
+                note={row.kind === NOTES}
+                chapter={row.chapter}
+                component={row.component}
+                preview={setPreview}
+              />
             </div>
-            <div className="flex items-center gap-1 text-mute sm:justify-end">
-              {p.preview && (
-                <button type="button" onClick={() => setPreview(p)} aria-label={`Try ${p.title} here`} title="Try it here" className="grid h-10 w-10 place-items-center hover:text-ember">
-                  <Play size={15} aria-hidden="true" />
-                </button>
-              )}
-              {p.live && (
-                <a href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} live site`} title="Live site" className="grid h-10 w-10 place-items-center hover:text-ember">
-                  <ExternalLink size={15} aria-hidden="true" />
-                </a>
-              )}
-              {p.press && (
-                <a href={p.press.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} in the ${p.press.name}`} title={p.press.name} className="grid h-10 w-10 place-items-center hover:text-ember">
-                  <Newspaper size={15} aria-hidden="true" />
-                </a>
-              )}
-              {p.code && (
-                <a href={p.code} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} code`} title="Code" className="grid h-10 w-10 place-items-center hover:text-ember">
-                  <Github size={15} aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </li>
+          </details>
         ))}
-      </ul>
+      </div>
+      {!matching.length && (
+        <div className="my-8">
+          No matches.{" "}
+          <button className="text-ember" onClick={reset}>
+            Clear filters
+          </button>
+        </div>
+      )}
       {matching.length > SHOWN && (
-        <button type="button" onClick={() => setAll((x) => !x)} className="btn mt-6 min-h-[40px]">
+        <button
+          className="btn mt-6"
+          onClick={() => {
+            leaveNotes();
+            if (all) input.current.closest("section").scrollIntoView();
+            setAll(!all);
+          }}
+        >
           {all ? "Show fewer" : `Show all ${matching.length}`}
         </button>
       )}

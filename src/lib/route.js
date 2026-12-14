@@ -6,8 +6,12 @@ const listeners = new Set();
 
 export function navigate(path, { replace = false } = {}) {
   if (path === window.location.pathname) return;
-  window.history[replace ? "replaceState" : "pushState"]({ fromSite: !replace }, "", path);
-  listeners.forEach((fn) => fn(path));
+  window.history[replace ? "replaceState" : "pushState"](
+    { fromSite: !replace || (path !== "/" && !!window.history.state?.fromSite) },
+    "",
+    path,
+  );
+  listeners.forEach((fn) => fn(window.location.pathname));
 }
 
 export function usePath() {

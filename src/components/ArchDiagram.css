@@ -1,0 +1,376 @@
+/* The labels are live HTML. Only the connecting wires scale with the SVG. */
+.system-print {
+  display: block;
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+.traces {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.arch-wire {
+  stroke: #3270b4;
+  stroke-width: 1.9;
+  fill: none;
+}
+.traces text {
+  fill: #144780;
+  font: 500 13px var(--mono);
+  paint-order: stroke;
+  stroke: var(--sheet-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.traces .live .arch-wire {
+  stroke: #008171;
+  stroke-width: 3;
+}
+.traces .dim {
+  opacity: 0.26;
+}
+.system-print .part {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55cqw;
+  line-height: 1.18;
+  text-align: center;
+  padding-inline: 0.55cqw;
+  border: 1px solid #7094b9;
+  color: var(--ink);
+  background: #fafdff;
+  box-shadow: 0 2px #92b7d7;
+}
+.system-print .part.own {
+  background: #d9ebff;
+  border-color: #3266b8;
+  box-shadow:
+    inset 3px 0 #3266b8,
+    0 2px #92b7d7;
+}
+.system-print b {
+  font: 600 clamp(12px, 1.89cqw, 16px)/1.1 var(--body);
+  text-wrap: balance;
+}
+.system-print small {
+  font: clamp(10px, 1.43cqw, 12px)/1.2 var(--mono);
+  color: #2a5680;
+}
+.system-print .part.dim {
+  border-color: #afc9e0;
+  background: #f1f7fd;
+  color: #4a647b;
+  box-shadow: none;
+}
+.system-print button.part[aria-pressed="true"],
+.system-print button.part:focus-visible {
+  color: white;
+  background: #124888;
+  box-shadow: 2px 2px #579fd8;
+  border-color: #124888;
+}
+.system-print button[aria-pressed="true"] small,
+.system-print button:focus-visible small {
+  color: #d3f4ff;
+}
+.system-print.vertical .part {
+  gap: 1.2cqw;
+  padding-inline: 1.5cqw;
+}
+.vertical .part b {
+  font-size: clamp(12px, 3.95cqw, 16px);
+}
+.vertical .part small {
+  font-size: clamp(10px, 3.1cqw, 13px);
+}
+.arch .board-head button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #93b5d9;
+}
+.arch .ownership i {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #3266b8;
+  border-left: 3px solid #3266b8;
+  background: #d9ebff;
+}
+.arch .ownership[aria-pressed="true"] {
+  color: white;
+  background: var(--drafting-blue);
+}
+.arch[data-component="mine"] .part.own {
+  border-color: #174da1;
+  background: #c4e2ff;
+  box-shadow:
+    inset 4px 0 #164fa6,
+    0 2px #6b9fce;
+}
+.arch[data-component="mine"] .part.own:focus-visible {
+  background: #124888;
+}
+
+.arch .system-print b {
+  font-size: clamp(13px, 2.05cqw, 18px);
+}
+.arch .system-print small {
+  font-size: clamp(11px, 1.57cqw, 14px);
+  letter-spacing: -0.025em;
+}
+.arch .system-print.vertical b {
+  font-size: clamp(12px, 4.1cqw, 17px);
+}
+.arch .system-print.vertical small {
+  font-size: clamp(11px, 3.25cqw, 14px);
+}
+.arch .traces text {
+  font: 600 15px var(--body);
+}
+.arch .part:hover {
+  border-color: #1248bd;
+}
+.arch .traces .dim {
+  opacity: 0.4;
+}
+.arch .part.dim {
+  color: #53687a;
+}
+.arch .part:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.connections {
+  position: relative;
+  border-top: 1px solid var(--drafting-line);
+  background: #f8fcff;
+  padding: 12px 16px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.connections[data-active="true"] {
+  display: block;
+  padding-block: 18px;
+}
+.connections #part-description p {
+  margin: 0;
+  max-width: 73ch;
+  font:
+    15px/1.56 Inter,
+    sans-serif;
+  color: #284965;
+}
+.component-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  min-height: 30px;
+  padding-right: 158px;
+  margin-bottom: 8px;
+}
+.component-title b {
+  font: 600 19px/1.25 var(--body);
+  color: #0b3b76;
+}
+.component-title span {
+  font: 13px var(--mono);
+  color: #124888;
+}
+.trace-controls,
+.trace-controls [role="group"],
+.trace-controls button {
+  display: flex;
+  align-items: center;
+}
+.trace-controls {
+  gap: 10px;
+  flex: none;
+}
+.connections[data-active="true"] .trace-controls {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+.connections[data-active="true"]:not(:has(.component-title)) p {
+  padding-right: 42px;
+  min-height: 28px;
+}
+.trace-controls button {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #a7c4e3;
+  background: #fff;
+  color: #104580;
+  font: 600 15px var(--body);
+}
+.trace-controls button + button {
+  margin-left: -1px;
+}
+.trace-controls button[aria-disabled="true"] {
+  color: #95aac4;
+  cursor: default;
+}
+.trace-controls button.trace-start {
+  gap: 7px;
+  padding: 0 13px;
+  width: auto;
+}
+.trace-controls button:not([aria-disabled="true"]):hover {
+  background: #e2f2ff;
+  color: var(--accent);
+}
+.trace-controls button:focus-visible {
+  z-index: 1;
+}
+.ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 12px;
+  color: #155293;
+  font: 500 14px/1.44 var(--body);
+}
+.ports svg {
+  display: inline;
+  margin-inline: 6px;
+}
+.ports small {
+  font-size: 13px;
+  color: #345b80;
+}
+.arch figcaption {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 14px;
+}
+@media (max-width: 680px) {
+  .connections {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+  }
+  .connections #part-description p {
+    font-size: 14px;
+  }
+  .component-title {
+    display: grid;
+    gap: 4px;
+    padding-right: 0;
+  }
+  .component-title span {
+    padding-top: 4px;
+    margin-bottom: 14px;
+  }
+  .component-title b {
+    font-size: 18px;
+  }
+  .connections[data-active="true"] .trace-controls {
+    top: 9px;
+    right: 10px;
+  }
+  .connections[data-active="true"] {
+    padding-block: 16px;
+  }
+  .ports {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .arch .board-head button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+/* The Blueprint link previews the very same system in the work gallery. */
+.project-cover {
+  position: relative;
+}
+.project-cover .plan-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3%;
+  overflow: hidden;
+  clip-path: polygon(0 113%, 100% 148%, 100% 100%, 0 100%);
+  box-shadow: 4px 5px #92b7d7;
+}
+.plan-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 clamp(12px, 1.25vw, 17px) var(--body);
+}
+.plan-preview .system-print {
+  width: 94%;
+}
+.plan-preview .part b {
+  font-size: 2.36cqw;
+}
+.plan-preview .part small {
+  font-size: 1.86cqw;
+}
+.plan-preview .traces text {
+  font: 600 17px var(--body);
+}
+@container (max-width: 510px) {
+  .plan-preview .part small {
+    display: none;
+  }
+  .plan-preview .part b {
+    font-size: 2.94cqw;
+  }
+}
+.plan-preview .part.own {
+  box-shadow:
+    inset 2px 0 #3266b8,
+    0 1px #92b7d7;
+}
+.feature:has(.plan-link:focus-visible) .plan-preview {
+  clip-path: polygon(0 -47%, 100% -12%, 100% 100%, 0 100%);
+}
+@media (hover: hover) {
+  .feature:has(.plan-link:hover) .plan-preview {
+    clip-path: polygon(0 -47%, 100% -12%, 100% 100%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-cover .plan-preview {
+    transition: clip-path 0.46s cubic-bezier(0.34, 0.01, 0.17, 1);
+  }
+  .traces .live .arch-wire {
+    stroke-dasharray: 8 5;
+    animation: send-signal 1.2s linear;
+  }
+  .system-print .part,
+  .traces g {
+    transition:
+      color 0.18s,
+      border-color 0.18s,
+      opacity 0.16s,
+      box-shadow 0.18s,
+      background 0.18s;
+  }
+}
+@keyframes send-signal {
+  to {
+    stroke-dashoffset: -65;
+  }
+}

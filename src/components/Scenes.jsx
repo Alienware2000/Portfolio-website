@@ -46,7 +46,7 @@ function AgentScene({ playing }) {
           const fail = i === 2 && t < checkAt(3) + 2;
           return (
             <p key={c} className={`flex gap-2 transition-opacity ${shown ? "opacity-100" : "opacity-0"}`}>
-              <span className={fail ? "text-red-400" : "text-mint"}>{fail ? "✗" : "✓"}</span>
+              <span className={fail ? "text-red-700" : "text-mint"}>{fail ? "✗" : "✓"}</span>
               <span className="text-ink/85">{c}</span>
             </p>
           );
@@ -122,7 +122,7 @@ const ROWS = [
   ["Lilongwe", "0991 *** ***", "fixed"],
   ["Kampala", "+256 77* ******", "ok"],
 ];
-const BADGE = { ok: ["text-mint", "valid"], fixed: ["text-gold", "phone normalized"], flag: ["text-red-400", "needs review"] };
+const BADGE = { ok: ["text-mint", "valid"], fixed: ["text-gold", "phone normalized"], flag: ["text-red-700", "needs review"] };
 
 function HubsScene({ playing }) {
   const t = useTicker(playing, ROWS.length + 4, 600);

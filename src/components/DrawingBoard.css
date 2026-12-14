@@ -1,0 +1,309 @@
+/* The same drafting paper is used in the project reader. */
+.drawing-board,
+.blue-paper {
+  --drafting-blue: #134b8a;
+  --drafting-line: #91b3d8;
+  --sheet-bg: #eff8ff;
+  color: var(--drafting-blue);
+  border: 1px solid var(--drafting-line);
+  background-color: var(--sheet-bg);
+  background-image:
+    linear-gradient(#4486c917 1px, transparent 1px), linear-gradient(90deg, #4486c917 1px, transparent 1px),
+    linear-gradient(#4486c90a 1px, transparent 1px), linear-gradient(90deg, #4486c90a 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    16px 16px,
+    16px 16px;
+  background-position: 50% 50%;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: start;
+}
+.workbench .drawing-board {
+  box-shadow: 4px 5px #c0d7e4;
+}
+#now .section-heading {
+  display: flex;
+  align-items: baseline;
+}
+#now .section-heading p {
+  font: 13px var(--mono);
+}
+.board-head,
+.board-head strong,
+.board-head [role="group"],
+.brake-select,
+.rover-scrub {
+  display: flex;
+  align-items: center;
+}
+.board-head {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--drafting-line);
+  background: #e4f2ff;
+  padding: 10px 16px;
+  gap: 8px;
+}
+.board-head strong {
+  gap: 9px;
+  font: 600 16px var(--body);
+}
+.board-head button,
+.brake-select button {
+  font: 500 14px var(--body);
+  padding: 7px 14px;
+  min-width: 54px;
+}
+.board-head button:hover,
+.brake-select button:hover {
+  background: #c6e3ff;
+}
+.drawing-board button[aria-pressed="true"] {
+  color: white;
+  background: var(--drafting-blue);
+}
+.technical-sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sketch-text {
+  font: 500 16px var(--mono);
+  fill: #0f437c;
+}
+text.sketch-text,
+g.sketch-text text {
+  paint-order: stroke;
+  stroke: var(--sheet-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.flight-sketch {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(117px, 1fr);
+  align-items: center;
+  aspect-ratio: 520/320;
+}
+.flight-sketch .technical-sketch {
+  width: 98%;
+}
+@container (max-width: 360px) {
+  .flight-sketch .sketch-text {
+    font-size: 20px;
+  }
+}
+.flight-readings {
+  color: #0f437c;
+  font: 500 clamp(11px, 3cqw, 18px)/1.23 var(--mono);
+  display: grid;
+  align-items: center;
+  grid-template-rows: repeat(4, 1fr);
+  height: 100%;
+  padding: 3cqw 0;
+  letter-spacing: -0.02em;
+}
+.sketch-count {
+  display: block;
+  color: #0b52b7;
+  font: 600 clamp(21px, 6.28cqw, 38px)/1.08 var(--body);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.28cqw;
+}
+.brake-region {
+  color: #006957;
+}
+.brake-region[data-brake="false"] {
+  color: #bf441b;
+}
+.brake-select,
+.rover-scrub {
+  font: 600 15px var(--body);
+  padding: 9px 18px;
+  border-top: 1px solid var(--drafting-line);
+  background: #f7fbff;
+}
+.rover-scrub {
+  gap: 18px;
+}
+.rover-scrub input {
+  min-width: 0;
+  flex: 1;
+  cursor: ew-resize;
+  accent-color: var(--accent);
+  height: 34px;
+}
+.brake-select span {
+  margin-right: auto;
+}
+.drawing-board figcaption {
+  padding: 17px 20px;
+  border-top: 1px solid var(--drafting-line);
+  background: #fbfdff;
+  color: var(--ink);
+}
+.drawing-board figcaption strong {
+  display: block;
+  font: 600 20px/1.24 var(--body);
+  margin-bottom: 7px;
+}
+.drawing-board figcaption p {
+  color: var(--muted);
+  font:
+    15px/1.55 Inter,
+    sans-serif;
+}
+@media (min-width: 930px) and (min-height: 770px) {
+  .workbench .drawing-board {
+    position: sticky;
+    top: calc(var(--mast-height) + 26px);
+  }
+}
+@media (max-width: 929px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .drawing-board {
+    width: min(100%, 590px);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 520px) {
+  .board-head {
+    padding: 8px;
+  }
+  .board-head strong {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .board-head button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .drawing-board figcaption {
+    padding: 14px;
+  }
+  .drawing-board figcaption strong {
+    font-size: 18px;
+  }
+  .drawing-board figcaption p {
+    font-size: 14px;
+  }
+  #now .section-heading {
+    gap: 0 13px;
+  }
+}
+@media (max-width: 360px) {
+  .board-head strong svg {
+    display: none;
+  }
+}
+
+/* The route is also an input. Leave vertical gestures for page scrolling. */
+.terrain {
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.rover-model {
+  cursor: grab;
+}
+.terrain:active,
+.terrain:active .rover-model {
+  cursor: grabbing;
+}
+.register {
+  opacity: 0;
+  stroke: #00876f;
+  transform-origin: 0 0;
+}
+.drawing-board figcaption strong a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.drawing-board figcaption strong a svg {
+  color: var(--accent);
+  flex: none;
+  align-self: center;
+}
+.drawing-board figcaption strong a:hover {
+  color: var(--accent);
+}
+.rover-scrub input {
+  appearance: none;
+  background: linear-gradient(to right, #155bc7 0 var(--distance), #b6cce4 var(--distance) 100%) center/100%
+    4px no-repeat;
+}
+.rover-scrub input::-webkit-slider-thumb {
+  appearance: none;
+  border: 3px solid #0d4caf;
+  width: 16px;
+  height: 16px;
+  background: white;
+  box-shadow: 0 1px 0 #0d4caf;
+  transform: rotate(45deg);
+}
+.rover-scrub input::-moz-range-thumb {
+  border: 3px solid #0d4caf;
+  border-radius: 0;
+  width: 10px;
+  height: 10px;
+  background: white;
+  transform: rotate(45deg);
+}
+.rover-scrub input:active::-webkit-slider-thumb {
+  background: #81ecd5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .register {
+    animation: register-window 0.46s ease-out;
+  }
+}
+@keyframes register-window {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.93;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+.lidar-sweep {
+  opacity: 0;
+  transform-origin: 150px 136px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lidar-sweep {
+    animation: sense-room 1.03s cubic-bezier(0.26, 0.43, 0.52, 1) both;
+  }
+  .sketch-count.change {
+    animation: plot-reading 0.34s ease-out;
+  }
+}
+@keyframes plot-reading {
+  from {
+    transform: translateY(4px);
+    color: #098174;
+  }
+}
+@keyframes sense-room {
+  from {
+    transform: rotate(-290deg);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(70deg);
+    opacity: 0;
+  }
+}

@@ -6,25 +6,25 @@ export default function Skills() {
   return (
     <section id="skills" className="py-16">
       <SectionHeading id="skills" title="About" />
-      <div className="panel p-6 sm:p-7">
+      <div className="bio">
         <img
           src="/images/portrait-192.jpg"
           srcSet="/images/portrait-192.jpg 192w, /images/portrait-384.jpg 384w"
-          sizes="96px"
+          sizes="(max-width: 600px) 110px, 180px"
           alt="David Antwi"
           width="192"
           height="192"
           loading="lazy"
-          className="float-right mb-2 ml-5 h-24 w-24 border-2 border-ember object-cover"
+          className="object-cover"
         />
-        <div className="max-w-[68ch] space-y-3 text-[15px] leading-relaxed text-ink/85">
+        <div className="max-w-[66ch] space-y-4">
           {about.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <div className="panel p-6">
           <p className="label mb-4">Education</p>
           <ul className="space-y-5">

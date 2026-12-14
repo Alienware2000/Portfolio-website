@@ -1,0 +1,189 @@
+/* A single live camera shot from the dark opening to the interactive model. */
+.ignition {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  cursor: pointer;
+  color: #fffce9;
+  font: 12px var(--mono);
+}
+.film-strip,
+.film-line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 7%;
+}
+.film-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 16px var(--body);
+}
+.signature svg {
+  color: #ffe195;
+  width: 30px;
+  height: 23px;
+}
+.first-light {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  height: calc(100% + var(--mast-height));
+  left: 0;
+  background: #071931;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 1;
+}
+#top[data-phase="reveal"] .first-light {
+  opacity: 0;
+  transition: opacity 0.84s 0.12s;
+}
+
+.ignition button {
+  color: #e2f4ff;
+  padding: 14px 0 14px 10px;
+}
+.film-line {
+  height: 2px;
+  background: #bfd5d933;
+}
+.film-line i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: #ffe39b;
+  transform: scaleX(0.025);
+}
+.running .film-line i {
+  animation: intro-load 1.5s cubic-bezier(0.33, 0.01, 0.21, 1) both;
+}
+.running {
+  animation: fade-out 0.36s 1.52s both;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+#top:is([data-phase="loading"], [data-phase="reveal"]) .stage {
+  z-index: 45;
+  overflow: visible;
+}
+.stage:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #081c34;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+#top[data-phase="loading"] .stage:before {
+  opacity: 1;
+}
+#top[data-phase="reveal"] .stage:before {
+  transition: opacity 0.3s 0.05s;
+}
+.robot canvas {
+  z-index: 2;
+}
+#top:is([data-phase="loading"], [data-phase="reveal"]) .robot canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+}
+#top[data-phase="loading"] .intro-copy > * {
+  animation: none;
+  opacity: 0;
+}
+#top[data-phase="skip"] .intro-copy > * {
+  animation: none;
+}
+#top[data-phase="reveal"] .intro-copy > * {
+  animation-delay: 0.34s;
+}
+#top[data-phase="reveal"] .intro-copy h1 {
+  animation-delay: 0.395s;
+}
+#top[data-phase="reveal"] .intro-copy h2 {
+  animation-delay: 0.45s;
+}
+#top[data-phase="reveal"] .summary {
+  animation-delay: 0.51s;
+}
+#top[data-phase="reveal"] .actions {
+  animation-delay: 0.57s;
+}
+#top:is([data-phase="skip"], [data-phase="loading"]) .robot figcaption {
+  transition: none;
+}
+#top[data-phase="loading"] .robot figcaption {
+  opacity: 0;
+}
+#top:is([data-phase="loading"], [data-phase="reveal"]) .callouts {
+  visibility: hidden;
+}
+.robot figcaption {
+  transition: opacity 0.32s 0.72s;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot button[aria-label="Replay intro"] {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .film-strip {
+    font-size: 10px;
+  }
+}
+
+.ignition .film-strip {
+  text-shadow: 0 1px 4px #000;
+}
+#root:has(#top[data-phase="reveal"]) .ignition {
+  pointer-events: none;
+}
+
+.ignition {
+  background:
+    linear-gradient(transparent 70%, #03152ad9 98%),
+    radial-gradient(ellipse 68% 74% at 50% 42%, transparent 49%, #02223857 90%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky .clouds {
+    width: 103%;
+    animation: breeze 30s linear infinite alternate;
+  }
+  .stage:has(.robot[data-paused="true"]) .clouds,
+  html[data-overlay="open"] .clouds {
+    animation-play-state: paused;
+  }
+  #top[data-phase="reveal"] .rotors,
+  #top[data-phase="reveal"] .valley {
+    animation: approach 0.88s 0.12s cubic-bezier(0.24, 0.58, 0.31, 1) both;
+  }
+  #top[data-phase="reveal"] .overlook {
+    animation: approach 0.97s 0.11s cubic-bezier(0.2, 0.38, 0.13, 1) both;
+  }
+}
+@keyframes breeze {
+  to {
+    translate: -2.8% 0;
+  }
+}
+@keyframes approach {
+  from {
+    translate: 0 12%;
+  }
+}

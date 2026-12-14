@@ -1,0 +1,491 @@
+// Exercises the built site in an isolated Chrome session. All requests stay local.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+import { profile, caseStudies, projects, notebook } from "../src/data/profile.js";
+
+const require = createRequire(import.meta.url);
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || "chrome",
+  args: ["--enable-unsafe-swiftshader"],
+});
+const issues = [];
+let server;
+try {
+  server = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
+  const base = server.resolvedUrls.local[0];
+  const newPage = async (options = {}) => {
+    const page = await browser.newPage({ reducedMotion: "reduce", ...options });
+    page.setDefaultTimeout(6500);
+    page.on("pageerror", (error) => issues.push(error.message));
+    page.on("console", (msg) => {
+      if (/Shader Error|WebGL: INVALID|program is not valid/i.test(msg.text())) issues.push(msg.text());
+    });
+    page.on("response", (r) => {
+      if (r.status() >= 400) issues.push(r.url());
+    });
+    await page.route("**/*", (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+    return page;
+  };
+  const scan = async (page, name, selector = "html") => {
+    if (!(await page.evaluate(() => Boolean(window.axe)))) {
+      await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    }
+    const errors = await page.evaluate(async (s) => {
+      // Let lazy demos finish font loading and their first ResizeObserver
+      // layout before inspecting the rendered accessibility tree.
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const result = await window.axe.run(document.querySelector(s), {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] },
+      });
+      return result.violations.map((v) => [v.id, v.nodes.map((n) => n.html.slice(0, 87))]);
+    }, selector);
+    assert.deepEqual(errors, [], name + " accessibility issues: " + JSON.stringify(errors));
+  };
+  const page = await newPage({ viewport: { width: 1440, height: 900 } });
+  const close = async () => {
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("dialog", { state: "detached" });
+  };
+  await page.goto(base);
+  await page.waitForSelector(".robot canvas[style*='opacity']");
+  assert.equal(await page.locator(".ignition").count(), 0);
+  await scan(page, "Home");
+  for (const [selector, url] of [
+    [".summary a", profile.beakr],
+    ["#experience .job-body a", profile.beakr],
+    ['.actions a[aria-label="X"]', profile.x],
+  ]) {
+    assert.equal(await page.locator(selector).first().getAttribute("href"), url);
+  }
+  await page.click(".cv");
+  await scan(page, "Resume", "dialog");
+  await page.setViewportSize({ width: 320, height: 675 });
+  const resume = page.getByRole("region", { name: "Resume preview" });
+  await page.locator("dialog img").evaluate((image) => image.decode());
+  assert.ok(
+    await page.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
+    "Resume toolbar overflows",
+  );
+  await page.getByRole("button", { name: "Enlarge resume", exact: true }).click();
+  assert.ok(await resume.evaluate((el) => el.scrollWidth > el.clientWidth));
+  await page.getByRole("button", { name: "Fit resume", exact: true }).click();
+  assert.ok(await resume.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await resume.locator("img").click({ position: { x: 145, y: 220 } });
+  await page.waitForFunction(() => document.querySelector('[aria-label="Resume preview"]').scrollTop > 150);
+  await close();
+  assert.equal(await page.evaluate(() => document.activeElement.className), "cv");
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.getByText("Open robot", { exact: true }).click();
+  await page.waitForSelector("[data-open=true]");
+  await page.locator(".robot").getByRole("button", { name: "3D view" }).click();
+  await page.locator(".robot").getByRole("button", { name: "Blueprint" }).click();
+  assert.equal(await page.locator(".robot [data-view]").getAttribute("data-view"), "drawing");
+  const model = page.locator(".robot canvas");
+  await model.focus();
+  const initialDrawing = await model.screenshot();
+  await page.keyboard.press("ArrowLeft");
+  assert.ok(!initialDrawing.equals(await model.screenshot()), "Blueprint did not rotate");
+  await page.keyboard.press("Home");
+  await scan(page, "Engineering notes");
+  for (const note of notebook) {
+    for (const source of [".notebook", ".callouts"]) {
+      const href = `/work/${note.slug}#challenge`;
+      await page.click(`${source} a[href="${href}"]`);
+      await page.waitForSelector(".case-sheet");
+      assert.equal(page.url(), new URL(href, base).href);
+      const box = await page.locator("#challenge h2").boundingBox();
+      assert.ok(box.y >= 65 && box.y < 160, `${note.slug} at ${box.y}px`);
+      await close();
+      assert.equal(await page.evaluate(() => scrollY), 0);
+    }
+  }
+  await page.click(".notebook .to-notes");
+  await page.waitForSelector('#projects .filters button[aria-pressed="true"]:has-text("Engineering notes")');
+  assert.equal(await page.locator(".index-rows details").count(), caseStudies.length);
+  await page.goBack();
+  await page.click(".notebook .to-work");
+  const cards = page.locator("#work article");
+  assert.equal(await cards.count(), caseStudies.filter((p) => p.featured).length);
+  const blueprint = cards.first().locator(".plan-link");
+  await blueprint.focus();
+  const plan = cards.first().locator(".plan-preview");
+  assert.ok((await plan.locator(".part").count()) > 1);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".arch .part");
+  assert.equal(new URL(page.url()).hash, "#architecture");
+  await page.click(".arch .ownership");
+  assert.ok((await page.locator(".arch .part.dim").count()) > 0);
+  await page.locator(".arch .part").first().click();
+  assert.ok((await page.locator(".arch .traces .live").count()) > 0);
+  await page.getByRole("button", { name: "Clear diagram selection" }).click();
+  assert.equal(await page.locator(".arch .part.dim").count(), 0);
+  await close();
+  for (const [label, category] of [
+    ["AI", "ai"],
+    ["Products", "product"],
+    ["Robotics", "robotics"],
+    ["Games", "game"],
+  ]) {
+    await page.locator("#work").getByRole("button", { name: label, exact: true }).click();
+    assert.equal(await cards.count(), caseStudies.filter((p) => p.category === category).length);
+  }
+  await page.getByRole("button", { name: "Featured", exact: true }).click();
+  await page.click(".work-more button");
+  assert.equal(await cards.count(), caseStudies.length);
+  for (const project of caseStudies) {
+    await page.locator(`#work a[href="/work/${project.slug}"]`).first().click();
+    await page.waitForSelector(".case-sheet");
+    assert.equal(await page.locator(".study-heading h1").textContent(), project.title);
+    if (project.cover.replica) {
+      await page.waitForSelector(".case-sheet [data-replica] > :not(style)", { state: "visible" });
+    }
+    await scan(page, project.title, ".case-sheet");
+    const article = project.case;
+    assert.equal(await page.locator(".running-project").count(), article.ongoing ? 1 : 0);
+    assert.deepEqual(
+      await page.locator(".chapters section h2").allTextContents(),
+      article.sections.map((s) => s.title),
+    );
+    await page.locator(".blueprint-jump").click();
+    assert.equal(new URL(page.url()).hash, "#architecture");
+    await page.click(".arch .ownership");
+    assert.equal(await page.locator("#part-description p").innerText(), article.arch.ownership);
+    assert.equal(new URL(page.url()).searchParams.get("component"), "mine");
+    await page.getByRole("button", { name: "Clear diagram selection" }).click();
+    await page.focus(".arch .trace-start");
+    await page.keyboard.press("Enter");
+    for (const [i, node] of article.arch.nodes.entries()) {
+      if (i > 0) await page.keyboard.press("Enter");
+      assert.equal(await page.locator(".arch .part[aria-pressed=true] b").innerText(), node.label);
+      assert.equal(await page.locator("#part-description p").innerText(), node.detail);
+      assert.equal(new URL(page.url()).searchParams.get("component"), node.id);
+      assert.ok(await page.locator(".trace-next").evaluate((n) => document.activeElement === n));
+    }
+    await page.getByRole("button", { name: "Clear diagram selection" }).click();
+    assert.equal(new URL(page.url()).search, "");
+    assert.ok(await page.locator(".trace-start").evaluate((n) => document.activeElement === n));
+    const example = page.locator(".example input");
+    if (await example.count()) {
+      const set = async (value) => {
+        await example.evaluate((input, n) => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, n);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }, value);
+        return page.locator(".example output").innerText();
+      };
+      const cases = {
+        intentionality: [
+          [14, "0 XP"],
+          [15, "9 XP"],
+          [29, "17 XP"],
+          [30, "23 XP"],
+        ],
+        ticketdodge: [
+          [1, "20 / 100"],
+          [2, "36 / 100"],
+        ],
+        "ember-run": [
+          [449, "Interpolate"],
+          [450, "Hold"],
+          [499, "Hold"],
+          [500, "Respawn"],
+        ],
+      };
+      for (const [value, result] of cases[project.slug]) assert.equal(await set(value), result);
+    }
+    await page.click(".study-question");
+    assert.equal(new URL(page.url()).hash, "#challenge");
+    const top = (await page.locator("#challenge h2").boundingBox()).y;
+    assert.ok(top >= 65 && top < 160, project.slug + " question link at " + top);
+    await page.getByRole("button", { name: "Results", exact: true }).click();
+    assert.equal(new URL(page.url()).hash, "#results");
+    if (project.slug === "intentionality") {
+      const focusIs = (label) =>
+        page.waitForFunction((name) => document.activeElement.getAttribute("aria-label") === name, label);
+      await page.getByRole("button", { name: /^Ask Kofi/ }).click();
+      await focusIs("Message Kofi");
+      await page.keyboard.press("Escape");
+      await focusIs("Ask Kofi");
+      await page.keyboard.press("Control+k");
+      await focusIs("Brain Dump notes");
+      await page.keyboard.press("Escape");
+      await focusIs("Brain Dump ⌘K");
+    }
+    if (project.case.comparison) {
+      await page.getByRole("button", { name: "Compare flights", exact: true }).click();
+      assert.equal(new URL(page.url()).hash, "#comparison");
+      const grid = page.locator(".flight-grid");
+      // The SVG uses one four-unit dash per flight. Verify the displayed
+      // outcomes independently against the same figures as the table.
+      const marks = await grid
+        .locator("svg")
+        .evaluateAll((plots) =>
+          plots.map((plot) => [...plot.querySelectorAll("path")].map((path) => path.getTotalLength() / 4)),
+        );
+      const { rows } = project.case.comparison;
+      assert.deepEqual(
+        marks,
+        [1, 2].map((col) => rows.map((row) => row[col])),
+      );
+      await page.getByRole("button", { name: "Crashed", exact: true }).click();
+      assert.deepEqual(await grid.locator(".flight-label span").allTextContents(), [
+        "276 · 14.4%",
+        "14 · 0.7%",
+      ]);
+      await page.getByRole("button", { name: "Timed out", exact: true }).click();
+      assert.deepEqual(await grid.locator(".flight-label span").allTextContents(), [
+        "73 · 3.8%",
+        "178 · 9.3%",
+      ]);
+      await page.locator("#comparison figcaption button").click();
+      assert.equal(await grid.locator('path[opacity="1"]').count(), 2 * rows.length);
+    }
+    if (project.slug === "eli") {
+      await page.click(".eli-switch button:first-child");
+      assert.equal(await page.locator(".eli-row").count(), 4);
+      await page.click(".eli-pin:nth-of-type(2)");
+      assert.match(await page.innerText(".eli-source"), /Club email/);
+      await page.click(".eli-switch button:last-child");
+      assert.equal(await page.locator(".eli-row").count(), 3);
+      assert.equal(await page.locator(".eli-row[aria-pressed=true]").count(), 1);
+    }
+    for (const width of [320, 390, 820, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForSelector(width <= 640 ? ".arch .vertical" : ".arch .wide");
+      const overflow = await page
+        .locator(".arch .part")
+        .evaluateAll((parts) =>
+          parts
+            .filter((p) => p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2)
+            .map((p) => p.innerText),
+        );
+      assert.deepEqual(overflow, [], project.slug + " blueprint clipping at " + width);
+      assert.ok(
+        await page.locator(".case-sheet").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        project.slug + " overflow at " + width,
+      );
+      if (width === 390 && (await page.locator(".demo-zoom").isVisible())) {
+        await page.click(".demo-zoom");
+        assert.ok(
+          await page.locator(".case-sheet .demo-window").evaluate((el) => el.scrollWidth > el.clientWidth),
+        );
+        await page.click(".demo-zoom");
+      }
+    }
+    await close();
+  }
+  console.log(
+    "Passed navigation, robot links, all case studies, responsive widths and automated accessibility checks.",
+  );
+
+  await page.click('.work-more [href="#projects"]');
+  await page.waitForFunction(() => document.activeElement.id === "search-index");
+  await page.fill("#search-index", "previous query");
+  await page.keyboard.press("Control+k");
+  assert.equal(await page.inputValue("#search-index"), "");
+  await page.fill("#search-index", "circuit breaker");
+  const deepNote = page.locator('.index-rows details:has(a[href="/work/intentionality#decisions"])');
+  await deepNote.locator("summary").click();
+  await deepNote.getByText("Read in context").click();
+  await page.waitForSelector(".case-sheet #decisions");
+  assert.equal(new URL(page.url()).hash, "#decisions");
+  await close();
+  await page.fill("#search-index", "lidar brake");
+  const brake = page.locator(
+    '.index-rows details:has(a[href="/work/drone-swarm?component=brake#architecture"])',
+  );
+  await brake.locator("summary").click();
+  await brake.getByText("Read in context").click();
+  assert.equal(await page.locator(".arch .component-title b").innerText(), "Lidar brake");
+  await close();
+  await page.fill("#search-index", "");
+  await page.locator("#projects").getByRole("button", { name: "Projects", exact: true }).click();
+  await page.getByText(`Show all ${projects.length}`, { exact: true }).click();
+  assert.equal(await page.locator(".index-rows details").count(), projects.length);
+  await page.fill("#search-index", "Komet");
+  assert.match(await page.innerText(".index-rows"), /In development/);
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.click(".more-sections summary");
+  await page.click('.more-sections [href="#projects"]');
+  await page.waitForFunction(() => document.activeElement.id === "search-index");
+  await page.close();
+
+  const shared = await newPage({ viewport: { width: 375, height: 765 }, reducedMotion: "no-preference" });
+  const scripts = [];
+  shared.on("request", (r) => {
+    if (r.resourceType() === "script") scripts.push(r.url());
+  });
+  await shared.goto(base + "work/eli#challenge");
+  await shared.waitForSelector(".eli-board");
+  await shared.evaluate(() => document.fonts.ready);
+  await shared.waitForLoadState("networkidle");
+  const y = (await shared.locator("#challenge h2").boundingBox()).y;
+  assert.ok(y >= 65 && y < 160, `Mobile shared chapter is at ${y}px`);
+  assert.ok(!scripts.some((s) => /\/(three-|probe-)/.test(s)), "Shared case downloaded the landing scene");
+  await shared.selectOption(".choose-chapter select", "architecture");
+  await shared.waitForFunction(
+    () => Math.abs(document.getElementById("architecture").getBoundingClientRect().top - 84) < 3,
+  );
+  assert.equal(new URL(shared.url()).hash, "#architecture");
+  await shared.locator(".arch .part").first().click();
+  await shared.waitForFunction(
+    () => document.querySelector(".connections").getBoundingClientRect().bottom <= innerHeight,
+  );
+  const address = shared.url();
+  assert.ok(new URL(address).searchParams.has("component"));
+  const selectedPart = await shared.locator(".component-title b").innerText();
+  // A forwarding link must reopen the exact part, including on a fresh phone.
+  await shared.reload();
+  await shared.waitForSelector(".component-title");
+  await shared.evaluate(() => document.fonts.ready);
+  assert.equal(await shared.locator(".component-title b").innerText(), selectedPart);
+  await shared.waitForFunction(() => {
+    const node = document.querySelector('.arch .part[aria-pressed="true"]');
+    return (
+      node.getBoundingClientRect().top > 66 &&
+      document.querySelector("#part-description p").getBoundingClientRect().bottom < innerHeight
+    );
+  });
+  // Capture the value locally without reading or changing the system clipboard.
+  await shared.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: (text) => {
+          window.copiedStudy = text;
+        },
+      },
+    });
+  });
+  await shared.getByRole("button", { name: "Copy link", exact: true }).click();
+  assert.equal(await shared.evaluate(() => window.copiedStudy), address);
+  await shared.selectOption(".choose-chapter select", "challenge");
+  assert.equal(new URL(shared.url()).search, "");
+  await shared.click(".reader-bar button:first-child");
+  await shared.waitForSelector("dialog", { state: "detached" });
+  await shared.waitForFunction(
+    () => Math.abs(document.getElementById("work").getBoundingClientRect().top - 65) < 3,
+  );
+  await shared.goto("about:blank");
+  await shared.goto(base + "#work");
+  await shared.waitForSelector("#top[data-phase=skip]");
+  await shared.evaluate(() => document.fonts.ready);
+  await shared.waitForLoadState("networkidle");
+  const atWork = (await shared.locator("#work").boundingBox()).y;
+  assert.ok(atWork >= 60 && atWork <= 85, "Direct link to work at " + atWork);
+  await shared.goto("about:blank");
+  await shared.goto(base + "#notes");
+  await shared.waitForSelector("#top[data-phase=skip]");
+  assert.equal(await shared.locator(".index-rows details").count(), caseStudies.length);
+  await shared.close();
+
+  {
+    const board = await newPage({ viewport: { width: 1236, height: 870 } });
+    await board.goto(base + "#now");
+    await board.waitForSelector(".terrain");
+    const rover = board.locator(".rover-model");
+    const terrain = board.locator(".terrain");
+    const slider = board.getByRole("slider", { name: "Move rover" });
+    const square = board.locator(".camera-patch path").first();
+    await slider.press("Home");
+    const first = await square.getAttribute("d");
+    for (let m = 0; m < 15; m++) await slider.press("ArrowRight");
+    assert.equal(await square.getAttribute("d"), first, "Camera shifted before the rover went beyond 15 m");
+    await slider.press("ArrowRight");
+    const shifted = await square.getAttribute("d");
+    assert.notEqual(shifted, first, "Camera did not shift after 16 m");
+    await slider.press("ArrowLeft");
+    assert.equal(await square.getAttribute("d"), shifted, "Reversing direction shifted the camera too soon");
+    await slider.press("Home");
+    assert.equal(
+      await square.getAttribute("d"),
+      first,
+      "Reversing 16 m did not return the window to its starting position",
+    );
+    await slider.press("End");
+    assert.notEqual(await square.getAttribute("d"), first, "Camera stayed behind");
+    const { x, y, width, height } = await terrain.boundingBox();
+    const atEnd = await rover.getAttribute("transform");
+    await board.mouse.move(x + 0.74 * width, y + 0.43 * height);
+    await board.mouse.down();
+    await board.mouse.move(x + 0.11 * width, y + 0.43 * height, { steps: 8 });
+    await board.mouse.up();
+    assert.notEqual(await rover.getAttribute("transform"), atEnd);
+    assert.equal(await slider.inputValue(), "0");
+    await board.getByRole("button", { name: "Drone", exact: true }).click();
+    const numbers = () =>
+      board
+        .locator(".sketch-count")
+        .evaluateAll((els) => els.map((el) => Number(el.textContent.replaceAll(",", ""))));
+    const flights = caseStudies.find((p) => p.slug === "drone-swarm").case.comparison.rows;
+    assert.deepEqual(
+      await numbers(),
+      flights.map((r) => r[2]),
+    );
+    await board.getByRole("button", { name: "Off", exact: true }).click();
+    assert.deepEqual(
+      await numbers(),
+      flights.map((r) => r[1]),
+    );
+    await board.setViewportSize({ width: 320, height: 680 });
+    await board.locator(".drawing-board strong a").click();
+    await board.waitForSelector("#comparison");
+    assert.equal(new URL(board.url()).hash, "#comparison");
+    await board.keyboard.press("Escape");
+    await board.waitForSelector("dialog", { state: "detached" });
+    assert.deepEqual(
+      await numbers(),
+      flights.map((r) => r[1]),
+    );
+    await board.close();
+  }
+  console.log(
+    "Passed component tracing, chapter picker, rover recentering, pointer controls and lidar counts.",
+  );
+  const animated = await newPage({ reducedMotion: "no-preference" });
+  await animated.goto(base);
+  await animated.waitForSelector("#top[data-phase=launch]");
+  await animated.mouse.wheel(0, 365);
+  await animated.waitForSelector("[data-open=true]");
+  await animated.locator(".robot [data-view]").click();
+  await animated.click('[aria-label="Replay intro"]');
+  await animated.waitForSelector(".ignition");
+  assert.equal(
+    await animated.locator(".robot figcaption").evaluate((el) => getComputedStyle(el).opacity),
+    "0",
+  );
+  await animated.keyboard.press("Enter");
+  await animated.waitForSelector("#top[data-phase=skip]");
+  assert.equal(await animated.locator(".robot [data-view]").count(), 0);
+  await animated.close();
+
+  const fallback = await newPage();
+  await fallback.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return type === "webgl2" ? null : get.call(this, type, ...rest);
+    };
+  });
+  await fallback.goto(base);
+  await fallback.click(".robot.still button");
+  assert.equal(await fallback.locator(".robot [data-view]").count(), 0);
+  await fallback.click(".notebook a");
+  await fallback.waitForSelector("#challenge");
+  await fallback.close();
+
+  const plain = await newPage({ javaScriptEnabled: false });
+  for (const item of caseStudies) {
+    await plain.goto(base + "work/" + item.slug + "/");
+    assert.equal(await plain.innerText("h1"), item.title);
+  }
+  assert.deepEqual(issues, []);
+  console.log(
+    "Passed search, direct links, intro, replay, reduced motion, WebGL fallback and HTML-only pages.",
+  );
+} finally {
+  await browser.close();
+  await server?.close();
+}

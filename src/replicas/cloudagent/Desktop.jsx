@@ -174,7 +174,7 @@ function TodoApp({ s }) {
   return (
     <Page title="Todos">
       <div className="flex h-11 gap-2">
-        <div className={`flex flex-1 items-center rounded-lg border-2 px-3 text-[20px] ${s.input ? "border-[#2563eb] text-[#111827]" : "border-[#d1d5db] text-[#9ca3af]"}`}>
+        <div className={`flex flex-1 items-center rounded-lg border-2 px-3 text-[20px] ${s.input ? "border-[#2563eb] text-[#111827]" : "border-[#d1d5db] text-[#586578]"}`}>
           {s.input || "What needs doing?"}
           {s.input && <span className="ml-0.5 h-6 w-0.5 bg-[#111827]" />}
         </div>
@@ -186,11 +186,11 @@ function TodoApp({ s }) {
             <span className={`flex h-[18px] w-[18px] items-center justify-center rounded border-2 ${t.done ? "border-[#2563eb] bg-[#2563eb]" : "border-[#9ca3af]"}`}>
               {t.done && <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 L5 9 L10 3" stroke="#fff" strokeWidth="2" fill="none" /></svg>}
             </span>
-            <span className={`flex-1 ${t.done ? "text-[#9ca3af] line-through" : "text-[#111827]"}`}>{t.t}</span>
-            <span className="text-[22px] text-[#9ca3af]">×</span>
+            <span className={`flex-1 ${t.done ? "text-[#586578] line-through" : "text-[#111827]"}`}>{t.t}</span>
+            <span className="text-[22px] text-[#586578]">×</span>
           </li>
         ))}
-        {s.todos.length === 0 && <li className="flex h-12 items-center justify-center text-[18px] italic text-[#9ca3af]">No todos yet.</li>}
+        {s.todos.length === 0 && <li className="flex h-12 items-center justify-center text-[18px] italic text-[#586578]">No todos yet.</li>}
       </ul>
       <p className="mt-3 text-[16px] text-[#6b7280]">{left} {left === 1 ? "item" : "items"} left</p>
     </Page>
@@ -229,7 +229,7 @@ function DiceApp({ s }) {
           // Index keys: values repeat and position is the meaning here.
           <span key={i} className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 text-[20px] font-semibold ${i === 0 ? "border-[#7c3aed] text-[#7c3aed]" : "border-[#e5e7eb] text-[#374151]"}`}>{h}</span>
         ))}
-        {s.history.length === 0 && <span className="text-[16px] italic text-[#9ca3af]">No rolls yet</span>}
+        {s.history.length === 0 && <span className="text-[16px] italic text-[#586578]">No rolls yet</span>}
       </div>
     </Page>
   );
@@ -244,7 +244,7 @@ function TipApp({ s }) {
   return (
     <Page title="Tip Calculator">
       <p className="text-[16px] font-semibold text-[#374151]">Bill</p>
-      <div className={`mt-1.5 flex h-11 items-center rounded-lg border-2 px-3 text-[20px] ${s.bill ? "border-[#0d9488] text-[#111827]" : "border-[#d1d5db] text-[#9ca3af]"}`}>
+      <div className={`mt-1.5 flex h-11 items-center rounded-lg border-2 px-3 text-[20px] ${s.bill ? "border-[#0d9488] text-[#111827]" : "border-[#d1d5db] text-[#586578]"}`}>
         $ {s.bill || "0.00"}
       </div>
       <p className="mt-3 text-[16px] font-semibold text-[#374151]">Tip</p>

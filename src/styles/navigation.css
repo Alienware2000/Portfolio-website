@@ -1,0 +1,142 @@
+.mast {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.mast .shell,
+.mast nav,
+.cv,
+.actions,
+.availability,
+.robot figcaption,
+.robot button,
+.work-head,
+.filters {
+  display: flex;
+  align-items: center;
+}
+.mast .shell {
+  height: calc(var(--mast-height) - 1px);
+  justify-content: space-between;
+  font: 600 16px var(--body);
+}
+.mast nav {
+  gap: clamp(20px, 3vw, 48px);
+}
+.mast nav a {
+  padding: 12px 0;
+  color: var(--ink);
+}
+.mast a:hover,
+.mast a[aria-current],
+.actions a:not(:first-child):hover,
+.robot button:hover {
+  color: var(--accent);
+}
+.cv {
+  border: 1.5px solid var(--ink);
+  padding: 9px 17px;
+  gap: 10px;
+  box-shadow: 3px 3px var(--ink);
+}
+
+@media (max-width: 800px) {
+  .shell {
+    width: 90%;
+  }
+  :root {
+    --mast-height: 65px;
+  }
+}
+@media (max-width: 880px) {
+  .mast .shell {
+    font-size: 14px;
+  }
+  .mast nav {
+    gap: 20px;
+  }
+}
+.more-sections {
+  display: none;
+}
+@media (max-width: 739px) {
+  .mast .main-links a:nth-child(n + 3) {
+    display: none;
+  }
+  .mast nav {
+    gap: 13px;
+  }
+  .mast .shell {
+    font-size: 13px;
+  }
+  .more-sections {
+    display: block;
+    position: relative;
+  }
+  .more-sections summary {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 44px;
+    margin-right: -7px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .more-sections summary::-webkit-details-marker,
+  .more-sections:not([open]) summary svg:last-child,
+  .more-sections[open] summary svg:first-child {
+    display: none;
+  }
+  .more-sections nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    min-width: min(275px, 90vw);
+    max-height: calc(100svh - var(--mast-height) - 20px);
+    overflow-y: auto;
+    padding: 6px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    box-shadow: 3px 4px var(--ink);
+  }
+  .more-sections nav a {
+    padding: 14px 12px;
+    font-size: 15px;
+  }
+  .more-sections nav a:hover {
+    background: var(--tint);
+  }
+  .cv {
+    padding: 7px 9px;
+    gap: 5px;
+  }
+}
+.wordmark {
+  font: 44px var(--display);
+  text-shadow: 0 3px var(--edge);
+}
+
+.agent-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px auto 4px;
+}
+.agent-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (max-width: 375px) {
+  .mast .wordmark {
+    font-size: 38px;
+  }
+  .mast .cv svg {
+    display: none;
+  }
+  .mast .main-links {
+    gap: 10px;
+  }
+}

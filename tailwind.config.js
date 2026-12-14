@@ -4,15 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        night: "#0a0a0c",
-        panel: "#111114",
-        raised: "#19191f",
-        line: "#2a2a34",
-        ink: "#f1f3f7",
-        mute: "#9aa1b0",
+        night: "rgb(var(--page-rgb) / <alpha-value>)",
+        panel: "rgb(var(--panel-rgb) / <alpha-value>)",
+        raised: "rgb(var(--raised-rgb) / <alpha-value>)",
+        line: "rgb(var(--rule-rgb) / <alpha-value>)",
+        ink: "rgb(var(--ink-rgb) / <alpha-value>)",
+        mute: "rgb(var(--mute-rgb) / <alpha-value>)",
         ember: "rgb(var(--ember) / <alpha-value>)",
-        gold: "#ffd166",
-        mint: "#5ef2b0",
+        gold: "rgb(var(--gold-rgb) / <alpha-value>)",
+        mint: "rgb(var(--green-rgb) / <alpha-value>)",
       },
       fontFamily: {
         pixel: ["var(--font-display)"],

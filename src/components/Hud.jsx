@@ -1,49 +1,89 @@
-import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { profile, SECTIONS } from "../data/profile.js";
+import { focusIndex } from "../lib/anchor.js";
 
-export default function Hud({ onResume, inert }) {
+const sections = [...SECTIONS, { id: "contact", label: "Contact", primary: true }];
+
+export default function Hud({ onResume }) {
   const [active, setActive] = useState("");
+  const more = useRef(null);
 
-  // Highlight the section currently on screen
   useEffect(() => {
-    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean);
+    const els = sections.map((s) => document.getElementById(s.id)).filter(Boolean);
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-30% 0px -60% 0px" }
+      { rootMargin: "-24% 0px -58% 0px" },
     );
     els.forEach((el) => io.observe(el));
-    // Back at the hero, no section is current
-    const onScroll = () => window.scrollY < window.innerHeight * 0.5 && setActive("");
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.5) setActive("");
+      else if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5)
+        setActive("contact");
+    };
+    const close = (event) => {
+      if (!more.current.contains(event.target)) more.current.open = false;
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("focusin", close);
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("focusin", close);
     };
   }, []);
 
+  function link(s) {
+    return (
+      <a
+        key={s.id}
+        href={`#${s.id}`}
+        aria-current={active === s.id ? "location" : undefined}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          more.current.open = false;
+          if (s.id === "projects") focusIndex(event);
+        }}
+      >
+        {s.label}
+      </a>
+    );
+  }
+
   return (
-    <header inert={inert} className="sticky top-0 z-30 border-b-2 border-line bg-night/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-2.5 sm:px-8">
-        <a href="#top" className="shrink-0 font-pixel text-xl text-ember" aria-label="Back to top">
-          DA<span className="text-gold">.</span>
+    <header className="mast sticky top-0 z-30">
+      <div className="shell">
+        <a href="#top" aria-label="DA. David Antwi, back to top">
+          <span className="wordmark">
+            DA<span className="text-ember">.</span>
+          </span>
         </a>
-        <nav className="flex min-w-0 flex-1 gap-1" aria-label="Sections">
-          {SECTIONS.map((s, i) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              className={`${s.primary ? "" : "hidden lg:block"} ${s.id === "skills" ? "hidden min-[440px]:block" : ""} shrink-0 px-2 py-3 font-mono text-[11px] uppercase tracking-wider transition-colors sm:px-2.5 sm:text-xs lg:py-1.5 ${
-                active === s.id ? "bg-raised text-ember" : "text-mute hover:text-ink"
-              }`}
-            >
-              <span aria-hidden="true" className="mr-1 hidden text-mute lg:inline">{i + 1}</span>
-              {s.label}
-            </a>
-          ))}
+        <nav className="main-links" aria-label="Sections">
+          {sections.filter((s) => s.primary).map(link)}
         </nav>
-        <a href={profile.resume} onClick={onResume} className="btn btn-primary shrink-0 !px-3 !py-1.5">
-          Resume
+        <a href={profile.resume} onClick={onResume} className="cv">
+          Resume <ArrowUpRight size={16} />
         </a>
+        <details
+          ref={more}
+          className="more-sections"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              more.current.open = false;
+              more.current.querySelector("summary").focus();
+            }
+          }}
+        >
+          <summary aria-label="More sections">
+            <Menu size={22} />
+            <X size={22} />
+          </summary>
+          <nav aria-label="More sections">
+            {sections.filter((s) => s.id !== "work" && s.id !== "experience").map(link)}
+          </nav>
+        </details>
       </div>
     </header>
   );

@@ -1,0 +1,38 @@
+[
+  {
+    "date": "2026-12-13",
+    "tag": "Drone swarm",
+    "slug": "drone-swarm",
+    "text": "I ran 1,920 simulated flights with a lidar brake and 1,920 without it. The brake cut crashes from 276 to 14, but timeouts rose from 73 to 178."
+  },
+  {
+    "date": "2026-12-13",
+    "tag": "YAIS",
+    "slug": "yais-platform",
+    "text": "Maintaining YAIS V ticketing, from verified registration and Stripe checkout to QR passes and on-site check-in."
+  },
+  {
+    "date": "2026-12-13",
+    "tag": "YMAU",
+    "slug": "ymau-registration-desk",
+    "text": "Keeping draft financial aid applications out of the review queue and giving staff a way to reassign reviewers in bulk."
+  },
+  {
+    "date": "2026-12-13",
+    "tag": "Mars Rover",
+    "slug": "mars-rover-autonomy",
+    "text": "I tested 12 camera positions in simulation. The mechanical team adopted the mount that passed 79 of 80 hard tests."
+  },
+  {
+    "date": "2026-12-13",
+    "tag": "BENMP",
+    "slug": "benmp-partner-platform",
+    "text": "When administrators questioned the partner count, I checked every current record against an archive of more than 26,000 entries."
+  },
+  {
+    "date": "2026-12-13",
+    "tag": "muSim",
+    "org": "Saxena Lab",
+    "text": "Designing a way to separate the simulator, sensors, and training code so the lab can compare learning methods across different body models."
+  }
+]

@@ -1,40 +1,49 @@
-import { ArrowRight } from "lucide-react";
-import { building } from "../data/profile.js";
-import { navigate } from "../lib/route.js";
+import { ArrowUpRight } from "lucide-react";
+import { building, updated } from "../data/profile.js";
+import StudyLink from "./StudyLink.jsx";
 import SectionHeading from "./SectionHeading.jsx";
+import DrawingBoard from "./DrawingBoard";
 
-/** What I'm working on right now: one line per project, kept current in profile.js */
+/** Keep the illustrated experiments beside the complete list of current work. */
 export default function Log() {
   if (!building.length) return null;
   return (
     <section id="now" className="py-16">
-      <SectionHeading id="now" title="Building now">
-        What I'm working on right now.
+      <SectionHeading title="Building now">
+        Updated {new Date(updated).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
       </SectionHeading>
-      <ul className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2">
-        {building.map((b) => (
-          <li key={b.tag} className="flex flex-col gap-2 bg-night p-5">
-            <p className="font-mono text-[11px] uppercase tracking-widest">
-              <span className="text-ember">{b.tag}</span>
-              {b.org && <span className="text-mute"> · {b.org}</span>}
-            </p>
-            <p className="text-[15px] leading-relaxed text-ink/90">{b.text}</p>
-            {b.slug && (
-              <a
-                href={`/work/${b.slug}`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  navigate(`/work/${b.slug}`);
-                }}
-                className="mt-auto inline-flex items-center gap-1.5 pt-1 font-mono text-xs uppercase tracking-widest text-mute hover:text-ember"
-              >
-                Case study <ArrowRight size={12} aria-hidden="true" />
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="workbench">
+        <DrawingBoard />
+        <ul className="updates">
+          {building.map((b) => (
+            <li key={b.tag}>
+              <h3>
+                {b.slug ? (
+                  <StudyLink slug={b.slug}>
+                    {b.tag}
+                    <span className="sr-only"> case study</span>
+                    <ArrowUpRight size={19} aria-hidden="true" />
+                  </StudyLink>
+                ) : (
+                  b.tag
+                )}
+                {b.org && <span> · {b.org}</span>}
+              </h3>
+              <p>{b.text}</p>
+              {b.previous.length > 0 && (
+                <details className="earlier">
+                  <summary>Earlier updates ({b.previous.length})</summary>
+                  {b.previous.map((entry) => (
+                    <p key={entry.date + entry.text}>
+                      <time dateTime={entry.date}>{entry.date}</time> {entry.text}
+                    </p>
+                  ))}
+                </details>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -35,10 +35,10 @@ const COLUMN_FIELDS = [["name", "Names column"], ["whatsappPhone", "WhatsApp num
 const TAGS = { name: "Name", whatsappPhone: "WhatsApp", church: "Church" };
 
 const inputBase =
-  "h-9 w-full rounded border bg-[#f4f8fa] px-2.5 text-[13px] text-[#102a43] outline-none transition focus:border-[#0f9d8a] focus:ring-2 focus:ring-[#0f9d8a]/15";
+  "h-9 w-full rounded border bg-[#f4f8fa] px-2.5 text-[13px] text-[#102a43] outline-none transition focus:border-[#087769] focus:ring-2 focus:ring-[#087769]/15";
 const brandBtn =
-  "inline-flex h-11 items-center gap-2 rounded-md bg-[#0f9d8a] px-5 text-sm font-semibold text-white transition hover:bg-[#087987] disabled:cursor-not-allowed disabled:opacity-45";
-const scriptFocus = " !border-[#0f9d8a] ring-2 ring-[#0f9d8a]/15";
+  "inline-flex h-11 items-center gap-2 rounded-md bg-[#087769] px-5 text-sm font-semibold text-white transition hover:bg-[#087987] disabled:cursor-not-allowed disabled:opacity-45";
+const scriptFocus = " !border-[#087769] ring-2 ring-[#087769]/15";
 
 // ----- wizard state (pure transitions, shared by the script and the visitor) ---------------
 
@@ -306,18 +306,18 @@ function HubPortal(props) {
       <header className="flex-none border-b border-[#dce8ed] bg-white">
         <div className="mx-auto flex min-h-16 w-full max-w-4xl items-center justify-between px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="relative grid h-9 w-9 flex-none place-items-center rounded-lg bg-[#0f9d8a] text-sm font-bold text-white shadow-sm">
+            <span className="relative grid h-9 w-9 flex-none place-items-center rounded-lg bg-[#087769] text-sm font-bold text-white shadow-sm">
               B
               <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[#f5ad22]" />
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-sm font-bold">BENMP Partners</span>
-              <span className="block text-[11px] text-[#62798a]">Hub workspace</span>
+              <span className="block text-[11px] text-[#506676]">Hub workspace</span>
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="rounded-full border border-[#0f9d8a]/15 bg-[#0f9d8a]/5 px-3 py-1.5 text-xs font-semibold text-[#0f9d8a]">{country.hubLabel}</span>
-            <span className="flex h-9 items-center gap-1.5 rounded-md border border-[#dce8ed] bg-[#f4f8fa] px-3 text-xs font-semibold text-[#62798a]">
+            <span className="rounded-full border border-[#087769]/15 bg-[#087769]/5 px-3 py-1.5 text-xs font-semibold text-[#087769]">{country.hubLabel}</span>
+            <span className="flex h-9 items-center gap-1.5 rounded-md border border-[#dce8ed] bg-[#f4f8fa] px-3 text-xs font-semibold text-[#506676]">
               <LogOut className="h-3.5 w-3.5" aria-hidden /> Sign out
             </span>
           </div>
@@ -328,7 +328,7 @@ function HubPortal(props) {
           {HUB_TABS.map(([label, icon]) => (
             <span
               key={label}
-              className={`flex flex-none items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] font-semibold ${label === "Upload" ? "border-[#0f9d8a] text-[#0f9d8a]" : "border-transparent text-[#62798a]"}`}
+              className={`flex flex-none items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] font-semibold ${label === "Upload" ? "border-[#087769] text-[#087769]" : "border-transparent text-[#506676]"}`}
             >
               {createElement(icon, { className: "h-3.5 w-3.5", "aria-hidden": true })}
               {label}
@@ -336,12 +336,13 @@ function HubPortal(props) {
           ))}
         </div>
       </nav>
-      <main ref={mainRef} className={`relative min-h-0 flex-1 [scrollbar-width:none] ${live ? "overflow-y-auto" : "overflow-hidden"}`}>
+      <main ref={mainRef} aria-label="Partner records" tabIndex={live ? 0 : undefined}
+        className={`relative min-h-0 flex-1 focus-visible:-outline-offset-4 [scrollbar-width:none] ${live ? "overflow-y-auto" : "overflow-hidden"}`}>
         <div ref={contentRef} className="relative mx-auto w-full max-w-4xl px-6 pb-10 pt-8">
           <div className="space-y-6">
             <div>
               <h1 className="text-2xl font-bold">{country.hubLabel}</h1>
-              <p className="mt-1 text-sm text-[#62798a]">{country.region} · Led by {LEADER}</p>
+              <p className="mt-1 text-sm text-[#506676]">{country.region} · Led by {LEADER}</p>
             </div>
             <Wizard {...props} pill={readout} />
             <HubTotals partners={w.partners} live={live} />
@@ -361,11 +362,11 @@ function StepIndicator({ current }) {
       {STEPS.map((s, i) => (
         <li key={s.key} className="flex items-center gap-1.5">
           <span
-            className={`grid h-6 w-6 flex-none place-items-center rounded-full text-[11px] font-bold ${i < idx ? "bg-[#32c978]/15 text-[#32c978]" : i === idx ? "bg-[#0f9d8a] text-white" : "bg-[#edf1f2] text-[#62798a]"}`}
+            className={`grid h-6 w-6 flex-none place-items-center rounded-full text-[11px] font-bold ${i < idx ? "bg-[#32c978]/15 text-[#32c978]" : i === idx ? "bg-[#087769] text-white" : "bg-[#edf1f2] text-[#506676]"}`}
           >
             {i < idx ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}
           </span>
-          <span className={`text-xs font-semibold ${i === idx ? "text-[#102a43]" : "text-[#62798a]"}`}>{s.label}</span>
+          <span className={`text-xs font-semibold ${i === idx ? "text-[#102a43]" : "text-[#506676]"}`}>{s.label}</span>
           {i < STEPS.length - 1 && <span className="mx-1 h-px w-7 bg-[#dce8ed]" aria-hidden />}
         </li>
       ))}
@@ -393,13 +394,13 @@ function UploadStep({ w, userBusy, live }) {
   return (
     <div
       data-cur="dropzone"
-      className={`rounded-lg border-2 border-dashed px-4 py-10 text-center transition ${w.dragging ? "border-[#0f9d8a] bg-[#0f9d8a]/5" : "border-[#dce8ed] bg-[#f4f8fa]/40"}`}
+      className={`rounded-lg border-2 border-dashed px-4 py-10 text-center transition ${w.dragging ? "border-[#087769] bg-[#087769]/5" : "border-[#dce8ed] bg-[#f4f8fa]/40"}`}
     >
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-lg bg-[#0f9d8a]/10 text-[#0f9d8a]">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-lg bg-[#087769]/10 text-[#087769]">
         <FileUp className="h-6 w-6" aria-hidden />
       </span>
       <h2 className="mt-3 text-base font-semibold">Upload your hub&apos;s partner list</h2>
-      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#62798a]">
+      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#506676]">
         An Excel file (.xlsx) or CSV with names, WhatsApp numbers, and the church each partner belongs to. You will check and correct
         everything before anything is saved: nothing goes in behind your back.
       </p>
@@ -408,7 +409,7 @@ function UploadStep({ w, userBusy, live }) {
           {w.busy ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <FileSpreadsheet className="h-4 w-4" aria-hidden />}
           {w.busy ? "Reading file..." : "Choose file"}
         </button>
-        <p className="mt-2 text-xs text-[#62798a]">or drag the file anywhere into this box</p>
+        <p className="mt-2 text-xs text-[#506676]">or drag the file anywhere into this box</p>
       </div>
     </div>
   );
@@ -422,10 +423,10 @@ function MapStep({ w, setW, userBusy, reset, live, ui }) {
     <div className="space-y-5">
       <div>
         <h2 className="text-base font-semibold">Where is everything in “{FILE_NAME}”?</h2>
-        <p className="mt-1 text-sm text-[#62798a]">Pick the sheet, then point at the four columns. Column titles in the file don&apos;t matter: your choice here does.</p>
+        <p className="mt-1 text-sm text-[#506676]">Pick the sheet, then point at the four columns. Column titles in the file don&apos;t matter: your choice here does.</p>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={hasHeader} onChange={(e) => live && setW((s) => ({ ...s, hasHeader: e.target.checked }))} className="h-4 w-4 accent-[#0f9d8a]" />
+        <input type="checkbox" checked={hasHeader} onChange={(e) => live && setW((s) => ({ ...s, hasHeader: e.target.checked }))} className="h-4 w-4 accent-[#087769]" />
         The first row is column titles, not a person
       </label>
       <div className="grid grid-cols-4 gap-3">
@@ -455,12 +456,12 @@ function MapStep({ w, setW, userBusy, reset, live, ui }) {
                 return (
                   <th key={c} className="border-b border-[#dce8ed] px-3 py-1.5">
                     {tag ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#0f9d8a] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ animation: "pi-in .25s ease-out" }}>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#087769] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ animation: "pi-in .25s ease-out" }}>
                         <Check className="h-3 w-3" aria-hidden />
                         {TAGS[tag]}
                       </span>
                     ) : (
-                      <span className="inline-block h-px w-3 bg-[#62798a]/40 align-middle" aria-hidden />
+                      <span className="inline-block h-px w-3 bg-[#506676]/40 align-middle" aria-hidden />
                     )}
                   </th>
                 );
@@ -471,7 +472,7 @@ function MapStep({ w, setW, userBusy, reset, live, ui }) {
             {SHEET.slice(0, 6).map((r, i) => (
               <tr key={i} className={i === 0 && hasHeader ? "bg-[#edf1f2]/60 font-semibold" : "odd:bg-[#f4f8fa]"}>
                 {r.map((cell, c) => (
-                  <td key={c} className={`whitespace-nowrap border-b border-[#dce8ed] px-3 py-1.5 ${tagFor(c) ? "bg-[#0f9d8a]/5 text-[#102a43]" : "text-[#62798a]"}`}>
+                  <td key={c} className={`whitespace-nowrap border-b border-[#dce8ed] px-3 py-1.5 ${tagFor(c) ? "bg-[#087769]/5 text-[#102a43]" : "text-[#506676]"}`}>
                     {c === 2 && i > 0 ? maskPhone(cell) : cell}
                   </td>
                 ))}
@@ -481,7 +482,7 @@ function MapStep({ w, setW, userBusy, reset, live, ui }) {
         </table>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => live && reset()} className="text-sm font-semibold text-[#62798a] hover:text-[#102a43]">Start over</button>
+        <button type="button" onClick={() => live && reset()} className="text-sm font-semibold text-[#506676] hover:text-[#102a43]">Start over</button>
         <button data-cur="check-rows" type="button" disabled={!!w.busy || !ready} onClick={() => live && userBusy("check")} className={brandBtn}>
           {w.busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
           Check the rows
@@ -501,16 +502,16 @@ function PreviewStep({ w, validated, byRow, editRow, userBusy, reset, scrollTo, 
         {pill && <Readout row={pill} country={country} />}
         <div>
           <h2 className="text-base font-semibold">Check before saving</h2>
-          <p className="mt-0.5 text-sm text-[#62798a]">
+          <p className="mt-0.5 text-sm text-[#506676]">
             {active} row{active === 1 ? "" : "s"} from “{SHEET_NAME}”
             {flagged > 0 ? (
-              <span className="font-semibold text-[#ec5c8d]"> · {flagged} need{flagged === 1 ? "s" : ""} attention: the reason is written under each flagged row</span>
+              <span className="font-semibold text-[#b01b52]"> · {flagged} need{flagged === 1 ? "s" : ""} attention: the reason is written under each flagged row</span>
             ) : (
               <span className="font-semibold text-[#32c978]"> · all clean</span>
             )}
           </p>
           {updates > 0 && (
-            <p className="mt-1 text-sm text-[#62798a]">
+            <p className="mt-1 text-sm text-[#506676]">
               <span className="font-semibold text-[#102a43]">{updates} row{updates === 1 ? "" : "s"} will update {updates === 1 ? "a partner" : "partners"} you already have</span>{" "}
               (same name and same number). Their church and details will be updated to what is shown here. Giving history is not affected.
             </p>
@@ -521,25 +522,25 @@ function PreviewStep({ w, validated, byRow, editRow, userBusy, reset, scrollTo, 
             <button
               type="button"
               onClick={() => live && scrollTo(`row-${validated.find((v) => v.issues.length > 0).rowIndex}`, 120)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#ec5c8d]/30 bg-[#ec5c8d]/5 px-3 text-xs font-semibold text-[#ec5c8d] transition hover:bg-[#ec5c8d]/10"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#ec5c8d]/30 bg-[#ec5c8d]/5 px-3 text-xs font-semibold text-[#b01b52] transition hover:bg-[#ec5c8d]/10"
             >
               <ArrowDown className="h-3.5 w-3.5" aria-hidden />
               Go to first problem
             </button>
           )}
-          <button type="button" onClick={() => live && reset()} className="text-sm font-semibold text-[#62798a] hover:text-[#102a43]">Start over</button>
+          <button type="button" onClick={() => live && reset()} className="text-sm font-semibold text-[#506676] hover:text-[#102a43]">Start over</button>
         </div>
       </div>
 
       <div className="overflow-hidden rounded border border-[#dce8ed]">
         <table className="w-full table-fixed text-left text-[13px]">
           <thead>
-            <tr className="bg-[#edf1f2] text-xs font-semibold text-[#62798a]">
+            <tr className="bg-[#edf1f2] text-xs font-semibold text-[#506676]">
               <th className="w-14 px-2 py-2">Row</th>
               <th className="w-[27%] px-2 py-2">Name</th>
               <th className="w-[25%] px-2 py-2">WhatsApp number</th>
               <th className="px-2 py-2">Church</th>
-              <th className="w-[92px] px-2 py-2" />
+              <th className="w-[92px] px-2 py-2"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -551,7 +552,7 @@ function PreviewStep({ w, validated, byRow, editRow, userBusy, reset, scrollTo, 
       </div>
 
       {w.error && (
-        <p role="alert" className="flex items-start gap-2 rounded-md border border-[#ec5c8d]/25 bg-[#ec5c8d]/5 px-3 py-2.5 text-[13px] leading-5 text-[#ec5c8d]">
+        <p role="alert" className="flex items-start gap-2 rounded-md border border-[#ec5c8d]/25 bg-[#ec5c8d]/5 px-3 py-2.5 text-[13px] leading-5 text-[#b01b52]">
           <CircleAlert className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
           {w.error}
         </p>
@@ -572,13 +573,13 @@ function PreviewRow({ row, v, onEdit, live, ui, setUi }) {
   const td = "px-2 py-1.5";
   if (row.removed) {
     return (
-      <tr className="bg-[#edf1f2]/40 text-[#62798a]">
+      <tr className="bg-[#edf1f2]/40 text-[#506676]">
         <td className={`${td} tabular-nums`}>{row.rowIndex}</td>
         <td className={`${td} line-through`}>{row.name}</td>
         <td className={`${td} line-through`}>{maskPhone(row.whatsappPhone)}</td>
         <td className={`${td} line-through`}>{row.church}</td>
         <td className={`${td} text-right`}>
-          <button type="button" onClick={() => live && onEdit(row.rowIndex, { removed: false })} title="Put this row back" className="inline-flex h-8 items-center gap-1 rounded px-2 text-xs font-semibold text-[#62798a] hover:bg-[#edf1f2] hover:text-[#102a43]">
+          <button type="button" onClick={() => live && onEdit(row.rowIndex, { removed: false })} title="Put this row back" className="inline-flex h-8 items-center gap-1 rounded px-2 text-xs font-semibold text-[#506676] hover:bg-[#edf1f2] hover:text-[#102a43]">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             Restore
           </button>
@@ -595,21 +596,21 @@ function PreviewRow({ row, v, onEdit, live, ui, setUi }) {
   return (
     <>
       <tr data-cur={`row-${row.rowIndex}`} className="align-top odd:bg-[#f4f8fa]" data-flagged={flagged || undefined}>
-        <td className="whitespace-nowrap px-2 py-2.5 tabular-nums text-[#62798a]">
+        <td className="whitespace-nowrap px-2 py-2.5 tabular-nums text-[#506676]">
           <span className="inline-flex items-center gap-1">
-            {flagged ? <TriangleAlert className="h-3.5 w-3.5 text-[#ec5c8d]" aria-hidden /> : <CircleCheck className="h-3.5 w-3.5 text-[#32c978]" aria-hidden />}
+            {flagged ? <TriangleAlert className="h-3.5 w-3.5 text-[#b01b52]" aria-hidden /> : <CircleCheck className="h-3.5 w-3.5 text-[#32c978]" aria-hidden />}
             {row.rowIndex}
           </span>
         </td>
         <td className={td}>
           <FlaggedCell message={issueFor("name")}>
-            <input data-cur={`name-${row.rowIndex}`} value={row.name} readOnly={!live} onChange={(e) => onEdit(row.rowIndex, { name: e.target.value })} className={inputBase + border("name") + scripted(`name-${row.rowIndex}`)} />
+            <input aria-label={`Name, row ${row.rowIndex}`} data-cur={`name-${row.rowIndex}`} value={row.name} readOnly={!live} onChange={(e) => onEdit(row.rowIndex, { name: e.target.value })} className={inputBase + border("name") + scripted(`name-${row.rowIndex}`)} />
           </FlaggedCell>
         </td>
         <td className={td}>
           <FlaggedCell message={issueFor("whatsappPhone")}>
             <input
-              data-cur={`wa-${row.rowIndex}`}
+              aria-label={`WhatsApp number, row ${row.rowIndex}`} data-cur={`wa-${row.rowIndex}`}
               value={editingPhone ? row.whatsappPhone : maskPhone(row.whatsappPhone)}
               inputMode="tel"
               readOnly={!live}
@@ -622,7 +623,7 @@ function PreviewRow({ row, v, onEdit, live, ui, setUi }) {
         </td>
         <td className={td}>
           <FlaggedCell message={issueFor("church")}>
-            <select data-cur={`church-${row.rowIndex}`} value={matched ?? ""} onChange={(e) => live && onEdit(row.rowIndex, { church: e.target.value })} className={inputBase + border("church") + scripted(`church-${row.rowIndex}`)}>
+            <select aria-label={`Church, row ${row.rowIndex}`} data-cur={`church-${row.rowIndex}`} value={matched ?? ""} onChange={(e) => live && onEdit(row.rowIndex, { church: e.target.value })} className={inputBase + border("church") + scripted(`church-${row.rowIndex}`)}>
               <option value="" disabled>{row.church ? `“${row.church.slice(0, 28)}”: pick from list` : "Pick church..."}</option>
               {CHURCHES.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -631,7 +632,7 @@ function PreviewRow({ row, v, onEdit, live, ui, setUi }) {
           </FlaggedCell>
         </td>
         <td className={`${td} text-right`}>
-          <button data-cur={`trash-${row.rowIndex}`} type="button" onClick={() => live && onEdit(row.rowIndex, { removed: true })} title="Leave this row out" className="inline-flex h-8 w-8 items-center justify-center rounded text-[#62798a] hover:bg-[#ec5c8d]/10 hover:text-[#ec5c8d]">
+          <button data-cur={`trash-${row.rowIndex}`} type="button" onClick={() => live && onEdit(row.rowIndex, { removed: true })} title="Leave this row out" className="inline-flex h-8 w-8 items-center justify-center rounded text-[#506676] hover:bg-[#ec5c8d]/10 hover:text-[#b01b52]">
             <Trash2 className="h-4 w-4" aria-hidden />
           </button>
         </td>
@@ -641,7 +642,7 @@ function PreviewRow({ row, v, onEdit, live, ui, setUi }) {
         <tr className="bg-[#ec5c8d]/5">
           <td />
           <td colSpan={4} className="px-2 pb-2.5 pt-0">
-            <ul className="space-y-0.5 text-[13px] leading-5 text-[#ec5c8d]">
+            <ul className="space-y-0.5 text-[13px] leading-5 text-[#b01b52]">
               {issues.map((i, n) => (
                 <li key={n}><span className="font-semibold">{FIELD_LABEL[i.field]}:</span> {i.message}</li>
               ))}
@@ -660,9 +661,9 @@ function FlaggedCell({ message, children }) {
     <div title={message}>
       <div className="relative">
         {children}
-        <TriangleAlert className="pointer-events-none absolute -right-1.5 -top-1.5 h-4 w-4 rounded-full bg-white text-[#ec5c8d]" aria-hidden />
+        <TriangleAlert className="pointer-events-none absolute -right-1.5 -top-1.5 h-4 w-4 rounded-full bg-white text-[#b01b52]" aria-hidden />
       </div>
-      <p className="mt-1 text-[11px] leading-4 text-[#ec5c8d]">{message}</p>
+      <p className="mt-1 text-[11px] leading-4 text-[#b01b52]">{message}</p>
     </div>
   );
 }
@@ -675,7 +676,7 @@ function DoneStep({ w, reset, live }) {
         <CircleCheck className="h-6 w-6" aria-hidden />
       </span>
       <h2 className="mt-3 text-base font-semibold">{accepted} partner{accepted === 1 ? "" : "s"} saved</h2>
-      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#62798a]">
+      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#506676]">
         From “{FILE_NAME}”
         {removed > 0 ? `: ${removed} row${removed === 1 ? " was" : "s were"} left out and kept on record.` : "."} They now count toward your hub&apos;s totals below.
       </p>
@@ -693,7 +694,7 @@ function HubTotals({ partners, live }) {
     <>
       <div className="grid grid-cols-2 gap-4">
         {[
-          [Church, CHURCHES.length, "Churches in this hub", "bg-[#0f9d8a]/10 text-[#0f9d8a]"],
+          [Church, CHURCHES.length, "Churches in this hub", "bg-[#087769]/10 text-[#087769]"],
           [Users, partners, "Partners uploaded by this hub", "bg-[#32c978]/10 text-[#32c978]"],
         ].map(([icon, value, label, tone]) => (
           <div key={label} className="rounded-lg border border-[#dce8ed] bg-white p-5">
@@ -703,7 +704,7 @@ function HubTotals({ partners, live }) {
               </span>
               <div>
                 <p className="text-xl font-bold tabular-nums">{value}</p>
-                <p className="text-xs text-[#62798a]">{label}</p>
+                <p className="text-xs text-[#506676]">{label}</p>
               </div>
             </div>
           </div>
@@ -713,9 +714,9 @@ function HubTotals({ partners, live }) {
         <button type="button" onClick={() => live && setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 p-5 text-left">
           <div>
             <h2 className="text-sm font-semibold">Your hub&apos;s approved church list</h2>
-            <p className="mt-0.5 text-xs text-[#62798a]">Church names in your uploads must match one of these: open the list to check your spreadsheet before uploading.</p>
+            <p className="mt-0.5 text-xs text-[#506676]">Church names in your uploads must match one of these: open the list to check your spreadsheet before uploading.</p>
           </div>
-          <ChevronDown className={`h-4 w-4 flex-none text-[#62798a] transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+          <ChevronDown className={`h-4 w-4 flex-none text-[#506676] transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
         </button>
         {open && (
           <div className="border-t border-[#dce8ed] px-5 py-4">
@@ -749,7 +750,7 @@ function ScriptLayer({ ui }) {
           className="pointer-events-none absolute z-40"
           style={{ left: cursor.x, top: cursor.y, transition: cursor.jump ? "none" : "left .55s cubic-bezier(.4,0,.2,1), top .55s cubic-bezier(.4,0,.2,1)" }}
         >
-          <span key={clicks} className="absolute left-0 top-0 h-8 w-8 rounded-full bg-[#0f9d8a]/40" style={{ animation: clicks ? "pi-click .45s ease-out forwards" : "none", opacity: 0 }} />
+          <span key={clicks} className="absolute left-0 top-0 h-8 w-8 rounded-full bg-[#087769]/40" style={{ animation: clicks ? "pi-click .45s ease-out forwards" : "none", opacity: 0 }} />
           <svg width="20" height="22" viewBox="0 0 20 22" className="relative drop-shadow-[0_2px_3px_rgba(0,0,0,0.3)]" aria-hidden="true">
             <path d="M2 1.5 L2 17 L6.2 13.2 L9 19.6 L11.9 18.3 L9.2 12.1 L15 12.1 Z" fill="#102a43" stroke="white" strokeWidth="1.4" strokeLinejoin="round" />
           </svg>
@@ -857,7 +858,7 @@ const toneClass = (tone) => (tone === "good" ? "text-emerald-700" : tone === "wa
 function Stat({ label, value, tone }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-sm">
-      <span className="text-[#62798a]">{label}</span>
+      <span className="text-[#506676]">{label}</span>
       <span className={`font-semibold tabular-nums ${toneClass(tone)}`}>{value}</span>
     </div>
   );
@@ -866,9 +867,9 @@ function Stat({ label, value, tone }) {
 function MonthPicker() {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-[#62798a]">Month</span>
-      <span className="flex items-center gap-6 rounded border border-[#dce8ed] px-3 py-1.5 text-sm">October 2026 <ChevronDown className="h-3.5 w-3.5 text-[#62798a]" aria-hidden /></span>
-      <span className="rounded bg-[#0f9d8a] px-3 py-1.5 text-sm font-semibold text-white">Show</span>
+      <span className="text-sm text-[#506676]">Month</span>
+      <span className="flex items-center gap-6 rounded border border-[#dce8ed] px-3 py-1.5 text-sm">October 2026 <ChevronDown className="h-3.5 w-3.5 text-[#506676]" aria-hidden /></span>
+      <span className="rounded bg-[#087769] px-3 py-1.5 text-sm font-semibold text-white">Show</span>
     </div>
   );
 }
@@ -886,7 +887,7 @@ function OfficeConsole({ view, setView, partners }) {
             </span>
             <span className="leading-tight">
               <span className="block text-sm font-bold text-[#073b4c]">BENMP Partners</span>
-              <span className="block whitespace-nowrap text-[11px] text-[#62798a]">Healing Jesus Campaign</span>
+              <span className="block whitespace-nowrap text-[11px] text-[#506676]">Healing Jesus Campaign</span>
             </span>
           </span>
           <nav className="ml-auto flex self-stretch">
@@ -898,17 +899,17 @@ function OfficeConsole({ view, setView, partners }) {
               </span>
             ))}
           </nav>
-          <span className="whitespace-nowrap rounded-full border border-[#dce8ed] bg-[#f4f8fa] px-3 py-1.5 text-[11px] font-semibold text-[#62798a]">Staff workspace</span>
+          <span className="whitespace-nowrap rounded-full border border-[#dce8ed] bg-[#f4f8fa] px-3 py-1.5 text-[11px] font-semibold text-[#506676]">Staff workspace</span>
         </div>
       </header>
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-8 [scrollbar-width:none]">
+      <main aria-label="Partner administration" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-4 py-8 focus-visible:-outline-offset-4 [scrollbar-width:none]">
         <div className="mx-auto max-w-6xl">
           {view === "blocks" ? <AdminBlocks delta={delta} open={() => setView("africa")} /> : <AdminRegion partners={partners} back={() => setView("blocks")} />}
         </div>
       </main>
       <span className="absolute bottom-6 right-6 flex items-center gap-2">
-        <span className="rounded-full border border-[#0f9d8a]/20 bg-white px-3 py-2 text-xs font-bold text-[#0f9d8a] shadow-lg">Ask BENMP AI</span>
-        <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[#0f9d8a] text-white shadow-[0_12px_30px_rgba(0,95,112,0.32)] ring-4 ring-white">
+        <span className="rounded-full border border-[#087769]/20 bg-white px-3 py-2 text-xs font-bold text-[#087769] shadow-lg">Ask BENMP AI</span>
+        <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[#087769] text-white shadow-[0_12px_30px_rgba(0,95,112,0.32)] ring-4 ring-white">
           <Sparkles className="h-6 w-6" aria-hidden />
           <span className="absolute -bottom-1 rounded-full bg-[#f5ad22] px-1.5 py-0.5 text-[9px] font-black leading-none text-[#17344a] ring-2 ring-white">AI</span>
         </span>
@@ -923,7 +924,7 @@ function AdminBlocks({ delta, open }) {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Admins</h1>
-          <p className="mt-1 text-sm text-[#62798a]">Every hub admin&apos;s report for October 2026. Open a block to see its hubs.</p>
+          <p className="mt-1 text-sm text-[#506676]">Every hub admin&apos;s report for October 2026. Open a block to see its hubs.</p>
         </div>
         <MonthPicker />
       </div>
@@ -938,11 +939,11 @@ function AdminBlocks({ delta, open }) {
               key={b.label}
               type="button"
               onClick={() => b.region && open()}
-              className={`flex h-full w-full flex-col rounded-lg border border-[#dce8ed] bg-white p-4 text-left shadow-[0_2px_8px_rgba(16,42,67,0.07)] transition ${setUp ? "hover:border-[#0f9d8a]" : "cursor-default opacity-70"} ${b.region ? "" : "cursor-default"}`}
+              className={`flex h-full w-full flex-col rounded-lg border border-[#dce8ed] bg-white p-4 text-left shadow-[0_2px_8px_rgba(16,42,67,0.07)] transition ${setUp ? "hover:border-[#087769]" : "cursor-default opacity-70"} ${b.region ? "" : "cursor-default"}`}
             >
               <div className="flex w-full items-baseline justify-between">
                 <h2 className="text-lg font-bold">{b.label}</h2>
-                {setUp && <span className="text-xs text-[#62798a]">{b.hubs} hubs</span>}
+                {setUp && <span className="text-xs text-[#506676]">{b.hubs} hubs</span>}
               </div>
               {setUp ? (
                 <div className="mt-3 w-full space-y-1.5">
@@ -953,14 +954,14 @@ function AdminBlocks({ delta, open }) {
                   <Stat label="Giving this month" value={formatGhs(b.giving)} />
                 </div>
               ) : (
-                <p className="mt-3 text-sm text-[#62798a]">Not set up yet. Its hubs and branches have not been added.</p>
+                <p className="mt-3 text-sm text-[#506676]">Not set up yet. Its hubs and branches have not been added.</p>
               )}
             </button>
           );
         })}
       </div>
       <h2 className="mt-10 text-lg font-bold">Office reports</h2>
-      <p className="mt-1 text-sm text-[#62798a]">The full reports behind these figures, for every church at once.</p>
+      <p className="mt-1 text-sm text-[#506676]">The full reports behind these figures, for every church at once.</p>
       <div className="mt-4 grid grid-cols-4 gap-3">
         {[
           ["Cash Form Monitoring", "Which churches have filed this month's cash report."],
@@ -969,8 +970,8 @@ function AdminBlocks({ delta, open }) {
           ["Executive Summary", "The headline giving figures, with a CSV download."],
         ].map(([title, text]) => (
           <div key={title} className="rounded-lg border border-[#dce8ed] bg-white p-4 shadow-[0_2px_8px_rgba(16,42,67,0.07)]">
-            <span className="font-semibold text-[#0f9d8a]">{title} →</span>
-            <span className="mt-1 block text-sm text-[#62798a]">{text}</span>
+            <span className="font-semibold text-[#087769]">{title} →</span>
+            <span className="mt-1 block text-sm text-[#506676]">{text}</span>
           </div>
         ))}
       </div>
@@ -981,7 +982,7 @@ function AdminBlocks({ delta, open }) {
 function AdminRegion({ partners, back }) {
   return (
     <>
-      <nav className="text-sm text-[#62798a]">
+      <nav className="text-sm text-[#506676]">
         <button type="button" onClick={back} className="hover:text-[#102a43]">Admins</button>
         {" / "}
         <span className="font-semibold text-[#102a43]">UD AF</span>
@@ -989,13 +990,13 @@ function AdminRegion({ partners, back }) {
       <div className="mt-2 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">UD AF</h1>
-          <p className="mt-1 text-sm text-[#62798a]">33 hubs, October 2026. Open a hub to see its branches.</p>
+          <p className="mt-1 text-sm text-[#506676]">33 hubs, October 2026. Open a hub to see its branches.</p>
         </div>
         <MonthPicker />
       </div>
       <div className="mt-6 overflow-hidden rounded-lg border border-[#dce8ed] bg-white">
         <table className="w-full text-sm">
-          <thead className="border-b border-[#dce8ed] text-left text-xs uppercase text-[#62798a]">
+          <thead className="border-b border-[#dce8ed] text-left text-xs uppercase text-[#506676]">
             <tr>
               <th className="px-4 py-3">Hub</th>
               <th className="px-4 py-3">Admin</th>
@@ -1010,7 +1011,7 @@ function AdminRegion({ partners, back }) {
               const cash = ofTotal(h.cash, h.branches);
               return (
                 <tr key={h.label} className={`border-b border-[#dce8ed] last:border-0 hover:bg-[#f4f8fa]`}>
-                  <td className="px-4 py-3 font-semibold text-[#0f9d8a]">{h.label}</td>
+                  <td className="px-4 py-3 font-semibold text-[#087769]">{h.label}</td>
                   <td className="px-4 py-3">{h.admin}</td>
                   <td className={`px-4 py-3 ${h.last ? "" : "text-red-700"}`}>{h.last ?? "Not yet"}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{(h.partners ?? partners).toLocaleString("en-US")}</td>

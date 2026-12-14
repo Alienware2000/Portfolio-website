@@ -1,0 +1,186 @@
+// Check the built site locally, without relying on a live API or browser.
+import { readFile, stat } from "node:fs/promises";
+import assert from "node:assert/strict";
+import {
+  profile,
+  projects,
+  caseStudies,
+  notebook,
+  experience,
+  leadership,
+  achievements,
+  building,
+  updated,
+} from "../src/data/profile.js";
+import { FILES } from "./agent-files.mjs";
+
+const url = (name) => new URL("../dist/" + name, import.meta.url);
+const read = (name) => readFile(url(name), "utf8");
+const schema = (html) =>
+  JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const includes = (body, text) => assert.ok(body.includes(text), "Missing " + text);
+
+async function checkPage(path, slug) {
+  const html = await read(path);
+  const card = `og/${slug}.jpg`;
+  const jpg = await readFile(url(card));
+  // Chromium emits baseline JPEG images. The frame header gives height and width.
+  const header = jpg.indexOf(Buffer.from([0xff, 0xc0]));
+  assert.notEqual(header, -1, card);
+  assert.deepEqual([jpg.readUInt16BE(header + 7), jpg.readUInt16BE(header + 5)], [1200, 630], card);
+  for (const tag of ["og:image", "twitter:image"]) {
+    includes(html, `"${tag}" content="https://davidantwi.vercel.app/${card}"`);
+  }
+  assert.doesNotMatch(html, /__DAVID_TAGLINE__|\bundefined\b|\[object Object\]/);
+  assert.equal((html.match(/<h1>/g) ?? []).length, 1, path);
+  for (const [, file] of html.matchAll(/(?:href|src)="\/([^"#?]+)/g)) {
+    const info = await stat(url(file));
+    if (info.isDirectory()) await stat(url(file + "/index.html"));
+    else assert.ok(info.size > 0, file);
+  }
+  return html;
+}
+
+for (const [file, generate] of Object.entries(FILES)) {
+  assert.equal(await read(file), generate(), file);
+}
+const home = await checkPage("index.html", "home");
+const resume = JSON.parse(await read("resume.json"));
+const full = await read("llms-full.txt");
+for (const note of building) {
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(note.date) && note.date <= updated, note.tag);
+  includes(home, escape(note.text));
+  includes(full, note.text);
+  let date = note.date;
+  for (const older of note.previous) {
+    assert.ok(older.date <= date, note.tag + " progress order");
+    includes(home, escape(older.text));
+    includes(full, older.text);
+    date = older.date;
+  }
+  if (note.slug) includes(await read("work/" + note.slug + ".md"), note.text);
+}
+assert.equal(resume.work.find((j) => j.name === "Beakr, Inc.").url, profile.beakr);
+includes(full, profile.beakr);
+includes(home, profile.beakr);
+const index = await read("llms.txt");
+const sitemap = await read("sitemap.xml");
+assert.equal(schema(home).description, profile.tagline);
+assert.equal(resume.meta.lastModified, updated);
+for (const body of [resume.basics.summary, full, index, home]) {
+  includes(body, profile.tagline);
+  includes(body, profile.status);
+}
+assert.equal(new Set(projects.map((p) => p.title)).size, projects.length);
+assert.deepEqual(
+  resume.projects.map((p) => p.name),
+  projects.map((p) => p.title),
+);
+for (const [i, project] of projects.entries()) {
+  assert.ok(project.stage && project.year && project.description && project.tags.length, project.title);
+  includes(full, `### ${project.title}\n\n${project.stage} · ${project.year}`);
+  includes(home, `<strong>${escape(project.title)}</strong> (${escape(project.stage)})`);
+  assert.equal(resume.projects[i].description, `${project.stage}. ${project.description}`);
+  if (project.featured) assert.ok(project.case, project.title);
+}
+const slugs = new Set(caseStudies.map((p) => p.slug));
+assert.equal(slugs.size, caseStudies.length);
+for (const item of [...experience, ...leadership, ...achievements]) {
+  if (item.caseSlug) assert.ok(slugs.has(item.caseSlug), item.caseSlug);
+}
+for (const item of [...building, ...notebook]) {
+  if (item.slug) assert.ok(slugs.has(item.slug), item.slug);
+}
+includes(home, 'id="notes"');
+for (const { slug, title, case: study, stage, cover, code } of caseStudies) {
+  includes(home, `/work/${slug}#challenge`);
+  includes(index, `/work/${slug}#challenge`);
+  const html = await checkPage(`work/${slug}/index.html`, slug);
+  const markdown = await read(`work/${slug}.md`);
+  assert.equal(schema(html).name, title);
+  assert.equal(schema(html).creativeWorkStatus, stage);
+  includes(html, `href="/work/${slug}.md"`);
+  includes(sitemap, `/work/${slug}</loc>`);
+  includes(index, `/work/${slug}.md) · ${stage}`);
+  includes(markdown, study.question);
+  includes(markdown, study.scope);
+  includes(full, markdown);
+  const sections = study.sections.map(({ id }) => id);
+  assert.equal(new Set(sections).size, sections.length, slug + " duplicate chapter");
+  for (const chapter of ["demo", "challenge", "solution", "results", "decisions", "architecture", "status"]) {
+    includes(html, `id="${chapter}"`);
+  }
+  for (const { id, title, nav, body, source, interactive } of study.sections) {
+    assert.ok(id && title && nav && body, slug + " missing chapter data");
+    assert.match(id, /^[a-z][a-z-]*$/);
+    includes(html, `id="${id}"`);
+    for (const sentence of [title, ...body]) {
+      includes(markdown, sentence);
+      includes(html, escape(sentence));
+    }
+    if (source) {
+      assert.ok(source.url.startsWith(code + "/blob/"), slug + " source is outside the public code link");
+      assert.match(source.url, /\/blob\/[0-9a-f]{40}\//, slug + " source needs a GitHub permalink");
+      includes(markdown, source.url);
+      includes(html, source.url);
+    }
+    if (interactive) assert.ok(["focus", "ghost", "rover", "parking"].includes(interactive), slug);
+  }
+  if (cover.replica) await stat(new URL(`../src/replicas/${cover.replica}.jsx`, import.meta.url));
+  for (const file of [
+    cover.img,
+    cover.video,
+    ...(study.media || []).flatMap((m) => [m.poster, m.img, m.video]),
+  ]) {
+    if (file) assert.ok((await stat(url(file.slice(1)))).size, file);
+  }
+  const nodes = new Set(study.arch.nodes.map((node) => node.id));
+  assert.ok(study.arch.ownership && !nodes.has("mine"), slug + " needs a distinct contribution summary");
+  includes(html, escape(study.arch.ownership));
+  includes(markdown, study.arch.ownership);
+  assert.equal(nodes.size, study.arch.nodes.length);
+  for (const node of study.arch.nodes) {
+    assert.ok(node.detail && node.tech && node.label, slug + " missing explanation for " + node.id);
+    assert.ok(
+      study.arch.edges.some((e) => [e.from, e.to].includes(node.id)),
+      slug + " disconnected part " + node.id,
+    );
+    includes(html, escape(node.detail));
+    includes(markdown, node.detail);
+  }
+  for (const layout of [study.arch.grid, study.arch.narrow]) {
+    for (const row of layout)
+      assert.equal(row.split(" ").length, layout === study.arch.grid ? 3 : 2, slug + " row width");
+    const ids = layout
+      .join(" ")
+      .split(" ")
+      .filter((s) => s !== ".");
+    assert.deepEqual(ids.sort(), [...nodes].sort(), slug + " blueprint component mismatch");
+    for (const { from, to, label } of study.arch.edges) {
+      assert.ok(label, slug + " missing connection label");
+      assert.ok(nodes.has(from) && nodes.has(to), slug);
+      const cell = (id) =>
+        layout.flatMap((row, y) => row.split(" ").map((key, x) => ({ key, x, y }))).find((n) => n.key === id);
+      const a = cell(from),
+        b = cell(to);
+      assert.ok(Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1, slug + " diagram skips a grid cell");
+    }
+  }
+  if (study.comparison) {
+    for (const row of study.comparison.rows) {
+      includes(markdown, row.join(" | "));
+      includes(html, row[0]);
+    }
+  }
+}
+// The two cohorts are paired runs over the same set of courses.
+const flights = caseStudies.find((p) => p.slug === "drone-swarm").case.comparison.rows;
+for (const column of [1, 2])
+  assert.equal(
+    flights.reduce((total, row) => total + row[column], 0),
+    1920,
+  );
+console.log(
+  `Verified ${projects.length} projects, ${caseStudies.length} case studies, ${slugs.size + 1} share cards and ${Object.keys(FILES).length} generated files.`,
+);

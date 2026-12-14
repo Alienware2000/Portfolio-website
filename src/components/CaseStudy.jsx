@@ -1,32 +1,57 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ExternalLink, Github, Link2, Lock, Play, Trophy } from "lucide-react";
-import { profile } from "../data/profile.js";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ExternalLink,
+  DraftingCompass,
+  Github,
+  Link2,
+  Play,
+} from "lucide-react";
+import { profile, building } from "../data/profile.js";
 import { navigate } from "../lib/route.js";
-import { setOverlay } from "../lib/overlay.js";
+import { alignInitialAnchor, studyAddress } from "../lib/anchor.js";
+import { useOverlay } from "../lib/overlay.js";
+import StudyExperiment from "./StudyExperiment";
+import FlightResults from "./FlightResults.jsx";
 import ArchDiagram from "./ArchDiagram.jsx";
 import Media from "./Media.jsx";
 import { useOnScreen } from "../lib/useOnScreen.js";
 
-function Block({ title, wide, children }) {
-  return (
-    <section className={`grid gap-3 border-t border-line py-8 ${wide ? "" : "md:grid-cols-[180px_1fr] md:gap-10"}`}>
-      <h3 className="label pt-1">{title}</h3>
-      <div className="min-w-0 text-[15px] leading-relaxed text-ink/90">{children}</div>
-    </section>
-  );
-}
-
-function CopyLink() {
+function CopyLink({ getAddress }) {
   const [done, setDone] = useState(false);
+  const [manual, setManual] = useState("");
   const copy = async () => {
+    const address = getAddress();
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(address);
       setDone(true);
       setTimeout(() => setDone(false), 1600);
-    } catch { /* clipboard blocked */ }
+    } catch {
+      setManual(address);
+    }
   };
+  if (manual)
+    return (
+      <input
+        className="copy-url"
+        aria-label="Copy this case study link"
+        readOnly
+        value={manual}
+        ref={(el) => el?.select()}
+        onBlur={() => setManual("")}
+      />
+    );
   return (
-    <button type="button" onClick={copy} className="btn !px-3 !py-1.5">
+    <button
+      type="button"
+      aria-label={done ? "Link copied" : "Copy link"}
+      onClick={copy}
+      className="btn !px-3 !py-1.5"
+    >
       {done ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
       <span className="hidden sm:inline">{done ? "Copied" : "Copy link"}</span>
     </button>
@@ -46,208 +71,378 @@ function Clip({ video, poster, img, alt, caption }) {
   return (
     <figure className="min-w-0">
       {video ? (
-        <video ref={ref} className="w-full border border-line bg-black" muted loop playsInline controls preload="metadata" poster={poster}>
+        <video
+          ref={ref}
+          className="w-full border border-line bg-black"
+          muted
+          loop
+          playsInline
+          controls
+          preload="metadata"
+          poster={poster}
+        >
           <source src={video} type="video/mp4" />
         </video>
       ) : (
-        <img ref={ref} src={img} alt={alt || ""} loading="lazy" decoding="async" className="w-full border border-line bg-white" />
+        <img
+          ref={ref}
+          src={img}
+          alt={alt || ""}
+          loading="lazy"
+          decoding="async"
+          className="w-full border border-line bg-white"
+        />
       )}
       <figcaption className="mt-2 text-sm leading-relaxed text-mute">{caption}</figcaption>
     </figure>
   );
 }
 
-/** One project told as a story: problem, what I built, the hard part, results, how it fits together */
+function Gallery({ items }) {
+  const [active, setActive] = useState(0);
+  return (
+    <div className="gallery">
+      {items[active].title && (
+        <div className="figure-title">
+          <span>
+            {active + 1} / {items.length}
+          </span>{" "}
+          {items[active].title}
+        </div>
+      )}
+      <Clip key={active} {...items[active]} />
+      <div className="thumbs">
+        {items.map((item, i) => (
+          <button
+            key={item.img || item.video}
+            aria-pressed={active === i}
+            aria-label={item.title || item.caption}
+            title={item.title}
+            onClick={() => setActive(i)}
+          >
+            <img src={item.img || item.poster} alt="" loading="lazy" />
+            {item.video && <Play size={15} />}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StudyTable({ table }) {
+  return (
+    <table className="evidence">
+      <caption>{table.caption}</caption>
+      <thead>
+        <tr>
+          {table.columns.map((col) => (
+            <th scope="col" key={col}>
+              {col}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map(([name, ...cells]) => (
+          <tr key={name}>
+            <th scope="row">{name}</th>
+            {cells.map((cell, i) => (
+              <td key={i}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Chapter({ section: s, progress }) {
+  if (s.comparison) return <FlightResults comparison={s.comparison} />;
+  return (
+    <section id={s.id}>
+      {s.id === "challenge" && <span className="eyebrow note-marker">Engineering note</span>}
+      {s.id === "architecture" && <span className="eyebrow note-marker">Architecture</span>}
+      {s.kicker && <span className="eyebrow note-marker">{s.kicker}</span>}
+      <h2>{s.title}</h2>
+      {s.body.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+      {s.blueprint && <ArchDiagram spec={s.blueprint} />}
+      {s.table && <StudyTable table={s.table} />}
+      {s.interactive && <StudyExperiment kind={s.interactive} />}
+      {s.media && <Gallery items={s.media} />}
+      {s.source && (
+        <a className="chapter-source" href={s.source.url} target="_blank" rel="noreferrer">
+          <Github size={16} aria-hidden="true" />
+          {s.source.label}
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      )}
+      {s.id === "status" && progress && (
+        <details className="progress-notes">
+          <summary>Project updates ({progress.previous.length + 1})</summary>
+          {[progress, ...progress.previous].map((entry) => (
+            <p key={entry.date + entry.text}>
+              <time dateTime={entry.date}>{entry.date}</time>
+              {entry.text}
+            </p>
+          ))}
+        </details>
+      )}
+    </section>
+  );
+}
+
 export default function CaseStudy({ project, prev, next, onClose }) {
   const [live, setLive] = useState(false);
-  const scroller = useRef(null);
+  const { ref: scroller, onCancel } = useOverlay(onClose);
   const c = project.case;
-
-  // Move focus into the dialog, and give it back to whatever opened it on close
+  const progress = building.find((entry) => entry.slug === project.slug);
+  const chapters = [["results", "Results"], ["demo", "Demo"], ...c.sections.map((s) => [s.id, s.nav])];
+  const chapterNav = useRef(null);
+  const ruler = useRef(null);
   useEffect(() => {
-    const opener = document.activeElement;
-    scroller.current?.focus({ preventScroll: true });
-    setOverlay(true);
-    return () => {
-      setOverlay(false);
-      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    const scroll = scroller.current;
+    const parts = Array.from(chapterNav.current.querySelectorAll("button"), (element) => ({
+      element,
+      section: scroll.querySelector("#" + element.dataset.section),
+    }));
+    const meter = ruler.current;
+    let current;
+    const track = () => {
+      const y = scroll.scrollTop;
+      const length = scroll.scrollHeight - scroll.clientHeight;
+      meter.style.transform = `scaleX(${length > 0 ? Math.min(1, Math.max(0, y / length)) : 0})`;
+      const active = parts.findLast((p) => p.section?.getBoundingClientRect().top < 132)?.element;
+      if (active !== current) {
+        current?.removeAttribute("aria-current");
+        active?.setAttribute("aria-current", "location");
+        current = active;
+      }
     };
-  }, []);
-
-  useEffect(() => {
-    const before = document.title;
-    document.title = `${project.title} | David Antwi`;
-    document.body.style.overflow = "hidden";
-    const onKey = (e) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
+    scroll.addEventListener("scroll", track, { passive: true });
+    const size = new ResizeObserver(track);
+    size.observe(scroll.querySelector(".study"));
+    size.observe(scroll);
+    track();
     return () => {
-      document.title = before;
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
+      size.disconnect();
+      scroll.removeEventListener("scroll", track);
     };
-  }, [project, onClose]);
+  }, [scroller]);
 
   useEffect(() => {
-    setLive(false);
-    scroller.current?.scrollTo(0, 0);
+    document.title = `${project.title} | ${profile.name}`;
+    return () => {
+      document.title = `${profile.name} | ${profile.role}`;
+    };
   }, [project]);
 
+  useLayoutEffect(() => {
+    scroller.current.scrollTo(0, 0);
+    return alignInitialAnchor(scroller.current.querySelector(".study"));
+  }, [project, scroller]);
+
+  const address = (id) => studyAddress(id, scroller.current.querySelector(".arch")?.dataset.component);
+  const jump = (id) => {
+    window.history.replaceState(window.history.state, "", address(id));
+    scroller.current.querySelector("#" + id)?.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+  const game = project.category === "game";
   return (
-    <div ref={scroller} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${project.title} case study`} className="case-sheet fixed inset-0 z-50 overflow-y-auto bg-night outline-none">
-      <div className="sticky top-0 z-10 border-b border-line bg-night/90 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center gap-3 px-5 py-3 sm:px-8">
-          <button type="button" onClick={onClose} className="btn !px-3 !py-1.5">
-            <ArrowLeft size={14} aria-hidden="true" /> <span className="whitespace-nowrap">All work</span>
+    <dialog
+      ref={scroller}
+      onCancel={onCancel}
+      aria-label={project.title + " case study"}
+      className="case-sheet fixed inset-0 z-50 overflow-y-auto bg-night outline-none"
+    >
+      <div className="reader-bar">
+        <div className="shell">
+          <button type="button" onClick={onClose}>
+            <ArrowLeft size={18} /> All work
           </button>
-          <p className="mr-auto truncate font-mono text-xs text-mute">work / {project.slug}</p>
-          <CopyLink />
+          <span>{project.title}</span>
+          <label className="choose-chapter">
+            Sections <ChevronDown size={15} />
+            <select aria-label="Jump to a section" value="" onChange={(event) => jump(event.target.value)}>
+              <option value="" disabled>
+                Sections
+              </option>
+              {chapters.map(([id, title]) => (
+                <option key={id} value={id}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <CopyLink
+            getAddress={() =>
+              address(chapterNav.current.querySelector('[aria-current="location"]')?.dataset.section)
+            }
+          />
         </div>
+        <i ref={ruler} aria-hidden="true" className="reading-progress" />
       </div>
-
-      <article className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:px-8">
-        {project.award && (
-          <p className="mb-4 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-gold">
-            <Trophy size={14} aria-hidden="true" /> {project.award}
-          </p>
-        )}
-        {project.metric && !project.award && (
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-mute">{project.metric}</p>
-        )}
-        <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{project.title}</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/85">{c.oneLiner}</p>
-        <p className="mt-4 font-mono text-xs text-mute">{c.scope}</p>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {project.live && (
-            <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-              <ExternalLink size={14} aria-hidden="true" /> Open live site
+      <article className="shell study">
+        <header className="study-heading">
+          <div>
+            <p className="eyebrow">
+              {c.ongoing && <span className="running-project">Ongoing</span>}
+              {project.stage} &nbsp; / &nbsp; {project.year}
+            </p>
+            <h1>{project.title}</h1>
+            <p className="deck">{c.oneLiner}</p>
+            <a
+              className="study-question"
+              href="#challenge"
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();
+                jump("challenge");
+              }}
+            >
+              {c.question} <ArrowDownRight size={18} />
             </a>
-          )}
-          {project.code ? (
-            <a href={project.code} target="_blank" rel="noopener noreferrer" className="btn">
-              <Github size={14} aria-hidden="true" /> Code
-            </a>
-          ) : (
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-mute">
-              <Lock size={13} aria-hidden="true" /> Code private
-            </span>
-          )}
-        </div>
-
-        <div className="mt-10">
-          {live ? (
-            <div className="panel aspect-[16/10] overflow-hidden">
-              <iframe src={project.live} title={`${project.title} live`} className="h-full w-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allow="autoplay; fullscreen; gamepad" />
-            </div>
-          ) : (
-            <div>
-              <Media project={project} eager full />
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <p className="max-w-xl font-mono text-xs leading-relaxed text-mute">
-                  {project.cover?.replica ? (
-                    <>
-                      <span className="text-ink/80">Interactive replica of the real interface.</span> {project.cover.note} Click around.
-                    </>
-                  ) : (
-                    project.cover?.note
-                  )}
-                </p>
-                {project.preview && (
-                  <button type="button" onClick={() => setLive(true)} className="btn btn-primary">
-                    <Play size={14} aria-hidden="true" /> {project.category === "game" ? "Play the real thing here" : "Load the live site here"}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {c.results?.length > 0 && (
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {c.results.map((r) => (
-              <li key={r.label} className="border-l-2 border-ember pl-4">
-                <p className={`stat-value whitespace-nowrap font-mono font-semibold ${r.value.length > 9 ? "text-lg" : "text-2xl"}`}>{r.value}</p>
-                <p className="mt-1 text-sm text-mute">{r.label}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="mt-12">
-          <Block title="The problem">
-            <p>{c.problem}</p>
-          </Block>
-          <Block title="What I built">
-            <ul className="space-y-2.5">
-              {c.built.map((b) => (
-                <li key={b} className="flex gap-3">
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-ember" aria-hidden="true" />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
-          </Block>
-          <Block title="The hard part">
-            <p>{c.hardPart}</p>
-          </Block>
-          {c.media?.length > 0 && (
-            <Block title="See it run" wide>
-              <div className="grid gap-8">
-                {c.media.map((m) => (
-                  <Clip key={m.video || m.img} {...m} />
-                ))}
-              </div>
-            </Block>
-          )}
-          {c.arch && (
-            <Block title="How it fits together" wide>
-              <ArchDiagram spec={c.arch} />
-            </Block>
-          )}
-          {c.decisions?.length > 0 && (
-            <Block title="Decisions">
-              <ul className="space-y-2.5">
-                {c.decisions.map((d) => (
-                  <li key={d} className="flex gap-3">
-                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 border border-ember" aria-hidden="true" />
-                    <span>{d}</span>
-                  </li>
-                ))}
-              </ul>
-            </Block>
-          )}
-          {c.next && (
-            <Block title="What's next">
-              <p>{c.next}</p>
-            </Block>
-          )}
-          <Block title="Built with">
-            <div className="flex flex-wrap gap-2">
+          </div>
+          <aside>
+            <p className="eyebrow">My role</p>
+            <p>{c.scope}</p>
+            <div className="flex flex-wrap gap-2 my-5">
               {project.tags.map((t) => (
-                <span key={t} className="chip">{t}</span>
+                <span className="chip" key={t}>
+                  {t}
+                </span>
               ))}
             </div>
-          </Block>
+            <div className="flex gap-3 flex-wrap">
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  jump("demo");
+                  scroller.current
+                    .querySelector("#demo video")
+                    ?.play()
+                    .catch(() => {});
+                }}
+              >
+                {project.cover?.replica ? "Try demo" : project.cover?.video ? "Watch demo" : "View project"}{" "}
+                <ArrowRight size={16} />
+              </button>
+              <button type="button" className="btn blueprint-jump" onClick={() => jump("architecture")}>
+                <DraftingCompass size={16} aria-hidden="true" /> Blueprint
+              </button>
+              {c.comparison && (
+                <button className="btn" onClick={() => jump("comparison")}>
+                  Compare flights <ArrowDownRight size={16} />
+                </button>
+              )}
+              {project.live && (
+                <a href={project.live} target="_blank" rel="noreferrer" className="btn">
+                  {game ? "Play game" : "Live site"} <ExternalLink size={15} />
+                </a>
+              )}
+              {project.code && (
+                <a href={project.code} target="_blank" rel="noreferrer" className="btn">
+                  <Github size={15} /> Code
+                </a>
+              )}
+              {project.press && (
+                <a href={project.press.url} target="_blank" rel="noreferrer" className="btn">
+                  {project.press.name} <ExternalLink size={15} />
+                </a>
+              )}
+            </div>
+          </aside>
+        </header>
+        <ul className="outcomes blue-paper" id="results" aria-label="Results">
+          {c.results?.map((r) => (
+            <li key={r.label}>
+              <strong>{r.value}</strong>
+              {r.label}
+            </li>
+          ))}
+        </ul>
+        <div id="demo">
+          {live ? (
+            <iframe
+              src={project.live}
+              title={project.title + " live"}
+              className="aspect-video w-full"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              allow="autoplay; fullscreen; gamepad"
+            />
+          ) : (
+            <Media project={project} eager full />
+          )}
+          <div className="demo-note">
+            <p>
+              {project.cover?.replica && <strong>Interactive demo. </strong>}
+              {project.cover?.note}
+            </p>
+            {project.preview && (
+              <button className="btn" onClick={() => setLive(!live)}>
+                {live ? "Back to preview" : game ? "Play here" : "Load live site"}
+              </button>
+            )}
+          </div>
         </div>
-
-        <nav className="mt-6 grid gap-4 border-t border-line pt-8 sm:grid-cols-2" aria-label="More case studies">
+        <div className="reading">
+          <nav ref={chapterNav} aria-label="In this case study">
+            <p className="eyebrow">On this page</p>
+            {chapters.map(([id, title]) => (
+              <button key={id} data-section={id} onClick={() => jump(id)}>
+                {title}
+              </button>
+            ))}
+          </nav>
+          <div className="chapters">
+            {c.sections.map((section) => (
+              <Chapter key={section.id} section={section} progress={progress} />
+            ))}
+          </div>
+        </div>
+        <nav
+          className="mt-6 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"
+          aria-label="More case studies"
+        >
           {prev && (
-            <button type="button" onClick={() => navigate(`/work/${prev.slug}`)} className="panel panel-hover p-4 text-left">
-              <span className="label inline-flex items-center gap-2"><ArrowLeft size={12} aria-hidden="true" /> Previous</span>
+            <button
+              type="button"
+              onClick={() => navigate(`/work/${prev.slug}`, { replace: true })}
+              className="panel panel-hover p-4 text-left"
+            >
+              <span className="label inline-flex items-center gap-2">
+                <ArrowLeft size={12} aria-hidden="true" /> Previous
+              </span>
               <span className="mt-1 block font-semibold text-ink">{prev.title}</span>
             </button>
           )}
           {next && (
-            <button type="button" onClick={() => navigate(`/work/${next.slug}`)} className="panel panel-hover p-4 text-right sm:col-start-2">
-              <span className="label inline-flex items-center gap-2">Next <ArrowRight size={12} aria-hidden="true" /></span>
+            <button
+              type="button"
+              onClick={() => navigate(`/work/${next.slug}`, { replace: true })}
+              className="panel panel-hover p-4 text-right sm:col-start-2"
+            >
+              <span className="label inline-flex items-center gap-2">
+                Next <ArrowRight size={12} aria-hidden="true" />
+              </span>
               <span className="mt-1 block font-semibold text-ink">{next.title}</span>
             </button>
           )}
         </nav>
         <p className="mt-10 text-sm text-mute">
-          Want the details? <a className="text-ember hover:text-gold" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={`/work/${project.slug}.md`} className="text-ember mr-5">
+            Read as Markdown ↗
+          </a>
+          Want the details?{" "}
+          <a className="text-ember hover:text-gold" href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
         </p>
       </article>
-    </div>
+    </dialog>
   );
 }

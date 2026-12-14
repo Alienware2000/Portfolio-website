@@ -5,13 +5,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>David Antwi | Software Engineer</title>
-    <meta name="description" content="David Antwi: Yale EECS student and software engineer building AI agents, full-stack products, and rover autonomy." />
+    <meta name="description" content="David Antwi, Yale EECS student and software engineer. __DAVID_TAGLINE__" />
     <link rel="canonical" href="https://davidantwi.vercel.app/" />
-    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="theme-color" content="#fbfaf4" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://davidantwi.vercel.app/" />
     <meta property="og:title" content="David Antwi | Software Engineer" />
-    <meta property="og:description" content="Yale EECS student and software engineer building AI agents, full-stack products, and rover autonomy." />
+    <meta property="og:description" content="__DAVID_TAGLINE__" />
     <meta property="og:site_name" content="David Antwi" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:image" content="https://davidantwi.vercel.app/og/home.jpg" />
@@ -21,17 +21,18 @@
     <link rel="alternate" type="text/markdown" href="/resume.md" title="Full profile (Markdown)" />
     <link rel="alternate" type="application/json" href="/resume.json" title="Full profile (JSON Resume)" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Profile for AI agents" />
+    <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Full portfolio for AI agents" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
     <style>
-      html { background: #0a0a0c; color-scheme: dark; }
+      html { background: #fbfaf4; color-scheme: light; }
       /* Plain-HTML copy of the profile for agents and no-JS readers. Kept off
          screen until React mounts so there is no unstyled flash. */
       #static-profile { position: absolute; left: -9999px; }
+      @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        html:has(#static-profile) { background: #071931; }
+      }
     </style>
-    <noscript><style>#static-profile { position: static; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #f1f3f7; font-family: system-ui, sans-serif; line-height: 1.6; } #static-profile a { color: #ff7a3d; }</style></noscript>
+    <noscript><style>#static-profile { position: static; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #102846; font-family: system-ui, sans-serif; line-height: 1.6; } #static-profile a { color: #154aca; text-decoration: underline; } #static-profile h1, #static-profile h2, #static-profile h3 { font-weight: bold; margin-block: 1.3em .5em; } #static-profile h1 { font-size: 2rem; } #static-profile h2 { font-size: 1.5rem; } #static-profile p, #static-profile ul { margin-bottom: 1em; } #static-profile ul { list-style: disc; padding-left: 1.4em; }</style></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </head>
   <body>

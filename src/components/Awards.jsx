@@ -1,5 +1,6 @@
-import { Newspaper, Trophy } from "lucide-react";
+import { ArrowUpRight, Newspaper, Trophy } from "lucide-react";
 import { achievements } from "../data/profile.js";
+import StudyLink from "./StudyLink.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 
 export default function Awards() {
@@ -10,17 +11,37 @@ export default function Awards() {
       <SectionHeading id="awards" title="Awards" />
       <ul className="grid gap-4 sm:grid-cols-2">
         {wins.map((a, i) => (
-          <li key={a.title + a.event} className={`panel flex items-center gap-4 p-4 ${i === 0 && wins.length % 2 ? "sm:col-span-2" : ""}`}>
+          <li
+            key={a.title + a.event}
+            className={`panel flex items-center gap-4 p-4 ${i === 0 && wins.length % 2 ? "sm:col-span-2" : ""}`}
+          >
             <Trophy size={22} className="shrink-0 text-gold" aria-hidden="true" />
             <div className="min-w-0">
               <p className="font-semibold text-gold">{a.title}</p>
               <p className="text-sm text-ink/85">{a.event}</p>
-              <p className="mt-0.5 font-mono text-[11px] text-mute">{a.year} · {a.detail}</p>
-              {a.press && (
-                <a href={a.press.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-[32px] items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-ember hover:text-gold">
-                  <Newspaper size={12} aria-hidden="true" /> In the {a.press.name}
-                </a>
-              )}
+              <p className="mt-0.5 font-mono text-[11px] text-mute">
+                {a.year} · {a.detail}
+              </p>
+              <div className="flex flex-wrap gap-x-4">
+                {a.caseSlug && (
+                  <StudyLink
+                    className="mt-1 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-ember hover:underline"
+                    slug={a.caseSlug}
+                  >
+                    Case study <ArrowUpRight size={15} />
+                  </StudyLink>
+                )}
+                {a.press && (
+                  <a
+                    href={a.press.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-ember hover:underline"
+                  >
+                    <Newspaper size={12} aria-hidden="true" /> In the {a.press.name}
+                  </a>
+                )}
+              </div>
             </div>
           </li>
         ))}

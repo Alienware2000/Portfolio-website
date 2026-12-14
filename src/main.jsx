@@ -1,15 +1,22 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import "@fontsource/jersey-10/latin-400.css";
+import "@fontsource-variable/space-grotesk";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import "./styles/variants.css";
+import "./styles/navigation.css";
+import "./styles/media.css";
+import "./styles/landing.css";
+import "./styles/intro.css";
+import "./styles/work.css";
+import "./styles/profile.css";
+import "./styles/archive.css";
+import "./styles/study.css";
+import "./styles/interactions.css";
+import App from "./App.jsx";
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App />
   </StrictMode>,
-)
-
-// Particles stay bright behind the hero, then fade as you scroll into the reading part of the page
-const dim = () => document.documentElement.style.setProperty("--dim", Math.min(window.scrollY / 700, 1).toFixed(3));
-window.addEventListener("scroll", dim, { passive: true });
-dim();
+);

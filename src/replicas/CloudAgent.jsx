@@ -197,7 +197,7 @@ export default function CloudAgent({ mode = "cover", playing = true }) {
             <PanelHeader>
               <MessageCircleIcon className="size-3.5" />
               Chat
-              <span className="ml-auto font-normal normal-case opacity-50">[{chatStatus}]</span>
+              <span className="ml-auto font-normal normal-case opacity-90">[{chatStatus}]</span>
             </PanelHeader>
             <div ref={scrollRef} className={`min-h-0 flex-1 ${full ? "overflow-y-auto" : "overflow-hidden"} [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent]`}>
               <div className="flex flex-col gap-5 p-3">
@@ -233,7 +233,7 @@ export default function CloudAgent({ mode = "cover", playing = true }) {
             <PanelHeader>
               <MonitorIcon className="size-3.5" />
               Desktop
-              <span className="ml-auto font-normal normal-case opacity-50">live</span>
+              <span className="ml-auto font-normal normal-case opacity-90">live</span>
             </PanelHeader>
             <div className={`flex min-h-0 flex-1 justify-center bg-black ${full ? "items-center" : "items-stretch"}`}>
               <Screen desk={view.desk} task={task} width={deskWidth} fill={!full} />

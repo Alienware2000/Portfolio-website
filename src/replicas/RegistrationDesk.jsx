@@ -13,7 +13,7 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefe
 // platform.css tokens
 const C = {
   ground: "#f6f7f9", surface: "#ffffff", border: "#e4e7ec", border2: "#d0d5dd", navy: "#061a37",
-  ink900: "#101828", ink700: "#344054", ink600: "#475467", ink500: "#667085", ink400: "#98a2b3",
+  ink900: "#101828", ink700: "#344054", ink600: "#475467", ink500: "#525f73", ink400: "#5e6b7e",
   wine: "#611116", gold: "#cf854c", cobalt: "#1d4fd7",
 };
 const FONT = "Poppins, Inter, system-ui, sans-serif";
@@ -185,7 +185,7 @@ function PageHead({ title, sub, right }) {
   return (
     <header className="flex items-end justify-between gap-[16px] pb-[14px]">
       <div className="min-w-0">
-        <h1 className="m-0 text-[18px] font-semibold leading-[1.2]" style={{ color: C.navy }}>{title}</h1>
+        <h2 className="m-0 text-[18px] font-semibold leading-[1.2]" style={{ color: C.navy }}>{title}</h2>
         <p className="m-0 mt-[3px] text-[12px]" style={{ color: C.ink500 }}>{sub}</p>
       </div>
       {right}
@@ -195,7 +195,7 @@ function PageHead({ title, sub, right }) {
 
 function Views({ items, current }) {
   return (
-    <nav className="mb-[10px] flex flex-wrap items-center gap-[2px]">
+    <nav aria-label="Registration filters" className="mb-[10px] flex flex-wrap items-center gap-[2px]">
       {items.map(([label, ct]) => {
         const on = label === current;
         return (
@@ -311,9 +311,9 @@ function Sidebar({ page, onNav, compact, aidCount }) {
         <small className="mt-[3px] block font-semibold uppercase" style={{ color: C.gold, letterSpacing: "0.14em", fontSize: compact ? 8.5 : 10 }}>Addis Ababa · 2027</small>
         <span className="mt-[3px] block" style={{ color: "rgba(255,255,255,.55)", fontSize: compact ? 9 : 10.5 }}>Registration desk</span>
       </div>
-      <nav className="flex flex-col gap-[2px]">
+      <nav aria-label="Registration desk" className="flex flex-col gap-[2px]">
         {nav.map(item)}
-        <div className="px-[9px] pb-[4px] font-semibold uppercase" style={{ color: "rgba(255,255,255,.45)", letterSpacing: "0.06em", fontSize: compact ? 9 : 10.5, paddingTop: compact ? 9 : 14 }}>Settings</div>
+        <div className="px-[9px] pb-[4px] font-semibold uppercase" style={{ color: "rgba(255,255,255,.72)", letterSpacing: "0.06em", fontSize: compact ? 9 : 10.5, paddingTop: compact ? 9 : 14 }}>Settings</div>
         {settings.map(item)}
       </nav>
       <div className="mt-auto flex items-center gap-[9px] border-t px-[6px] pt-[10px]" style={{ borderColor: "rgba(255,255,255,.12)" }}>
@@ -349,7 +349,7 @@ function DelegatesPage({ rows, s, compact, onOpen }) {
           </colgroup>
           <thead style={{ color: C.ink600 }}>
             <tr style={{ borderColor: C.border }}>
-              {!compact && <th className={TH} style={{ borderColor: C.border }}><span className="block h-[13px] w-[13px] rounded-[3px] border" style={{ borderColor: C.border2 }} /></th>}
+              {!compact && <th className={TH} style={{ borderColor: C.border }}><span className="sr-only">Selected</span><span className="block h-[13px] w-[13px] rounded-[3px] border" style={{ borderColor: C.border2 }} /></th>}
               <th className={TH} style={{ borderColor: C.border }}>Delegate</th>
               <th className={TH} style={{ borderColor: C.border }}>Registration</th>
               {!compact && <th className={TH} style={{ borderColor: C.border }}>Financial aid</th>}
@@ -881,7 +881,7 @@ function RecordPanel({ r, s, act }) {
             {r.aid && <Keyed map={AID} k={r.aid} />}
             {r.fee && <Keyed map={FEE} k={r.fee} />}
           </div>
-          <nav className="mt-[8px] flex gap-[16px] text-[12px] font-medium" style={{ color: C.wine }}>
+          <nav aria-label="Delegate details" className="mt-[8px] flex gap-[16px] text-[12px] font-medium" style={{ color: C.wine }}>
             <span>Payments</span>{r.group && <span>Delegation</span>}
           </nav>
         </header>
@@ -1128,7 +1128,7 @@ function Full({ playing }) {
     <div className="relative grid h-full grid-cols-[200px_1fr]">
       <Sidebar page={navPage} onNav={(p) => act({ type: "nav", page: p })} aidCount="296" />
       <div className="relative min-w-0 overflow-hidden">
-        <main ref={mainRef} className="h-full overflow-y-auto px-[24px] pb-[70px] pt-[18px]">
+        <main ref={mainRef} aria-label="Conference administration" tabIndex={0} className="h-full overflow-y-auto px-[24px] pb-[70px] pt-[18px] focus-visible:-outline-offset-4">
           {s.page === "delegates" && <DelegatesPage rows={rows} s={s} onOpen={(id) => act({ type: "open", id })} />}
           {s.page === "delegations" && <DelegationsPage s={s} act={act} />}
           {s.page === "payments" && <PaymentsPage s={s} act={act} rows={rows} />}
@@ -1179,7 +1179,7 @@ export default function RegistrationDesk({ mode = "cover", playing = true }) {
         {mode === "full" ? <Full playing={playing} /> : <Cover playing={playing} />}
         <span
           className={`pointer-events-none absolute z-10 rounded-[4px] px-[6px] py-[1px] text-[9.5px] font-medium uppercase tracking-[0.08em] ${mode === "full" ? "left-[620px] top-[8px]" : "right-[10px] top-[8px]"}`}
-          style={{ background: "rgba(6,26,55,.06)", color: C.ink400 }}
+          style={{ background: "#e8edf4", color: "#3a506a" }}
         >
           Sample data
         </span>

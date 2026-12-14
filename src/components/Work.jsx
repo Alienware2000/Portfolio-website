@@ -1,80 +1,137 @@
-import { ArrowRight, ExternalLink, Github, Trophy } from "lucide-react";
-import { caseStudies } from "../data/profile.js";
-import { navigate } from "../lib/route.js";
-import SectionHeading from "./SectionHeading.jsx";
-import Media from "./Media.jsx";
+import { useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, DraftingCompass, Gamepad2, Github, LayoutGrid, List } from "lucide-react";
+import { caseStudies } from "../data/profile";
+import { focusIndex } from "../lib/anchor.js";
+import Media from "./Media";
+import { PlanPreview } from "./ArchDiagram";
+import StudyLink from "./StudyLink";
 
+const filters = { all: "All", robotics: "Robotics", ai: "AI", product: "Products", game: "Games" };
 const featured = caseStudies.filter((p) => p.featured);
 
-function open(e, p) {
-  // Let cmd/ctrl-click open the case study in a new tab
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  navigate(`/work/${p.slug}`);
-}
-
-// Award (gold, trophy) or usage number (plain), shown in the cover's title bar so titles line up
-function Badge({ p }) {
-  if (p.award) {
-    return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-gold">
-        <Trophy size={11} aria-hidden="true" /> {p.award.split(" · ")[0]}
-      </span>
-    );
-  }
-  if (p.metric) return <span className="font-mono text-[10px] uppercase tracking-widest text-ink/70">{p.metric}</span>;
-  return null;
-}
-
-/** The few projects worth a recruiter's 30 seconds, each with its outcome on its face */
-export default function Work() {
+function Project({ project: p, compact, eager }) {
   return (
-    <section id="work" className="py-16">
-      <SectionHeading id="work" title="Selected work">
-        Click any project for the full story: the problem, what I built, the hard part, and how it fits together.
-      </SectionHeading>
+    <article className="feature group">
+      <StudyLink slug={p.slug}>
+        {!compact && (
+          <div className="project-cover">
+            <Media project={p} eager={eager} />
+            {p.case.arch && <PlanPreview spec={p.case.arch} />}
+          </div>
+        )}
+        <div className="feature-title">
+          <span>
+            {p.case.ongoing && "Ongoing · "}
+            {p.stage} &nbsp;/&nbsp; {p.tags.slice(0, 2).join(" + ")}
+          </span>
+          <h3>
+            {p.title}
+            <span className="sr-only"> case study</span>
+            <ArrowUpRight aria-hidden="true" />
+          </h3>
+        </div>
+      </StudyLink>
+      <p>{p.case.oneLiner}</p>
+      <div className="feature-links">
+        <StudyLink slug={p.slug} aria-label={`Case study – ${p.title}`}>
+          Case study <ArrowRight size={16} />
+        </StudyLink>
+        {p.case.arch && (
+          <StudyLink
+            slug={p.slug}
+            chapter="architecture"
+            className="plan-link"
+            aria-label={`Blueprint – ${p.title}`}
+          >
+            Blueprint <DraftingCompass size={16} />
+          </StudyLink>
+        )}
+        {p.live && (
+          <a href={p.live} target="_blank" rel="noreferrer">
+            {p.category === "game" ? (
+              <>
+                <Gamepad2 size={18} /> Play game
+              </>
+            ) : (
+              "Live site"
+            )}{" "}
+            <ArrowUpRight size={15} />
+          </a>
+        )}
+        {p.code && (
+          <a href={p.code} target="_blank" rel="noreferrer">
+            <Github size={16} /> Code
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
 
-      {/* One lead project, four in pairs, then a row of three smaller ones */}
-      <div className="grid gap-x-8 gap-y-14 md:grid-cols-6">
-        {featured.map((p, i) => {
-          const lead = i === 0;
-          const small = i >= 5;
-          return (
-            <article
-              key={p.slug}
-              className={`group min-w-0 ${lead ? "md:col-span-6 md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10" : small ? "md:col-span-3 lg:col-span-2" : "md:col-span-3"}`}
+export default function Work() {
+  const listToggle = useRef(null);
+  const [filter, setFilter] = useState("all");
+  const [compact, setCompact] = useState(false);
+  const matches = caseStudies.filter((p) => filter === "all" || p.category === filter);
+  const selected = !compact && filter === "all";
+  const visible = selected ? featured : matches;
+  return (
+    <section id="work">
+      <div className="work-head">
+        <h2>{compact ? "Case studies" : "Selected work"}</h2>
+        <div className="work-tools">
+          <div className="filters" role="group" aria-label="Filter selected work">
+            {Object.entries(filters).map(([id, label]) => (
+              <button key={id} aria-pressed={id === filter} onClick={() => setFilter(id)}>
+                {id === "all" && !compact ? "Featured" : label}
+              </button>
+            ))}
+          </div>
+          <div className="view-switch" role="group" aria-label="Project layout">
+            <button
+              aria-label="Gallery"
+              title="Gallery"
+              aria-pressed={!compact}
+              onClick={() => setCompact(false)}
             >
-              <a href={`/work/${p.slug}`} onClick={(e) => open(e, p)} className="block" aria-label={`${p.title} case study`}>
-                <div className="transition-transform duration-200 group-hover:-translate-y-1">
-                  <Media project={p} eager={i < 2} badge={<Badge p={p} />} />
-                </div>
-              </a>
-              <div className={lead ? "mt-5 md:mt-0" : "mt-5"}>
-                <h3 className={`${small ? "text-xl" : "text-2xl"} font-semibold tracking-tight text-ink`}>
-                  <a href={`/work/${p.slug}`} onClick={(e) => open(e, p)} className="hover:text-ember">{p.title}</a>
-                </h3>
-                <p className={`mt-2 max-w-xl leading-relaxed text-ink/80 ${small ? "text-sm" : "text-[15px]"}`}>{p.case.oneLiner}</p>
-                {!small && <p className="mt-2 font-mono text-xs text-mute">{p.case.scope}</p>}
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-widest">
-                  <a href={`/work/${p.slug}`} onClick={(e) => open(e, p)} className="inline-flex min-h-[44px] items-center gap-1.5 text-ember hover:text-gold">
-                    Case study <ArrowRight size={13} aria-hidden="true" />
-                  </a>
-                  {p.live && (
-                    <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1.5 text-mute hover:text-ink">
-                      Live <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-                  )}
-                  {!p.code && !p.live && <span className="inline-flex min-h-[44px] items-center text-mute/80">Code private</span>}
-                  {p.code && (
-                    <a href={p.code} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1.5 text-mute hover:text-ink">
-                      Code <Github size={12} aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          );
-        })}
+              <LayoutGrid size={17} />
+            </button>
+            <button
+              ref={listToggle}
+              aria-label="List view"
+              title="List view"
+              aria-pressed={compact}
+              onClick={() => setCompact(true)}
+            >
+              <List size={19} />
+            </button>
+          </div>
+        </div>
+      </div>
+      <p className="sr-only" role="status">
+        {visible.length} case studies shown
+      </p>
+      <div className={compact ? "feature-list" : "feature-grid"}>
+        {visible.map((p, i) => (
+          <Project key={p.slug} project={p} compact={compact} eager={i < 2} />
+        ))}
+      </div>
+      <div className="work-more">
+        {selected && (
+          <button
+            className="btn"
+            onClick={() => {
+              setCompact(true);
+              listToggle.current.closest("section").scrollIntoView({ behavior: "instant" });
+              listToggle.current.focus({ preventScroll: true });
+            }}
+          >
+            All {caseStudies.length} case studies <List size={17} />
+          </button>
+        )}
+        <a href="#projects" onClick={focusIndex}>
+          Search the index <ArrowRight size={16} />
+        </a>
       </div>
     </section>
   );

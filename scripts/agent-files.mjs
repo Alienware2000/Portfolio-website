@@ -422,9 +422,14 @@ function renderStudy(pr, html) {
       );
     }
   };
+  if (html)
+    out.push(
+      `<header>${link(data.profile.name, "/")}${link("Email", "mailto:" + data.profile.email)}${link("Resume", data.profile.resume)}</header>`,
+    );
   out.push(html ? "<h1>" + esc(pr.title) + "</h1>" : "# " + pr.title, "");
   paragraph((html ? "" : "> ") + text(c?.oneLiner ?? pr.blueprint.summary));
   paragraph(text([c?.ongoing && "Ongoing", pr.stage, pr.year, c?.scope].filter(Boolean).join(" · ")));
+  if (!c) paragraph((html ? "<strong>My role</strong> · " : "**My role** · ") + text(pr.blueprint.ownership));
   if (pr.award) paragraph(text(pr.award));
   if (pr.metric) paragraph(text(pr.metric));
   if (c) {
@@ -472,7 +477,7 @@ function renderStudy(pr, html) {
       });
       out.push(html ? "<ol>" + walkthrough.join("") + "</ol>" : walkthrough.join("\n"), "");
       out.push(html ? "<h3>Components</h3>" : "### Components", "");
-      paragraph(text(ownership));
+      if (c) paragraph(text(ownership));
       list(
         nodes.map((n) =>
           text([n.label, n.tech, n.mine && "David’s work", n.detail].filter(Boolean).join(" · ")),
@@ -505,14 +510,9 @@ function renderStudy(pr, html) {
   );
   if (html)
     paragraph(
-      "By " +
-        link(data.profile.name, "/") +
-        " · " +
-        link(data.profile.email, "mailto:" + data.profile.email) +
+      link("All work", "/#work") +
         " · " +
         link("Markdown", "/work/" + pr.slug + ".md") +
-        " · " +
-        link("Resume (PDF)", data.profile.resume) +
         " · " +
         link("Full profile", "/llms.txt"),
     );

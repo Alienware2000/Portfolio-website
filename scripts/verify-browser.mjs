@@ -788,10 +788,45 @@ try {
   await fallback.waitForSelector("#challenge");
   await fallback.close();
 
+  // When a forwarded project opens on a slow connection the static text,
+  // email and PDF should survive until the diagram can take over.
+  for (const blocked of [false, true]) {
+    const delayed = await newPage({ viewport: { width: 390, height: 800 } });
+    let resume;
+    const waitForReader = new Promise((resolve) => {
+      resume = resolve;
+    });
+    await delayed.route("**/CaseStudy-*.js", async (route) => {
+      if (blocked) return route.abort();
+      await waitForReader;
+      return route.continue();
+    });
+    await delayed.goto(base + "work/ymau-delegate-training?step=2#architecture", { waitUntil: "commit" });
+    const article = delayed.locator("#static-profile[data-project]");
+    await article.waitFor();
+    assert.ok((await article.innerText()).includes("Remove the overlap"));
+    for (const href of [profile.resume, "mailto:" + profile.email]) {
+      assert.ok(await article.locator(`header a[href="${href}"]`).isVisible());
+    }
+    assert.equal(await delayed.locator("dialog").count(), 0);
+    resume();
+    if (blocked) {
+      await delayed.waitForLoadState("networkidle");
+      assert.ok(await article.isVisible());
+    } else {
+      await delayed.waitForSelector("dialog[open] .arch");
+      assert.equal(await delayed.innerText('.flow-notes [aria-hidden="false"] b'), "Remove the overlap");
+      assert.equal(await article.count(), 0);
+    }
+    await delayed.close();
+  }
+
   const plain = await newPage({ javaScriptEnabled: false });
   for (const item of projects) {
     await plain.goto(base + "work/" + item.slug + "/");
     assert.equal(await plain.innerText("h1"), item.title);
+    assert.ok(await plain.locator("h1").isVisible());
+    assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await plain.locator("ol li").count(), item.blueprint.flow.length);
     assert.ok((await plain.innerText("body")).includes(item.blueprint.ownership));
   }

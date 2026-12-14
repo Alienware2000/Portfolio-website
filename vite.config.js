@@ -21,7 +21,7 @@ function renderCasePage(base, m) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(m.title)}`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(m.description)}`)
     // The page's readable copy is this case study, not the home profile
-    .replace(/<div id="static-profile">[\s\S]*?<\/div>/, `<div id="static-profile">\n${m.html}\n</div>`)
+    .replace(/<div id="static-profile">[\s\S]*?<\/div>/, `<div id="static-profile" data-project>\n${m.html}\n</div>`)
     .replace(
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       `<script type="application/ld+json">${JSON.stringify(m.jsonLd)}</script>`,
@@ -75,6 +75,13 @@ function agentReadable() {
         res.end(FILES[name]())
       })
     },
+    // Mirror the public /work/:slug rewrite for local preview and browser checks.
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        req.url = req.url.replace(/^\/work\/([\w-]+)(?=\?|$)/, '/work/$1/index.html')
+        next()
+      })
+    },
     async generateBundle() {
       const { FILES } = await load()
       for (const [fileName, make] of Object.entries(FILES)) {
@@ -83,13 +90,25 @@ function agentReadable() {
     },
     // Each case study gets its own HTML file with its own title and share preview,
     // so a link pasted into Slack or iMessage shows that project, not the home page
-    async writeBundle(options) {
+    async writeBundle(options, bundle) {
       const { caseMeta } = await load()
       const dir = options.dir || 'dist'
       const base = await readFile(resolve(dir, 'index.html'), 'utf8')
       await writeFile(resolve(dir, 'index.html'), await versionCard(dir, 'home', base))
+      // Request the viewer with the app on direct visits. Leave the homepage light.
+      const reader = Object.values(bundle).find(
+        (chunk) => chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/components/CaseStudy.jsx'),
+      )
+      if (!reader) throw new Error('Missing project reader entry')
+      const assets = [
+        ...[reader.fileName, ...reader.imports.filter((file) => !bundle[file]?.isEntry)]
+          .map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`),
+        ...[...reader.viteMetadata.importedCss]
+          .map((file) => `<link rel="preload" as="style" href="/${file}" crossorigin>`),
+      ].join('\n    ')
+      const article = base.replace('</head>', assets + '\n  </head>')
       for (const m of caseMeta()) {
-        const html = await versionCard(dir, m.slug, renderCasePage(base, m))
+        const html = await versionCard(dir, m.slug, renderCasePage(article, m))
         await mkdir(resolve(dir, 'work', m.slug), { recursive: true })
         await writeFile(resolve(dir, 'work', m.slug, 'index.html'), html)
       }

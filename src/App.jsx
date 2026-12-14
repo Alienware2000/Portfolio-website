@@ -19,8 +19,6 @@ import { caseStudies, guides } from "./data/profile.js";
 import { alignInitialAnchor } from "./lib/anchor.js";
 import { navigate, usePath, workSlug } from "./lib/route.js";
 
-const CaseStudy = lazy(() => import("./components/CaseStudy.jsx"));
-
 // The logo and "Back to top" both leave #top in the address bar. Opening
 // that address on another device is a normal visit to the landing scene.
 const deepLinked =
@@ -51,7 +49,8 @@ const Portfolio = memo(function Portfolio({ onResume }) {
   );
 });
 
-export default function App() {
+export default function App(props) {
+  const { CaseStudy } = props;
   const [design, setDesign] = useDesign();
   const toast = useShortcuts();
   useLayoutEffect(() => {

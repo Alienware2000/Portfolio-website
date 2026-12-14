@@ -29,14 +29,33 @@
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <style>
       html { background: #fbfaf4; color-scheme: light; }
-      /* Plain-HTML copy of the profile for agents and no-JS readers. Kept off
-         screen until React mounts so there is no unstyled flash. */
-      #static-profile { position: absolute; left: -9999px; }
+      /* A complete text edition for slow connections, no scripting and crawlers. */
+      #static-profile { max-width: 48rem; padding: 0 5% 3rem; box-sizing: content-box; margin: auto; color: #102846; font: 1rem/1.6 Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
+      #static-profile a { color: #154aca; text-decoration: underline; text-underline-offset: 3px; }
+      #static-profile header { display: flex; position: sticky; top: 0; gap: 1.25rem; align-items: center; min-height: 64px; background: #fbfaf4; border-bottom: 1px solid #c4d3dc; }
+      #static-profile header a { font-weight: 600; text-decoration: none; }
+      #static-profile header a:first-child { margin-right: auto; color: inherit; }
+      #static-profile h1 { font: clamp(2.5rem, 6vw, 4rem)/1 var(--display, system-ui); margin: 2rem 0 1rem; }
+      #static-profile h2, #static-profile h3 { font: 650 1.35rem/1.25 var(--body, system-ui); margin: 1.5em 0 .5em; }
+      #static-profile h3 { font-size: 1.1rem; }
+      #static-profile p, #static-profile li { margin-bottom: .9em; }
+      #static-profile ul { list-style: disc; padding-left: 1.4em; }
+      #static-profile ol { list-style: decimal; padding: 1rem 1rem .3rem 2.5rem; background: #eff8ff; border: 1px solid #91b3d8; }
+      #static-profile small { color: #134b8a; }
+      #static-profile table { display: block; overflow-x: auto; }
+      #static-profile th, #static-profile td { padding: .4rem; border: 1px solid #c4d3dc; min-width: 5rem; }
+      /* Leave the cinematic opening untouched. On fast devices the reader
+         replaces the text edition before it becomes visible. */
+      @media (scripting: enabled) {
+        #static-profile { animation: wait-for-app 0s 1.8s backwards; }
+        #static-profile[data-project] { animation-delay: .18s; }
+        @keyframes wait-for-app { from { position: absolute; left: -9999px; visibility: hidden; } }
+      }
       @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-        html:has(#static-profile) { background: #071931; }
+        html:has(#static-profile:not([data-project])) { animation: before-dawn 0s 1.8s backwards; }
+        @keyframes before-dawn { from { background-color: #071931; } }
       }
     </style>
-    <noscript><style>#static-profile { position: static; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #102846; font-family: system-ui, sans-serif; line-height: 1.6; } #static-profile a { color: #154aca; text-decoration: underline; } #static-profile h1, #static-profile h2, #static-profile h3 { font-weight: bold; margin-block: 1.3em .5em; } #static-profile h1 { font-size: 2rem; } #static-profile h2 { font-size: 1.5rem; } #static-profile p, #static-profile ul { margin-bottom: 1em; } #static-profile ul { list-style: disc; padding-left: 1.4em; }</style></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </head>
   <body>

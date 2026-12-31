@@ -51,6 +51,14 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForSelector("dialog", { state: "detached" });
   };
+  const openBlueprint = async (header) => {
+    const board = page.locator("dialog #architecture .arch");
+    assert.ok(await board.isVisible(), "Blueprint must be in the main reading path");
+    await page.locator(header + ' a.reader-blueprint[href="#architecture"]').click();
+    assert.equal(new URL(page.url()).hash, "#architecture");
+    const { y } = await page.locator("dialog #architecture").boundingBox();
+    assert.ok(y >= 56 && y < page.viewportSize().height, "Blueprint link landed at " + y);
+  };
   await page.goto(base);
   await page.waitForSelector(".robot canvas[style*='opacity']");
   assert.equal(await page.locator(".ignition").count(), 0);
@@ -296,6 +304,7 @@ try {
     assert.ok(top >= 65 && top < 160, project.slug + " question link at " + top);
     assert.ok((await page.locator("#challenge .byline").innerText()).includes(profile.name));
     assert.equal(await page.locator(".article-brief").innerText(), project.title);
+    await openBlueprint("#challenge .byline");
     await page.locator(".article-brief").click();
     assert.equal(new URL(page.url()).hash, "#overview");
     await page.selectOption(".choose-chapter select", "results");
@@ -436,6 +445,7 @@ try {
     assert.equal(await page.locator(".project-guide h1").innerText(), project.title);
     assert.equal(await page.locator(".guide-role p").textContent(), blueprint.ownership);
     await scan(page, project.title, "dialog");
+    await openBlueprint(".guide-topline");
     await checkBlueprint(project);
     await page.getByRole("button", { name: "My work", exact: true }).click();
     assert.equal(await page.locator("#part-description p").innerText(), blueprint.ownership);

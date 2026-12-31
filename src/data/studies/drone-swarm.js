@@ -66,121 +66,6 @@ export default {
       ],
     },
     {
-      id: "status",
-      nav: "The search",
-      title: "What counts as finding something?",
-      body: [
-        "In a later test, 65 of 960 simulated flights ran out of time. I checked the paths. In 46 of those flights, the drone had reached the goal without realizing it. If I’d just looked at the scores, I might have spent my time trying to find a better route to a place the drone had already been.",
-        "I still have to solve the stopping problem. But go back to your backpack. Say it’s hanging on a hook just inside a doorway. A drone could fly right past it with its camera pointing the wrong way. Another might see it from across the hall.",
-        "So I built a test where the drone gets no destination. I mark possible hiding places throughout the simulated building. A spot counts if the camera gets a clear look at it from within four meters for at least 0.6 seconds.",
-        "I tried two ways of searching the same 64 floor plans at the same speed. When the drone always headed for the nearest place it hadn’t checked, its camera saw an average of 71% of the hiding places in five minutes. When it picked spots where it could see more new ground at once, that went up to 77%.",
-        "I can now tell you whether the camera got a good look at the hook by the door. Recognizing the backpack hanging on it is a separate problem.",
-      ],
-    },
-    {
-      id: "swarm",
-      nav: "Four drones",
-      group: "The experiments behind the flight",
-      title: "How do four drones share one doorway?",
-      kicker: "October–November 2026",
-      body: [
-        "In an earlier test I gave each drone a map. There’s a gap in a wall and all four drones want to get to the other side. Planning a route through the gap is easy for one drone. The trouble starts when the other three pick the same opening at the same time.",
-        "In the top row of the video, the drones on the left each pick a route on their own. On the right they share where they plan to go and can change course along the way.",
-      ],
-      media: [
-        {
-          video: "/videos/drone/alone-vs-shared.mp4",
-          poster: "/videos/drone/alone-vs-shared.jpg",
-          caption:
-            "Across 55 swarm tests, the group arrived safely 10 times with independent plans, 40 with shared plans and 50 with shared plans plus replanning.",
-          title: "An earlier swarm experiment",
-          width: 1280,
-          height: 870,
-        },
-      ],
-      after: [
-        "I scored the whole group together. Even if three drones got through, one collision meant the team failed. Sharing routes helped. Letting each drone revise its plan as the others moved got another ten groups through.",
-      ],
-      optional: true,
-    },
-    {
-      id: "footage",
-      nav: "The shortcut",
-      title: "The shortcut my drone found on every course",
-      kicker: "November 2026",
-      body: [
-        "I wanted to teach a drone to weave between obstacles. I let it try the course over and over in simulation and gave it points for getting closer to the finish. At first I even told it where the four closest obstacles within a meter were.",
-        "If you were trying to earn as many points as possible, which way would you go?",
-      ],
-      media: [
-        {
-          video: "/videos/drone/rl-pilot.mp4",
-          poster: "/videos/drone/rl-pilot.jpg",
-          caption:
-            "The first course. The pilot reaches the goal by flying down the empty strip along the outside.",
-          title: "The shortcut in the first course",
-          width: 1280,
-          height: 720,
-        },
-        {
-          img: "/videos/drone/worlds.jpg",
-          alt: "Before: obstacles only in the middle with empty lanes at the edges. Now: obstacles everywhere",
-          caption:
-            "The old and new course generators. Look along the outside edges. The new generator closes the guaranteed detour.",
-          title: "Closing the empty lane",
-          width: 1400,
-          height: 670,
-        },
-      ],
-      after: [
-        "I’d been moving the obstacles around between flights, but I always left the edges empty. The drone had learned to go around the entire course. It could do that on a brand new layout, so even a good score on courses it had never seen didn’t catch my mistake.",
-        "I changed the program that places obstacles so it kept going past the edges of the course, fixed a collision check that let the drone overlap a pillar by a few centimeters and started training again.",
-      ],
-      optional: true,
-      recommended: true,
-    },
-    {
-      id: "memory",
-      nav: "Four sensors",
-      title: "Why a drone needs to remember a pillar",
-      kicker: "November 2026",
-      body: [
-        "Imagine walking through a dark room with four narrow flashlights pointing forward, back, left and right. One beam hits a pillar. Turn just a little and all four beams miss it. You still know the pillar is there.",
-        "The small drone I modeled, a Crazyflie, has four distance sensors arranged like those flashlights. I gave its software a short memory. At each turn I redrew the last 48 sets of readings around the drone’s new position and let older marks fade.",
-        "To test whether the memory helped, I trained two versions of the program that steers the drone. Both learned by trying moves in simulation. After each batch of flights, a training algorithm called proximal policy optimization (PPO) made moves that worked well a little more likely the next time the pilot saw a similar situation.",
-      ],
-      after: [
-        "I trained each version ten times and tested it on 256 courses. With just the current readings, the drone reached the goal 81.8% of the time on average. With the little map it reached 90.2%. That left me wondering how far I could get with the map alone.",
-      ],
-      optional: true,
-    },
-    {
-      id: "solution",
-      nav: "PPO vs. a planner",
-      title: "Did my drone learn a better route or just fly faster?",
-      kicker: "December 4, 2026",
-      body: [
-        "I had two programs that could steer a drone through a field of pillars. I trained one by rewarding it for getting closer to the finish, using a method called proximal policy optimization (PPO). For the other, I wrote rules to map the pillars on a grid and find a path around them.",
-        "Both got four distance sensors and an exact position. I’d taught the first pilot to remember empty space as well as obstacles. It could also slide sideways. My planner had to face the way it was going, so it turned about twice as much.",
-        "I’d allowed 40 seconds to finish. What would happen if I gave both pilots another 40?",
-      ],
-      table: {
-        caption: "Goals reached on 10,000 unseen courses with a known position",
-        columns: ["Time limit", "PPO pilot", "Grid planner"],
-        rows: [
-          ["40 seconds", "94.9%", "87.2%"],
-          ["80 seconds", "95.8%", "92.0%"],
-        ],
-      },
-      experiment: "deadline",
-      after: [
-        "With twice the time, the planner gained 4.8 percentage points and the trained pilot gained just 0.9. Half the gap disappeared. My original test gave the faster pilot a bigger advantage than I’d realized.",
-        "For the building tests I used both. A planner picks a short stretch of the route, then the trained pilot flies it.",
-      ],
-      optional: true,
-      recommended: true,
-    },
-    {
       id: "architecture",
       nav: "Flight controls blueprint",
       title: "How the drone steers and brakes",
@@ -336,7 +221,121 @@ export default {
           },
         ],
       },
+    },
+    {
+      id: "status",
+      nav: "The search",
+      title: "What counts as finding something?",
+      body: [
+        "In a later test, 65 of 960 simulated flights ran out of time. I checked the paths. In 46 of those flights, the drone had reached the goal without realizing it. If I’d just looked at the scores, I might have spent my time trying to find a better route to a place the drone had already been.",
+        "I still have to solve the stopping problem. But go back to your backpack. Say it’s hanging on a hook just inside a doorway. A drone could fly right past it with its camera pointing the wrong way. Another might see it from across the hall.",
+        "So I built a test where the drone gets no destination. I mark possible hiding places throughout the simulated building. A spot counts if the camera gets a clear look at it from within four meters for at least 0.6 seconds.",
+        "I tried two ways of searching the same 64 floor plans at the same speed. When the drone always headed for the nearest place it hadn’t checked, its camera saw an average of 71% of the hiding places in five minutes. When it picked spots where it could see more new ground at once, that went up to 77%.",
+        "I can now tell you whether the camera got a good look at the hook by the door. Recognizing the backpack hanging on it is a separate problem.",
+      ],
+    },
+    {
+      id: "swarm",
+      nav: "Four drones",
+      group: "The experiments behind the flight",
+      title: "How do four drones share one doorway?",
+      kicker: "October–November 2026",
+      body: [
+        "In an earlier test I gave each drone a map. There’s a gap in a wall and all four drones want to get to the other side. Planning a route through the gap is easy for one drone. The trouble starts when the other three pick the same opening at the same time.",
+        "In the top row of the video, the drones on the left each pick a route on their own. On the right they share where they plan to go and can change course along the way.",
+      ],
+      media: [
+        {
+          video: "/videos/drone/alone-vs-shared.mp4",
+          poster: "/videos/drone/alone-vs-shared.jpg",
+          caption:
+            "Across 55 swarm tests, the group arrived safely 10 times with independent plans, 40 with shared plans and 50 with shared plans plus replanning.",
+          title: "An earlier swarm experiment",
+          width: 1280,
+          height: 870,
+        },
+      ],
+      after: [
+        "I scored the whole group together. Even if three drones got through, one collision meant the team failed. Sharing routes helped. Letting each drone revise its plan as the others moved got another ten groups through.",
+      ],
       optional: true,
+    },
+    {
+      id: "footage",
+      nav: "The shortcut",
+      title: "The shortcut my drone found on every course",
+      kicker: "November 2026",
+      body: [
+        "I wanted to teach a drone to weave between obstacles. I let it try the course over and over in simulation and gave it points for getting closer to the finish. At first I even told it where the four closest obstacles within a meter were.",
+        "If you were trying to earn as many points as possible, which way would you go?",
+      ],
+      media: [
+        {
+          video: "/videos/drone/rl-pilot.mp4",
+          poster: "/videos/drone/rl-pilot.jpg",
+          caption:
+            "The first course. The pilot reaches the goal by flying down the empty strip along the outside.",
+          title: "The shortcut in the first course",
+          width: 1280,
+          height: 720,
+        },
+        {
+          img: "/videos/drone/worlds.jpg",
+          alt: "Before: obstacles only in the middle with empty lanes at the edges. Now: obstacles everywhere",
+          caption:
+            "The old and new course generators. Look along the outside edges. The new generator closes the guaranteed detour.",
+          title: "Closing the empty lane",
+          width: 1400,
+          height: 670,
+        },
+      ],
+      after: [
+        "I’d been moving the obstacles around between flights, but I always left the edges empty. The drone had learned to go around the entire course. It could do that on a brand new layout, so even a good score on courses it had never seen didn’t catch my mistake.",
+        "I changed the program that places obstacles so it kept going past the edges of the course, fixed a collision check that let the drone overlap a pillar by a few centimeters and started training again.",
+      ],
+      optional: true,
+      recommended: true,
+    },
+    {
+      id: "memory",
+      nav: "Four sensors",
+      title: "Why a drone needs to remember a pillar",
+      kicker: "November 2026",
+      body: [
+        "Imagine walking through a dark room with four narrow flashlights pointing forward, back, left and right. One beam hits a pillar. Turn just a little and all four beams miss it. You still know the pillar is there.",
+        "The small drone I modeled, a Crazyflie, has four distance sensors arranged like those flashlights. I gave its software a short memory. At each turn I redrew the last 48 sets of readings around the drone’s new position and let older marks fade.",
+        "To test whether the memory helped, I trained two versions of the program that steers the drone. Both learned by trying moves in simulation. After each batch of flights, a training algorithm called proximal policy optimization (PPO) made moves that worked well a little more likely the next time the pilot saw a similar situation.",
+      ],
+      after: [
+        "I trained each version ten times and tested it on 256 courses. With just the current readings, the drone reached the goal 81.8% of the time on average. With the little map it reached 90.2%. That left me wondering how far I could get with the map alone.",
+      ],
+      optional: true,
+    },
+    {
+      id: "solution",
+      nav: "PPO vs. a planner",
+      title: "Did my drone learn a better route or just fly faster?",
+      kicker: "December 4, 2026",
+      body: [
+        "I had two programs that could steer a drone through a field of pillars. I trained one by rewarding it for getting closer to the finish, using a method called proximal policy optimization (PPO). For the other, I wrote rules to map the pillars on a grid and find a path around them.",
+        "Both got four distance sensors and an exact position. I’d taught the first pilot to remember empty space as well as obstacles. It could also slide sideways. My planner had to face the way it was going, so it turned about twice as much.",
+        "I’d allowed 40 seconds to finish. What would happen if I gave both pilots another 40?",
+      ],
+      table: {
+        caption: "Goals reached on 10,000 unseen courses with a known position",
+        columns: ["Time limit", "PPO pilot", "Grid planner"],
+        rows: [
+          ["40 seconds", "94.9%", "87.2%"],
+          ["80 seconds", "95.8%", "92.0%"],
+        ],
+      },
+      experiment: "deadline",
+      after: [
+        "With twice the time, the planner gained 4.8 percentage points and the trained pilot gained just 0.9. Half the gap disappeared. My original test gave the faster pilot a bigger advantage than I’d realized.",
+        "For the building tests I used both. A planner picks a short stretch of the route, then the trained pilot flies it.",
+      ],
+      optional: true,
+      recommended: true,
     },
     {
       id: "decisions",

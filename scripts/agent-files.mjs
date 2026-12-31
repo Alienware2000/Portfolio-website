@@ -430,6 +430,7 @@ function renderStudy(pr, html) {
   if (!c) paragraph((html ? "<strong>My role</strong> · " : "**My role** · ") + text(pr.blueprint.ownership));
   if (pr.award) paragraph(text(pr.award));
   if (pr.metric) paragraph(text(pr.metric));
+  paragraph(link("System blueprint", html ? "#architecture" : SITE + "/work/" + pr.slug + "#architecture"));
   if (c) {
     paragraph(link(c.noteTitle, html ? "#challenge" : SITE + "/work/" + pr.slug + "#challenge"));
     heading("Results", "results");

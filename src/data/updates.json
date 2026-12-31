@@ -25,12 +25,6 @@
   },
   {
     "date": "2026-12-13",
-    "tag": "YMAU",
-    "slug": "ymau-registration-desk",
-    "text": "Keeping draft financial aid applications out of the review queue and giving staff a way to reassign reviewers in bulk."
-  },
-  {
-    "date": "2026-12-13",
     "tag": "Mars Rover",
     "slug": "mars-rover-autonomy",
     "text": "I tested 12 camera positions in simulation. The mechanical team adopted the mount that passed 79 of 80 hard tests."

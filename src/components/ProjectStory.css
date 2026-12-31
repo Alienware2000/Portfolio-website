@@ -53,6 +53,55 @@
 .article-brief svg {
   flex: none;
 }
+.guide-topline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.byline .reader-blueprint,
+.project-guide header .reader-blueprint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  flex: none;
+  gap: 7px;
+  padding: 9px 13px;
+  color: #134b8a;
+  background-color: #eaf5ff;
+  border: 1px solid #91b3d8;
+  font: 600 15px/1.4 var(--body);
+}
+.byline .reader-blueprint:hover,
+.project-guide header .reader-blueprint:hover {
+  text-decoration: none;
+  color: white;
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+@media (max-width: 480px) {
+  .byline {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .byline .reader-blueprint,
+  .project-guide header .reader-blueprint {
+    padding: 9px 8px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 374px) {
+  .byline {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    row-gap: 14px;
+  }
+  .byline .reader-blueprint {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+}
 .chapters h2.more-stories {
   font-size: clamp(24px, 2.1vw, 30px);
   margin-bottom: 20px;

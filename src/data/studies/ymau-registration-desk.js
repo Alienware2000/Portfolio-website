@@ -27,7 +27,7 @@ export default {
       demoLink: "Try the staff desk with sample data",
       body: [
         "A student saves half a financial aid application. Should it count toward the 7,000 sign-ups on the Yale Model African Union dashboard? Yes. Should a reviewer start scoring it? No.",
-        "I built both sides of registration. Students could come back to a draft, and the people running the conference could see how many had started. I had to keep the desk up to date without putting unfinished essays in front of reviewers.",
+        "I built the registration portal and the original staff desk. Students could come back to a draft, and the people running the conference could see how many had started.",
       ],
     },
     {
@@ -40,7 +40,7 @@ export default {
       ],
       blueprint: {
         ownership:
-          "I built the applicant portal and review desk, integrated Stripe checkout and wrote the database access rules for each role.",
+          "I built the applicant portal and the original review desk, integrated Stripe checkout and wrote the database access rules for each role. A teammate later added reviewer filters, bulk assignment and the rule that hides unfinished aid forms.",
         caption:
           "Staff can review an application once it has been submitted. A saved draft stays with the applicant.",
         trace: "Follow an application",
@@ -199,8 +199,8 @@ export default {
       nav: "Aid review",
       title: "The line between saving and submitting",
       body: [
-        "I changed the review queue so a draft stays out until the student submits it. A reviewer has to save their own score before seeing anyone else’s. Those are two separate moments when a piece of information becomes visible.",
-        "In November I added reviewer filters and bulk assignment. In December I added the reverse operation. If someone’s workload changed, staff could take back a batch and give it to another reviewer.",
+        "A teammate updated the review queue to hide unfinished aid applications until the student submits them. Reviewers also have to save their own scores before seeing anyone else’s.",
+        "They also added reviewer filters and tools for assigning and unassigning applications in batches. If someone’s workload changes, staff can move a batch to another reviewer.",
       ],
       kicker: "November–December 2026",
     },
@@ -210,7 +210,7 @@ export default {
       title: "What the sign-up count means",
       body: [
         `By December 22, 2026, the desk tracked ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations. That includes drafts. A delegate completes registration when they submit the form and pay the fee or receive a waiver.`,
-        "The platform is in use. I’m still working with the Secretariat on how they divide up the review queue.",
+        "The Secretariat uses the platform to manage registration and financial aid reviews.",
       ],
     },
   ],

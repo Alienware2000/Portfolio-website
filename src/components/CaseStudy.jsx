@@ -183,6 +183,22 @@ function SourceLink({ source }) {
   );
 }
 
+function BlueprintLink({ jump }) {
+  return (
+    <a
+      className="reader-blueprint"
+      href="#architecture"
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        jump("architecture");
+      }}
+    >
+      <DraftingCompass size={17} aria-hidden="true" /> Blueprint
+    </a>
+  );
+}
+
 function Passage({ section: s, showDemo, showMedia = true }) {
   return (
     <>
@@ -252,6 +268,7 @@ function Chapter({ section: s, progress, project, showDemo, jump, entry }) {
               {project.title} <ArrowUpRight size={14} aria-hidden="true" />
             </button>
           </div>
+          <BlueprintLink jump={jump} />
         </div>
       )}
       <Passage section={s} showDemo={showDemo} />
@@ -274,14 +291,17 @@ function Updates({ progress }) {
   );
 }
 
-function Guide({ project, progress }) {
+function Guide({ project, progress, jump }) {
   const { blueprint, title, stage, year, tags, award, code, live } = project;
   return (
     <div className="project-guide">
       <header>
-        <p className="eyebrow">
-          {stage} &nbsp; / &nbsp; {year}
-        </p>
+        <div className="guide-topline">
+          <p className="eyebrow">
+            {stage} &nbsp; / &nbsp; {year}
+          </p>
+          <BlueprintLink jump={jump} />
+        </div>
         <h1>{title}</h1>
         <p className="deck">{blueprint.summary}</p>
         {award && (
@@ -481,7 +501,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
     ["overview", "Overview"],
     ["results", "Results"],
     ["demo", "Demo"],
-    ...c.sections.map((s) => [s.id, s.nav]),
+    ...c.sections.map((s) => [s.id, s.blueprint ? "System blueprint" : s.nav]),
   ];
   const currentSection = useRef();
   const ruler = useRef(null);
@@ -612,7 +632,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
         {c ? (
           <FullStudy project={project} progress={progress} jump={jump} />
         ) : (
-          <Guide project={project} progress={progress} />
+          <Guide project={project} progress={progress} jump={jump} />
         )}
         <nav
           className="mt-6 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"

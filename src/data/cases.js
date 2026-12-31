@@ -14,10 +14,17 @@ import ticketdodge from "./studies/ticketdodge.js";
 // The gallery and notebook link back to figures and passages in those chapters.
 function study(article) {
   const chapter = (id) => article.sections.find((s) => s.id === id);
+  const walkthrough = article.sections.filter((s) => !s.optional);
   const notes = article.sections.filter((s) => s.optional);
+  const notesTitle = notes[0]?.group ?? "Further reading";
   const recommended = notes.filter((s) => s.recommended);
   return {
     ...article,
+    // A deep dive should never interrupt the first read. Keep its original
+    // fragment and put it after the conclusion in every format.
+    walkthrough,
+    sections: [...walkthrough, ...notes.map((s, i) => (i ? s : { ...s, group: notesTitle }))],
+    notes,
     relatedNotes: (recommended.length ? recommended : notes).slice(0, 3),
     noteTitle: chapter("challenge").title,
     opening: chapter("challenge").body[0],

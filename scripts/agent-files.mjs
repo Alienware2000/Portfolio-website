@@ -435,16 +435,6 @@ function renderStudy(pr, html) {
     paragraph(link(c.noteTitle, html ? "#challenge" : SITE + "/work/" + pr.slug + "#challenge"));
     heading("Results", "results");
     list(c.results.map((r) => text(r.value + " " + r.label)));
-    heading("Demo", "demo");
-    const media = pr.cover.video || pr.cover.img;
-    if (media) paragraph(link(pr.cover.alt || pr.title, SITE + media));
-    if (pr.cover.replica)
-      paragraph(
-        html
-          ? "The interactive demo uses sample data and requires JavaScript."
-          : link("Try the demo with sample data", SITE + "/work/" + pr.slug + "#demo"),
-      );
-    if (pr.cover.note) paragraph(text(pr.cover.note));
   }
   for (const chapter of projectSections(pr)) {
     if (chapter.group) heading(chapter.group, "further-reading");
@@ -468,7 +458,12 @@ function renderStudy(pr, html) {
         });
     }
     if (chapter.table) table(chapter.table);
-    if ((chapter.interactive || chapter.experiment) && !html)
+    if (chapter.exercise) {
+      const { question, scenarios } = chapter.exercise;
+      paragraph(text(question));
+      list(scenarios.map(({ label, answer, reason }) => text([label, answer, reason].join(" · "))));
+    }
+    if ((chapter.interactive || chapter.experiment || chapter.exercise) && !html)
       paragraph(link("Explore the interactive example", SITE + "/work/" + pr.slug + "#" + chapter.id));
     if (chapter.blueprint) {
       const { nodes, flow, trace, example, caption, ownership } = chapter.blueprint;
@@ -509,6 +504,18 @@ function renderStudy(pr, html) {
     if (chapter.demoLink)
       paragraph(link(chapter.demoLink, html ? "#demo" : SITE + "/work/" + pr.slug + "#demo"));
     if (chapter.source) paragraph(link(chapter.source.label, chapter.source.url));
+  }
+  if (c) {
+    heading(c.sections[0].demoLink || "Demo", "demo");
+    const media = pr.cover.video || pr.cover.img;
+    if (media) paragraph(link(pr.cover.alt || pr.title, SITE + media));
+    if (pr.cover.replica)
+      paragraph(
+        html
+          ? "The interactive demo uses sample data and requires JavaScript."
+          : link("Try the demo with sample data", SITE + "/work/" + pr.slug + "#demo"),
+      );
+    if (pr.cover.note) paragraph(text(pr.cover.note));
   }
   const progress = data.building.find((b) => b.slug === pr.slug);
   if (progress) {

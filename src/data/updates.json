@@ -27,7 +27,7 @@
     "date": "2026-12-13",
     "tag": "Mars Rover",
     "slug": "mars-rover-autonomy",
-    "text": "I tested 12 camera positions in simulation. The mechanical team adopted the mount that passed 79 of 80 hard tests."
+    "text": "The mechanical team and I agreed on a camera position after the simulated rover completed 79 of 80 drives. We still need to test it on the hardware."
   },
   {
     "date": "2026-12-13",

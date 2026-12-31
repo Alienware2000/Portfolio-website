@@ -254,3 +254,87 @@
     font-size: 14px;
   }
 }
+
+/* The margin carries the reading order. Small screens use the same
+   chapters in the persistent Sections menu. */
+.study-reader {
+  margin: clamp(36px, 4.6vw, 66px) 0 0;
+}
+.study-reader .reading {
+  margin-top: 0;
+  min-width: 0;
+}
+.study-contents {
+  display: none;
+}
+@media (min-width: 1090px) and (min-height: 510px) {
+  .study-reader {
+    display: grid;
+    grid-template-columns: minmax(185px, 1fr) minmax(0, 708px) minmax(0, 0.32fr);
+    gap: clamp(26px, 3.4vw, 52px);
+  }
+  .study-contents {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 103px;
+    align-self: start;
+    gap: 1px;
+  }
+  .study-contents .eyebrow {
+    margin: 6px 0 14px;
+  }
+  .study-contents a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 0 10px 14px;
+    color: var(--muted);
+    border-left: 2px solid var(--rule);
+    font: 500 15px/1.4 var(--body);
+  }
+  .study-contents a span {
+    color: #416280;
+    font: 13px/1.4 var(--mono);
+  }
+  .study-contents a[aria-current],
+  .study-contents a:hover {
+    color: var(--accent);
+    border-left-color: currentColor;
+  }
+  .study-contents a[aria-current] {
+    font-weight: 650;
+  }
+  .study-contents [href="#further-reading"] {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+}
+.study .more-stories,
+.demo-heading {
+  border-top: 1px solid var(--rule);
+  padding-top: 26px;
+}
+.demo-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+}
+.demo-heading h2 {
+  font: 600 clamp(24px, 2.35vw, 32px) / 1.18 var(--body);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.demo-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font: 600 15px/1.5 var(--body);
+}
+.demo-heading a:hover {
+  text-decoration: underline;
+}

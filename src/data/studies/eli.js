@@ -19,20 +19,24 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "A campus question",
+      nav: "An evening at Yale",
       title: "Putting an evening at Yale on one map",
       body: [
-        "“What’s happening on campus tonight?” At Yale I’d have to look through club emails, the events calendar and dining menus. Even after I found two things I liked, I still needed to know how far apart they were.",
-        "For the Yale Computer Society Grokathon I built Eli. It searches those feeds and puts the results on a 3D campus map. I kept the chat reply to a sentence so I could compare places while asking another question.",
+        "I’m free after six. Where can I get dinner, and is anything happening nearby afterward?",
+        "At Yale that question sends me through dining menus, club emails and the campus calendar. Even once I find something, I still have to figure out whether I can get across campus in time.",
+        "For the Yale Computer Society Grokathon, I built Eli. You ask once and get a map with the meals, events and times on it. I kept the chat reply to a sentence so I could compare places without scrolling back through a conversation.",
       ],
       demoLink: "Compare four sample posts with the map",
     },
     {
       id: "architecture",
       nav: "From feeds to pins",
-      title: "How a search turns into a pin",
+      after: [
+        "A language model called Grok chooses which feeds to search. I wrote the tools that read those feeds and the code that checks each proposed card before the map displays it. Two sources can both be right and still give us one event too many.",
+      ],
+      title: "Who decides what goes on the map?",
       body: [
-        "Grok chooses which sources to check and suggests cards from the results. My code checks each card before putting it on the map. That last step matters because a club can announce the same event in more than one place.",
+        "A club announces game night by email and lists it on the calendar. Follow those two search results to the same pin on the map.",
       ],
       blueprint: {
         ownership:
@@ -158,21 +162,53 @@ export default {
     },
     {
       id: "solution",
-      nav: "Two announcements",
-      title: "Which of these should share a pin?",
-      body: [
-        "Imagine the club email says “Game night! 6 pm” and the campus calendar says “Game night, 6:00 PM.” The punctuation differs. The time doesn’t.",
-        "I lowercase the title and venue, strip punctuation and extract the start time. Those three pieces form a key I check before saving a card in SQLite. In the last row, the room alone changes the key.",
+      nav: "Matching events",
+      after: [
+        "The key is a decision about which differences matter. Punctuation usually doesn’t. A change of room might. Try the last example and you’ll see one difference I left out.",
       ],
-      table: {
-        caption: "What happens when the venue changes",
-        columns: ["Announcement", "Room", "Result"],
-        rows: [
-          ["Game night, 6:00 PM", "Tsai CITY", "Add a pin"],
-          ["Game night! 6 pm", "Tsai CITY", "Skip the duplicate"],
-          ["Game night, 6 pm", "Commons", "Add a second pin"],
+      exercise: {
+        question: "How many pins should Eli show?",
+        columns: ["Game night", "Club email", "Calendar"],
+        scenarios: [
+          {
+            label: "Same event",
+            rows: [
+              ["Title", "Game night!", "Game Night"],
+              ["Start", "Thu 6 pm", "Thu 6:00 PM"],
+              ["Room", "Tsai CITY", "Tsai CITY"],
+            ],
+            answer: "One pin.",
+            reason: "The spelling and time formats differ. After cleanup, all three parts of the key match.",
+          },
+          {
+            label: "Different room",
+            rows: [
+              ["Title", "Game night!", "Game Night"],
+              ["Start", "Thu 6 pm", "Thu 6:00 PM"],
+              ["Room", "Tsai CITY", "Commons"],
+            ],
+            answer: "Two pins.",
+            reason:
+              "The room changes the key. These could be two events, or the club might have moved. Keep the sources so a student can check.",
+          },
+          {
+            label: "Next week",
+            rows: [
+              ["Title", "Game night!", "Game Night"],
+              ["Start", "Thu 6 pm", "Next Thu 6 pm"],
+              ["Room", "Tsai CITY", "Tsai CITY"],
+            ],
+            answer: "One pin, incorrectly.",
+            reason:
+              "The current code keeps the start time but loses the date. A weekly event shows where this rule breaks.",
+          },
         ],
       },
+      title: "When are two announcements one event?",
+      body: [
+        "A calendar might say “Game Night” at 6:00 PM. The club writes “Game night!” at 6 pm. Comparing the text character by character gives you two different events.",
+        "I turn the title and place into lowercase words, strip punctuation and pull out the start time. The result is a key, a short description the program can compare. Here it’s “game night · 6:00 pm · tsai city.”",
+      ],
       source: {
         label: "Inspect the identity function",
         url: "https://github.com/Alienware2000/Eli/blob/1567a36c4ad6ba03ebf62cfe070cd8f2977ba03d/lib/identity.ts",
@@ -180,22 +216,24 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Checking a source",
-      title: "What did Eli look at?",
+      nav: "Checking the source",
+      title: "What if the map is wrong?",
       body: [
-        "An empty dinner list could mean the dining hall had no menu posted or Eli never looked. I show each search as it finishes. Each card keeps its source so a student can open the announcement and check a detail before walking across campus.",
+        "If two announcements disagree, I want to be able to open the originals before walking to the wrong building. A saved card keeps its source. A separate activity list shows which searches Eli ran.",
+        "That list is useful even when nothing comes back. Seeing that the dining search ran and found nothing tells me something different from seeing that Eli never checked the menu.",
       ],
       source: {
-        label: "See what gets stored",
+        label: "Inspect the duplicate check",
         url: "https://github.com/Alienware2000/Eli/blob/1567a36c4ad6ba03ebf62cfe070cd8f2977ba03d/lib/db.ts#L286-L298",
       },
     },
     {
       id: "status",
-      nav: "The limit",
-      title: "Next Thursday is a different event",
+      nav: "The missing date",
+      title: "What I’d change for a whole semester",
       body: [
-        "Eli won first place at the hackathon. The prototype is strongest for a single evening. A club that meets every Thursday in the same room can produce the same key week after week. For a longer calendar I’d add the local date.",
+        "Eli won first place at the hackathon. I built it around a single evening. The weekly game night example shows the limit of that choice.",
+        "Two Thursdays at 6 pm in the same room can produce the same key. For a semester calendar I’d include the event’s date in New Haven time and add a test with two meetings exactly a week apart. Both should survive.",
       ],
     },
   ],

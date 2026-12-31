@@ -24,31 +24,36 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Regional lists",
+      nav: "The shared list",
       title: "How 110+ regional offices share a partner list",
       body: [
-        "BENMP’s regional offices kept their own spreadsheets. The people who knew the branch names and local phone numbers worked at those offices. The people matching payments worked at the central office.",
-        "I co-built the platform they share. My first task here was to let an administrator import the file they already used and see exactly which rows the office would receive.",
+        "Suppose two people called E. Banda appear on a spreadsheet. Are they two partners, or did someone enter the same person twice?",
+        "At BENMP, local offices called hubs keep lists of people who contribute to the organization. Staff at the central office use those lists to match contributions to people. If we merge the wrong rows, one person disappears. If we keep every row, importing a file twice can inflate the count.",
+        "I co-built the platform the offices share. My part of the import started with a constraint. A hub needed to be able to use the spreadsheet it already had.",
       ],
       demoLink: "Try an import with fictional records",
     },
     {
       id: "solution",
-      nav: "A file from Malawi",
-      title: "Every row in the first file from Malawi failed",
+      nav: "Local phone numbers",
+      title: "What the Malawi spreadsheet taught me",
       body: [
-        "The importer was reading local WhatsApp numbers as Ghanaian. A spreadsheet could drop a leading zero or a plus sign. Once those characters were gone, a perfectly ordinary number could look valid in the wrong country.",
-        "The cell couldn’t tell me which country it came from. The regional hub usually could. I used its country to interpret local numbers. That shortcut stops working for a hub that spans several countries, so I can’t safely fill in a country code there.",
+        "We used the name and phone number together to match a partner. That made the first upload from Malawi a problem. The importer kept rejecting rows because it was reading local numbers as if they came from Ghana.",
+        "In Malawi, a phone number starting with 0999 can also start with +265 999 in international form. A spreadsheet can erase the first zero. To a computer those are different strings of characters. To the person making a call they can all mean the same thing.",
+        "I changed the importer to use the hub’s country when reading a local number and store the result in international form. That step is called normalization. For a hub covering several countries, the importer flags an ambiguous number for review.",
       ],
       kicker: "September 2026",
     },
     {
       id: "architecture",
-      nav: "The import",
-      title: "Fix the row while the file is still open",
+      nav: "Following one row",
+      after: [
+        "I check each row in the browser so staff can match columns and correct a number or a branch name while the file is still open. The server checks the row again before saving it.",
+        "The branches leaving the database show why those checks matter. A bad match can affect payment records, messages and reports.",
+      ],
+      title: "Where do you catch a mistake?",
       body: [
-        "I built a preview where staff can match their column headings, check branches against their own directory and correct flagged rows in place. A match on both name and number gives staff a possible duplicate to inspect before they save.",
-        "Follow one row to the payment desk. The same validation runs on the server, so the preview and the import agree about what will be accepted.",
+        "Follow a spreadsheet row from the upload preview to the shared database. Look for the two places that check the row before anyone can use it.",
       ],
       blueprint: {
         ownership:
@@ -196,20 +201,62 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Reconciling totals",
-      title: "What belongs in the partner count?",
+      nav: "Repeat imports",
+      after: [
+        "I want the second upload of the same file to leave the list exactly as it was after the first. Engineers call that property idempotence. It means someone can try again after a slow connection without wondering whether they just added everyone twice.",
+        "The match is still a rule about records. A partner who changes their phone number can look like a new person. That’s a case where staff may need to reconcile the two entries.",
+      ],
+      exercise: {
+        question: "Does this row describe a new partner?",
+        columns: ["Sample file", "On record", "In the file"],
+        scenarios: [
+          {
+            label: "Local format",
+            rows: [
+              ["Name", "E. Banda", "E. Banda"],
+              ["Number", "+265 999 …", "0999 …"],
+              ["Hub", "Malawi", "Malawi"],
+            ],
+            answer: "Update the existing record.",
+            reason:
+              "In this example the hidden digits match. Once the local prefix is converted, both the name and the phone number agree.",
+          },
+          {
+            label: "Same name",
+            rows: [
+              ["Name", "E. Banda", "E. Banda"],
+              ["Number", "+265 999 …", "+265 888 …"],
+              ["Hub", "Malawi", "Malawi"],
+            ],
+            answer: "Add a separate record.",
+            reason:
+              "Two partners can share a name. With a different valid number in the same hub, the importer keeps them separate.",
+          },
+          {
+            label: "Repeat upload",
+            rows: [
+              ["Name", "E. Banda", "E. Banda"],
+              ["Number", "+265 999 …", "+265 999 …"],
+              ["Hub", "Malawi", "Malawi"],
+            ],
+            answer: "Keep one record.",
+            reason: "Importing an unchanged file again should leave the number of partners unchanged.",
+          },
+        ],
+      },
+      title: "What if someone uploads the file twice?",
       body: [
-        "Later, administrators questioned the partner count. I compared current registrations against a separate archive of more than 26,000 entries. Some old records were still useful for matching payments. Counting them as active registrations would give the dashboard a different meaning.",
-        "I separated the archive from the current totals. The reporting assistant uses the same principle. Application code counts the records and the model explains the result. If someone questions the number, I can go back to the query.",
+        "Try three versions of one row from the same hub. The phone numbers are illustrative and shortened. In the first version only the way the number is written changes.",
       ],
       kicker: "November–December 2026",
     },
     {
       id: "status",
-      nav: "Today",
-      title: "The list the offices share",
+      nav: "Checking the total",
+      title: "Which records belong in the total?",
       body: [
-        "The platform holds over 18,000 partner records across 110+ hubs in 30+ countries. I’m still working with the team on reconciliation and reporting as the regional lists change.",
+        "When administrators questioned the partner count, I compared current registrations with an older archive of more than 26,000 records. An old record can help staff trace a payment. It doesn’t tell you that the person registered again.",
+        "We keep that archive separate. The current platform holds over 18,000 partner records across 110+ hubs in 30+ countries. When the reporting assistant answers a question about that number, the application counts the records and the model explains the result.",
       ],
     },
   ],

@@ -19,29 +19,33 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "The handoff",
-      title: "How I tested a coding agent’s work",
+      nav: "What counts as done?",
+      title: "How do you test a coding agent’s work?",
       body: [
-        "I wanted to hand a coding agent a small app to build, come back later and know which parts I could actually use. A list of files it changed didn’t answer that question.",
-        "I added a second agent to an open-source coding framework. Its job was to open the app and try the things I’d asked for. Then I had a new problem. How would I know whether to trust the second agent?",
+        "You ask a coding agent to build a to-do list. It tells you it saved your tasks. You close the tab, open the app again and the list is empty.",
+        "I wanted to be able to walk away from a build and come back to something more useful than a list of files the agent had edited. Which parts of the app actually worked?",
+        "I added a second agent to an open-source coding project. I gave it a browser and one job. Try the app the way a user would. That left me with a new question. How could I test the tester?",
       ],
       demoLink: "Walk through a sample verification",
     },
     {
       id: "solution",
-      nav: "The checklist",
-      title: "Write the test before either agent starts",
+      nav: "A testable request",
+      title: "What would convince you a task was saved?",
       body: [
-        "Take a request for a to-do list. Adding a task and finding it after a refresh are two different checks. I turn a request into a checklist like that before the builder touches the files.",
-        "The builder works in a cloud sandbox. The verifier gets the app address, the checklist, read-only browser tools and a fresh conversation. It never sees the builder’s account of what went well.",
+        "Before the builder starts, my app turns the request into a checklist. For a to-do list, one check might be to add “Buy milk” and see it appear. A second would be to reload the page and find it again. Passing the first tells us very little about the second.",
+        "The builder writes and runs the code on a temporary computer in the cloud. I give the second agent the checklist and the app’s address in a fresh conversation. It can use the interface, but it can’t edit the code or read the builder’s explanation of what should work.",
       ],
     },
     {
       id: "architecture",
-      nav: "Evidence",
-      title: "Where the verdict comes from",
+      nav: "Collecting evidence",
+      after: [
+        "As the verifier tests a feature, it records what it saw. My server takes a screenshot at that moment. Code then uses the saved checks to decide which items passed, failed or still lack evidence.",
+      ],
+      title: "How a check earns a tick",
       body: [
-        "My server captures a screenshot when each check is recorded. The runner uses those records to decide what passed, what failed and what it couldn’t verify. I thought that gave me a way to audit an approval.",
+        "Follow a check to the evidence log. Where do the screenshot and the verifier’s observations come from?",
       ],
       blueprint: {
         ownership:
@@ -199,31 +203,60 @@ export default {
     {
       id: "decisions",
       nav: "The offline test",
-      title: "I switched off the server. The app passed.",
-      body: [
-        "I stopped a working server on purpose. The verifier came back with a screenshot of a healthy page. An independent HTTP request said the app was offline.",
-        "The screenshot was genuine. Chrome had loaded a cached copy. I was treating the screenshot and the browser’s report as independent evidence even though both came from the same stale page.",
-        "I changed the verifier to request a fresh URL for each check and repeated the evaluation.",
-      ],
-      table: {
-        caption: "The offline-server test",
-        columns: ["Observation", "First run", "After the fix"],
-        rows: [
-          ["HTTP check", "Offline", "Offline"],
-          ["Browser", "Cached page", "Load failed"],
-          ["Verdict", "Approved", "No approval"],
+      exercise: {
+        question: "What did the browser actually prove?",
+        columns: ["Server off", "First test", "Fixed test"],
+        scenarios: [
+          {
+            label: "Open the page",
+            rows: [
+              ["Server check", "Offline", "Offline"],
+              ["Browser", "Saved copy", "Load failed"],
+            ],
+            answer: "Only one browser reports a failure.",
+            reason:
+              "On the left, Chrome can show an old copy. On the right, the verifier asks for a fresh page.",
+          },
+          {
+            label: "Check the proof",
+            rows: [
+              ["Screenshot", "Looks healthy", "Load failed"],
+              ["Browser text", "Looks healthy", "Load failed"],
+            ],
+            answer: "Two observations can share one mistake.",
+            reason:
+              "The screenshot and the page text both come from the same browser. Neither independently proves that the server answered.",
+          },
+          {
+            label: "See the verdict",
+            rows: [
+              ["Server check", "Offline", "Offline"],
+              ["Verdict", "Approved", "No approval"],
+            ],
+            answer: "The second verdict agrees with the server check.",
+            reason:
+              "Changing the way the page was requested fixed this test. The verifier’s instructions stayed the same.",
+          },
         ],
       },
+      title: "I turned off the server. The app passed.",
+      body: [
+        "I deliberately stopped a working app and asked the verifier to check it again. I also sent a separate request directly to the server. That request failed, exactly as I expected. The verifier sent back an approval and a convincing screenshot.",
+        "Chrome had saved a copy of the page and shown it again. The screenshot was genuine. It just answered the wrong question.",
+        "I changed how the browser opened the app. For this test, adding a different query string to the address on each visit made Chrome request the page again. Compare the evidence before and after that change.",
+      ],
       after: [
-        "All eight verdicts then agreed with the independent checks, including the offline server and a case with no app. That’s enough to check this fix. It’s a small sample for judging a verifier.",
+        "That kind of test is called fault injection. Break something on purpose so you know exactly what the checker should catch.",
+        "I ran four cases twice each, including the stopped server and a case with no app at all. All eight verdicts agreed with the independent checks. That’s evidence for this fix. Eight cases would be far too few to tell you how often the agent will catch a bug in your app.",
       ],
     },
     {
       id: "status",
-      nav: "The next test",
-      title: "What happens on the second attempt?",
+      nav: "After a repair",
+      title: "What happens on the next attempt?",
       body: [
-        "When a check fails, the builder can try a repair. I run the entire checklist again because fixing one feature can break another. I’d like to measure how often a bad change slips through over several repairs on an app with saved state.",
+        "A failed check can go back to the builder with the evidence attached. After a repair I run the full checklist again. A change that makes “Buy milk” survive a refresh can still break adding the next task.",
+        "I’d like to measure how well that holds up when several repairs happen in a row and a user already has data in the app.",
       ],
     },
   ],

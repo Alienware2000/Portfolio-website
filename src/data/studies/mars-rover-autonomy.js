@@ -5,7 +5,7 @@ export default {
   results: [
     {
       value: "1 → 16",
-      label: "passes in 20 slow-speed crater tests after changing how the camera votes",
+      label: "passes in 20 simulated crater drives at low speed after filtering repeat observations",
     },
     {
       value: "2,066 / 2,129",
@@ -13,18 +13,19 @@ export default {
     },
     {
       value: "79 / 80",
-      label: "hard tests passed with the camera mount the team adopted",
+      label: "simulated drives completed with the agreed camera position. Hardware tests are pending.",
     },
   ],
   ongoing: true,
   sections: [
     {
       id: "challenge",
-      nav: "The mission",
+      nav: "The camera question",
       title: "Testing a rover before it’s built",
       body: [
-        "Our mechanical team needed a number from me. How high should they mount the camera on Yale’s Mars rover? We didn’t have a finished chassis to try it on.",
-        "I lead autonomy. My job is to get the rover across rough terrain and stop within a meter of a marked post. I built a MuJoCo simulator so we could test the drive first.",
+        "At the University Rover Challenge, our rover has to cross rough ground, find a marked post and stop within a meter of it. There’s no one at the controls for this part.",
+        "The mechanical team needed to know where to put the camera. Point it down and you can see the ground at your wheels. Point it up and you can spot the post from farther away. We didn’t have a finished rover to try either way.",
+        "I lead the team’s autonomy work. I built a simulator so we could drive both versions of the rover over the same ground. Watch the yellow line in the clip. That’s the route the rover actually drove.",
       ],
       media: [
         {
@@ -38,16 +39,20 @@ export default {
         },
       ],
       after: [
-        "From above, the detour looks obvious. From 33 cm off the ground, a gentle slope can look like a drop.",
+        "From above, the detour looks obvious. Down at camera height, it’s hard to tell a gentle slope from the edge of a drop.",
       ],
       demoLink: "Watch a full drive with the planner’s map",
     },
     {
       id: "architecture",
-      nav: "The driving loop",
-      title: "What the rover gets to see",
+      nav: "How the rover drives",
+      after: [
+        "I can load a test yard like the one in the clip or terrain from a laser survey of the competition site. The virtual camera reports how far away the ground is. The software turns those distances into a map, finds a route and sends a steering command.",
+        "That feedback loop is why I needed more than a collection of photos. Change the mount and the rover can pick a different path on its very first turn. The new path changes every picture after that.",
+      ],
+      title: "The next picture depends on the last turn",
       body: [
-        "A photo from each mount wouldn’t tell me whether the rover could finish the drive. I connected the simulator to the ROS 2 software we plan to run on the rover. Now each turn changes the next image and the route the planner picks.",
+        "I connected a physics simulator called MuJoCo to the navigation code we plan to run on the rover. Follow one steering decision through that loop.",
       ],
       blueprint: {
         ownership:
@@ -187,11 +192,12 @@ export default {
     },
     {
       id: "mount",
-      nav: "Camera height",
-      title: "Would you drive over ground you can’t see?",
+      nav: "Choosing the mount",
+      title: "Could we keep the safety rule and still finish?",
       body: [
-        "My planner treated hidden ground just ahead of the wheels as a possible drop. With the low camera, I tried switching that rule off. The rover finished 18 of 20 yard routes instead of 17, but now it tilted past 25 degrees on four drives. With the rule on it never did.",
-        "I kept the rule and moved the camera. For each mount I ran two courses with two GPS settings, 20 runs apiece.",
+        "From 33 cm off the ground, the camera often couldn’t see past a small rise. I’d told the planner to treat a hidden patch just ahead of the wheels as a possible drop.",
+        "I switched that rule off for a test. The rover finished 18 of 20 yard drives instead of 17. It also tilted past 25° on four of them. With the rule on, it never tipped that far.",
+        "I kept the rule and tried moving the camera. For each mount I ran two courses with two levels of GPS accuracy, 20 times apiece.",
       ],
       table: {
         caption: "Completed drives under the two GPS settings",
@@ -202,12 +208,48 @@ export default {
         ],
       },
       after: [
-        "At one meter up and 20 degrees down, the rover completed 79 of 80 drives, up from 60. The team adopted that mount. I’d changed two things at once, so I tested height and tilt separately too.",
+        "The original setup finished 60 of 80 drives. A camera one meter up, tilted 20° down, finished 79. The mechanical team agreed to that position. We still have to try it on the physical rover.",
+        "I’d moved the camera and changed its angle together. A separate test of 12 positions showed why that distinction matters. Raising a level camera can actually make its blind spot bigger.",
+      ],
+    },
+    {
+      id: "solution",
+      nav: "Repeated evidence",
+      title: "Why did driving slower make things worse?",
+      body: [
+        "When I slowed the rover down on a crater route, it boxed itself in on 19 of 20 drives. The map kept filling up with obstacles on open ground.",
+        "Every camera frame got a vote on whether a patch was blocked. That sounds reasonable until you take three pictures from almost the same spot. If the slope looked like a wall in the first picture, it probably would in the next two.",
+        "The camera voted twice a second. At 0.8 meters per second, the rover traveled 40 cm between votes. At 0.3, it moved only 15 cm. Slowing down gave the same mistake more votes.",
+        "I saved the position and angle behind each patch’s last vote. Another look at that patch only counted after the rover moved at least 40 cm or turned at least 15°. Then I ran the same trials again.",
+      ],
+      kicker: "December 6, 2026",
+      table: {
+        caption: "Passes in 20 simulated runs per course and speed",
+        columns: ["Course", "Every frame", "New viewpoints"],
+        rows: [
+          ["Crater wall, 0.3 m/s", "1 / 20", "16 / 20"],
+          ["Cross yard, 0.3 m/s", "3 / 20", "13 / 20"],
+          ["Crater wall, 0.8 m/s", "15 / 20", "13 / 20"],
+          ["Cross yard, 0.8 m/s", "10 / 20", "14 / 20"],
+        ],
+      },
+      after: [
+        "On the slow crater route, passes went from one to 16. On the faster crater route they fell from 15 to 13. Counting independent views helped most where the camera was repeating itself. I’d have missed the cost if I’d reported only the slow runs.",
+      ],
+    },
+    {
+      id: "status",
+      nav: "Hardware handoff",
+      title: "What we still have to test",
+      body: [
+        "All these drives happened in simulation. On the real rover I want to check both ends of a drive. Does the higher camera see enough ground to cross a slope? Can it still see the post as we roll up to it?",
+        "I’ve kept six of the twelve surveyed hills out of tuning. Once I’ve adjusted the software, I can test it on ground I didn’t use to pick the settings.",
       ],
     },
     {
       id: "tilt",
-      nav: "Camera tilt",
+      nav: "Testing 12 mounts",
+      group: "More from the rover simulator",
       title: "How much did the tilt matter?",
       body: ["I ran a separate set of 20 routes at each of 12 camera positions. Look at the bottom row."],
       table: {
@@ -225,30 +267,6 @@ export default {
         "Several mounts tied. Point too far down, though, and the marker can disappear above the frame as the rover approaches.",
       ],
       optional: true,
-    },
-    {
-      id: "solution",
-      nav: "Counting evidence",
-      title: "Why going slower made the rover see walls",
-      body: [
-        "I slowed the rover to 0.3 m/s on the crater course. It boxed itself in on 19 of 20 drives. Open ground seemed to close up as the rover watched.",
-        "Each camera frame got a vote on which patches were blocked. At two frames a second the rover moved 40 cm between votes at 0.8 m/s, but only 15 cm at 0.3 m/s. The same mistake could get almost three votes from nearly the same view.",
-        "I saved the viewpoint behind each vote. A new reading counts once the rover moves 40 cm or turns 15 degrees.",
-      ],
-      kicker: "December 6, 2026",
-      table: {
-        caption: "Passes in 20 simulated runs per course and speed",
-        columns: ["Course", "Every frame", "New viewpoints"],
-        rows: [
-          ["Crater wall, 0.3 m/s", "1 / 20", "16 / 20"],
-          ["Cross yard, 0.3 m/s", "3 / 20", "13 / 20"],
-          ["Crater wall, 0.8 m/s", "15 / 20", "13 / 20"],
-          ["Cross yard, 0.8 m/s", "10 / 20", "14 / 20"],
-        ],
-      },
-      after: [
-        "With the same 20 random seeds, slow crater passes rose from one to 16. Faster runs slipped from 15 to 13. I needed more than one course to judge a change.",
-      ],
     },
     {
       id: "fairness",
@@ -309,8 +327,8 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Rendering terrain",
-      title: "Why the camera only renders 120 meters of terrain",
+      nav: "Drawing the terrain",
+      title: "Why I draw just 120 meters of terrain at a time",
       body: [
         "A bigger test area also made the simulator slower. MuJoCo uses terrain twice, once for the wheels to roll over and once for the cameras to render. The wheels need the full surface, but most of it is out of sight.",
         "On large maps, I give the renderer a square 120 meters across. Drag the rover until the square moves, then reverse a little. The square stays put. I only recenter it when the rover gets more than 15 meters from its center along either axis.",
@@ -321,15 +339,6 @@ export default {
         "That margin lets the rover make small corrections without rebuilding the view each time it crosses a line. The ground beneath the wheels never changes.",
       ],
       optional: true,
-    },
-    {
-      id: "status",
-      nav: "Hardware handoff",
-      title: "What I’d check on the chassis",
-      body: [
-        "I’ve reserved six of 12 surveyed hills for testing after tuning. The next step is to check the real camera and navigation code on the onboard computer.",
-        "I’ll be looking for two things. Does the slope stay in view? Can the camera still see the post at the end? All the scores here come from simulation.",
-      ],
     },
   ],
 };

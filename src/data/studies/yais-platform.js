@@ -20,28 +20,32 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "One ticket",
-      title: "From a Stripe checkout to a scan at the door",
+      nav: "One guest, two events",
+      title: "From checkout to the door",
       body: [
-        "Someone buys a ticket, closes the checkout tab and walks up to the door with a phone. What does the person scanning their pass need to know?",
-        "As CTO of the Yale Africa Innovation Symposium, I built registration, checkout and check-in for our fifth edition. I wanted a payment to survive a closed tab and a refund to take effect even if the attendee had kept a screenshot of the pass.",
+        "Imagine you buy a pass for the Yale Africa Innovation Symposium. A week later you add a ticket for the gala. Then your plans change and the gala ticket gets refunded. You still have the same QR code on your phone. Where should it let you in?",
+        "As CTO for our fifth symposium, I built the registration, payment and check-in systems. I wanted a volunteer at either door to be able to answer that question with one scan, even if the guest brought a screenshot from last week.",
       ],
     },
     {
       id: "solution",
-      nav: "Payment",
-      title: "Who gets to say a ticket is paid?",
+      nav: "Confirming payment",
+      title: "What if you close the checkout tab?",
       body: [
-        "I save the price the attendee reviewed on a reservation. Stripe gets that amount at checkout. My server waits for a signed payment event from Stripe, which can arrive even if the attendee never comes back to our site.",
-        "A retry can send the same confirmation twice. Both copies point to the same purchase, so the second one can’t issue another ticket. At that point the purchase is on record, even if the email hasn’t gone out.",
+        "First I needed a reliable way to tell whether someone had paid. When a guest reviews a ticket, I save a reservation with the price they saw. Stripe uses that amount at checkout.",
+        "A success page can’t be the record of payment. A guest might close the tab before the page loads. Instead, Stripe sends our server a signed message called a webhook. It can reach us even after the guest leaves.",
+        "Sometimes the same message arrives twice. I match it to the reservation so a repeat delivery finds the purchase we already recorded. One payment still buys one ticket.",
       ],
     },
     {
       id: "architecture",
-      nav: "The pass",
-      title: "One pass, even when access changes",
+      nav: "Scanning a pass",
+      after: [
+        "Each guest gets one signed pass. The scanner checks the signature, then asks the server which tickets are valid for that guest right now. Sending a receipt and checking someone in are separate jobs. A delayed email can’t undo a purchase.",
+      ],
+      title: "What does the QR code actually say?",
       body: [
-        "I issue one signed QR pass per attendee. The scanner uses it to look up current access. Someone can add a ticket or get a partial refund without hunting for a replacement code in their inbox.",
+        "Think of a library card. The librarian can look up the books you have out, and you can borrow another without replacing the card.",
       ],
       blueprint: {
         ownership:
@@ -188,12 +192,56 @@ export default {
       },
     },
     {
+      id: "access",
+      nav: "A changed booking",
+      title: "Try changing one booking",
+      body: [
+        "Start with a guest who has paid for the conference. Add the gala, then refund just that ticket. The QR code stays the same in all three examples.",
+      ],
+      exercise: {
+        question: "Will the same QR pass get you in?",
+        columns: ["One guest", "Conference", "Gala"],
+        scenarios: [
+          {
+            label: "Conference only",
+            rows: [
+              ["Bought", "Yes", "No"],
+              ["At the door", "Admit", "No access"],
+            ],
+            answer: "One pass, one event.",
+            reason: "The code identifies the attendee. Staff check access to the event they’re scanning for.",
+          },
+          {
+            label: "Add the gala",
+            rows: [
+              ["Bought", "Yes", "Yes"],
+              ["At the door", "Admit", "Admit"],
+            ],
+            answer: "Keep the same pass.",
+            reason:
+              "A second purchase adds access to the gala. The attendee can still use the code from the first email.",
+          },
+          {
+            label: "Refund the gala",
+            rows: [
+              ["Ticket", "Paid", "Refunded"],
+              ["At the door", "Admit", "No access"],
+            ],
+            answer: "Only the gala changes.",
+            reason:
+              "Even a screenshot saved before the refund leads to the current record. The conference ticket still works.",
+          },
+        ],
+      },
+    },
+    {
       id: "decisions",
       nav: "Sending receipts",
-      title: "Why 300 receipts took 100 runs",
+      title: "Why did 300 receipts take 100 runs?",
       body: [
-        "My first recovery job tried three receipts and exited. I’d chosen three to limit how many emails we tried to send at once. By also ending the job after three, I’d put a limit on how much work it could finish.",
-        "I kept three sends in progress and let the worker pick up another as one finished, up to 60 attempts per run. I also spaced out the starts.",
+        "A paid ticket stays on file if the email service fails. A background program called a worker picks up receipts waiting to be sent. The first version tried three messages and then quit.",
+        "I’d meant to limit how many emails went out at once. I’d also limited how much a worker could finish. Imagine a store with three cashiers that closes after serving just three customers.",
+        "I kept at most three sends in progress. Each time a slot opened, the worker could start another, with a short gap between starts and a limit of 60 attempts per run.",
       ],
       kicker: "November 7, 2026",
       table: {
@@ -205,26 +253,27 @@ export default {
         ],
       },
       after: [
-        "The local test measured how quickly the worker emptied a queue with simulated delivery. It couldn’t tell me how many emails would reach a real inbox.",
+        "Those are two different controls. Concurrency limits how many jobs can run together. Batch size limits how much work one run can finish. With simulated delivery, the revised worker cleared 300 messages in five runs. This test measured the queue. It couldn’t measure delivery to real inboxes.",
+      ],
+    },
+    {
+      id: "status",
+      nav: "What’s live",
+      title: "What a volunteer can check",
+      body: [
+        "Sales opened on November 15. Staff can check a pass from a phone, see whether a guest has access to that activity and spot a second scan at the same door. I’m maintaining checkout and check-in through the event.",
+        "For the guest who changed plans, the answer is simple. Their original pass still gets them into the conference. The gala refund only changes the answer at the gala door.",
       ],
     },
     {
       id: "campus",
       optional: true,
-      nav: "Registration test",
-      title: "What if a campus shares one network address?",
+      nav: "Shared campus Wi-Fi",
+      title: "How could ten students block the eleventh?",
       body: [
-        "Before anyone can pay, they request a verification code. My first limit counted by network address. Ten people in the same college could use up the allowance and the eleventh would get turned away.",
-        "I separated the limits for attendees and staff. I then tested 375 requests through one simulated network identity against a local database, including simultaneous requests and checks on either side of the limit. This tested admission to registration. It didn’t send 375 emails.",
-      ],
-    },
-    {
-      id: "status",
-      nav: "Launch",
-      title: "When the price changed",
-      body: [
-        "Sales opened at midnight on November 15. The change from early-bird to regular pricing gave the saved reservation a second job. It keeps the amount someone already reviewed while new buyers see the current price.",
-        "The site is live. I’m maintaining checkout recovery and staff tools through check-in.",
+        "Students have to request a code by email before they can register. I put a limit on how often one internet address could request a code. Then I considered what happens when a whole residence hall shares a public address.",
+        "From the server’s point of view, ten different students could look like one person asking ten times. The next student could get turned away before reaching the form.",
+        "I separated the limits for attendees and staff. I tested 375 requests through one simulated network identity against a local database, including simultaneous requests and checks on either side of the limit. I was testing which requests got through. The test didn’t send 375 emails.",
       ],
     },
   ],

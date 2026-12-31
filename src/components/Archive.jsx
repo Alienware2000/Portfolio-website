@@ -41,6 +41,8 @@ function chapterIndex(project) {
       ...(s.after || []),
       s.kicker,
       s.figure?.caption,
+      s.exercise?.question,
+      ...(s.exercise?.scenarios ?? []).map((v) => [v.label, v.answer, v.reason].join(" ")),
       ...(s.blueprint?.nodes || []).map((n) => [n.label, n.tech, n.detail].join(" · ")),
       ...(s.media || []).map((m) => m.caption),
       s.comparison?.summary,

@@ -16,21 +16,22 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "A lesson",
+      nav: "The lesson",
       title: "How I synced an AI tutor’s voice and pen",
       demoLink: "Step through the calculus lesson",
       body: [
-        "When a tutor asks you to find the inside function in sin(x²), you need a moment to think. If the board already says u = x², the tutor has answered its own question.",
-        "We had two days to build a voice tutor for a Yale hackathon. I was responsible for what the student heard and saw. In our first version the model could finish a diagram before the browser had played the first sentence.",
+        "Think of the last time a teacher asked a question at the board. Now imagine they wrote the answer while they were still asking it.",
+        "At a Yale hackathon, my team had two days to build a tutor you could talk to while working through a problem. I built the voice and whiteboard systems. In our first version the tutor could finish a diagram before you heard the first sentence.",
+        "Take the problem in the demo. The tutor asks which part of sin(x²) sits inside the parentheses. You don’t need calculus to see the problem with circling x² before the student gets a chance to answer.",
       ],
     },
     {
       id: "solution",
-      nav: "The timing rule",
-      title: "Let the student pick up the marker",
+      nav: "Timing the pen",
+      title: "Which clock should the pen follow?",
       body: [
-        "By the time the model writes “Let’s set u equal to x²,” the student might still be hearing the question. I needed to know when those words reached the student.",
-        "I split the explanation into short audio clips and queued each drawing with the words it belongs to. The browser can prepare the next clip while the student listens. When the clip actually starts, the browser fires a playing event. That’s when I send its strokes to the board.",
+        "The tutor writes a reply, a speech service turns the words into sound, and the browser plays it. Each can finish its part at a different time. A fixed delay might work over my Wi-Fi and give away the answer on yours.",
+        "I divided the reply into short clips and paired each one with the marks it should put on the board. The browser can prepare a clip early. The pen waits for an event called “playing,” which the browser sends when playback actually starts.",
       ],
       source: {
         label: "Read the playback queue",
@@ -39,14 +40,18 @@ export default {
     },
     {
       id: "architecture",
-      nav: "The voice loop",
-      title: "What happens between a question and a stroke",
+      nav: "Following a question",
+      after: [
+        "Think of the queue as a playlist where each track carries its own piece of the drawing. The quick acknowledgment can play first, and the explanation waits its turn.",
+        "For the longer answer, the tutor also needs a picture of the student’s work. If you’ve written on a PDF, your marks are part of that picture.",
+      ],
+      title: "Two replies, one place to wait",
       body: [
-        "A short acknowledgment can play while the tutor works out the lesson. Both it and the full answer go through one queue. Watch where the paths meet. That’s where the board can wait for the voice.",
+        "The tutor can acknowledge a question while it’s still working out the answer. Follow both replies to the playback queue.",
       ],
       blueprint: {
         ownership:
-          "I built the student’s voice loop, the queue that pairs speech with drawings and the whiteboard and PDF workspace. We designed the tutoring behavior together.",
+          "I built voice input and playback, the queue that pairs speech with drawings, and the whiteboard and PDF workspace. My teammate worked on sign-in and retrieving course materials. We designed the tutoring behavior together.",
         caption:
           "The two replies share a playback queue. An interruption can invalidate the rest of a turn in one place.",
         trace: "Follow a question",
@@ -191,12 +196,48 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Interrupting",
-      title: "What if I interrupt halfway through?",
+      nav: "Interruptions",
+      after: [
+        "That number solves a problem you also see in search boxes. A slow reply to an earlier query can arrive last. Checking which request it belongs to keeps it from replacing the answer you actually wanted.",
+      ],
+      exercise: {
+        question: "What should the pen do?",
+        columns: ["Sample lesson", "Audio", "Board"],
+        scenarios: [
+          {
+            label: "Clip is ready",
+            rows: [
+              ["Question", "Playing", "Problem"],
+              ["Hint", "Ready", "Waiting"],
+            ],
+            answer: "Hold the pen.",
+            reason: "The browser has downloaded the hint. The student is still listening to the question.",
+          },
+          {
+            label: "Hint starts",
+            rows: [
+              ["Question", "Finished", "Problem"],
+              ["Hint", "Playing", "Circle x²"],
+            ],
+            answer: "Draw the circle.",
+            reason: "The browser reports that the hint has started playing. Its drawing can appear now.",
+          },
+          {
+            label: "Student interrupts",
+            rows: [
+              ["Question", "Finished", "Problem"],
+              ["Old hint", "Arrives late", "Discard"],
+            ],
+            answer: "Keep the board as it is.",
+            reason:
+              "The student interrupted before the hint started. The late clip belongs to the previous turn, so neither the voice nor the pen should start.",
+          },
+        ],
+      },
+      title: "What happens if you cut the tutor off?",
       body: [
-        "Stopping the speaker leaves a drawing waiting in the queue. Another clip might still be on its way. Either could interrupt the student right back.",
-        "I numbered each turn. Say I interrupt turn 7. The app moves to turn 8 and cancels pending work. If a late clip from turn 7 arrives anyway, it checks its number before it can play or draw.",
-        "The work already on the board stays there. Now I can circle x² and ask about this exact step. When I’m working on a PDF, the tutor gets a snapshot that includes my annotations.",
+        "Pausing the speaker only stops what’s playing. A clip that’s still being prepared could arrive a second later and start talking over you.",
+        "I give each exchange a number. Say you interrupt turn 7. I cancel the work I can and move the conversation to turn 8. Any clip that still arrives with a 7 on it has lost permission to play or draw. Try interrupting before the hint starts.",
       ],
       source: {
         label: "Inspect the interruption checks",
@@ -206,10 +247,10 @@ export default {
     {
       id: "status",
       nav: "The prototype",
-      title: "Try it with the sound off",
+      title: "What you can try",
       body: [
-        "We won first place at the YaleAI × SpaceXAI Cursor Build Challenge. I kept working on progressive strokes, playback controls and math typesetting after the event.",
-        "The sample lesson uses captions and a script. Step through it and watch who marks x² first. The student gets a turn before the tutor names the function.",
+        "We won first place at the YaleAI × SpaceXAI Cursor Build Challenge. After the event I kept working on how the strokes appear, how students control playback and how the board displays math.",
+        "The sample lesson below is scripted and uses captions in place of live audio. Step through it and watch who draws the first circle. This time the student gets there first.",
       ],
     },
   ],

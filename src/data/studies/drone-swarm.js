@@ -26,7 +26,7 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "The flight",
+      nav: "The missed stop",
       title: "How does a drone know it’s arrived?",
       kicker: "December 2026",
       body: [
@@ -47,7 +47,7 @@ export default {
     },
     {
       id: "buildings",
-      nav: "The wall",
+      nav: "Position error",
       title: "Why it kept coming back",
       body: [
         "I could have let the drone ask the simulator for its exact position. But then what would it do in a real building?",
@@ -67,11 +67,14 @@ export default {
     },
     {
       id: "architecture",
-      nav: "Flight controls blueprint",
+      nav: "Steering and braking",
+      after: [
+        "A drone can point through a doorway while it’s still sliding toward the frame. The brake uses the latest distances from a laser scanner called lidar to check whether there’s room to stop.",
+        "The brake was doing its job. It kept the drone clear of the wall. The mistake was in the test for arrival. I was asking whether the estimated position had reached the target, even when the drone itself was already there.",
+      ],
       title: "How the drone steers and brakes",
-      kicker: "December 8–12, 2026",
       body: [
-        "A drone can be pointing through a doorway while it’s still sliding toward the frame. I use a laser scanner called lidar to check how much room it has to stop. Follow a single turn through the software below.",
+        "A planner picks the next target. A pilot I trained proposes a move. Follow both arrows into the brake to see why it can overrule that move.",
       ],
       blueprint: {
         ownership:
@@ -224,20 +227,22 @@ export default {
     },
     {
       id: "status",
-      nav: "The search",
-      title: "What counts as finding something?",
+      nav: "Testing a search",
+      after: [
+        "I removed the destination and marked possible hiding places instead. A spot counted if the camera had a clear view from within four meters for at least 0.6 seconds. Across 64 simulated floor plans, always heading to the nearest unchecked spot put 71% of the hiding places in view in five minutes. Choosing a spot that revealed more new ground brought that average to 77% at the same speed.",
+        "I can now measure whether the camera saw the hook. Recognizing the backpack and getting the drone to stop reliably are still open problems.",
+      ],
+      title: "Did the camera get a good look?",
       body: [
-        "In a later test, 65 of 960 simulated flights ran out of time. I checked the paths. In 46 of those flights, the drone had reached the goal without realizing it. If I’d just looked at the scores, I might have spent my time trying to find a better route to a place the drone had already been.",
-        "I still have to solve the stopping problem. But go back to your backpack. Say it’s hanging on a hook just inside a doorway. A drone could fly right past it with its camera pointing the wrong way. Another might see it from across the hall.",
-        "So I built a test where the drone gets no destination. I mark possible hiding places throughout the simulated building. A spot counts if the camera gets a clear look at it from within four meters for at least 0.6 seconds.",
-        "I tried two ways of searching the same 64 floor plans at the same speed. When the drone always headed for the nearest place it hadn’t checked, its camera saw an average of 71% of the hiding places in five minutes. When it picked spots where it could see more new ground at once, that went up to 77%.",
-        "I can now tell you whether the camera got a good look at the hook by the door. Recognizing the backpack hanging on it is a separate problem.",
+        "I checked 65 flights that had run out of time in a later set of 960. In 46 of the 65, the drone had already reached the goal. I could have spent weeks improving the route to a place it had already been.",
+        "Separating the true position from the drone’s estimate is one reason I use a simulator. The simulator knows exactly where the drone is. I can use that information to grade a flight without giving it to the pilot.",
+        "Now go back to the backpack. Say it’s on a hook just inside a doorway. A drone could fly right past it looking the wrong way. Another might see it from across the hall. How would I score a search?",
       ],
     },
     {
       id: "swarm",
       nav: "Four drones",
-      group: "The experiments behind the flight",
+      group: "How the experiments progressed",
       title: "How do four drones share one doorway?",
       kicker: "October–November 2026",
       body: [
@@ -373,6 +378,21 @@ export default {
       ],
       optional: true,
       recommended: true,
+    },
+    {
+      id: "speed",
+      nav: "Faster flight",
+      optional: true,
+      kicker: "December 16, 2026",
+      title: "Can a spinning laser miss a wall?",
+      body: [
+        "The camera saw more of the building when I doubled the speed limit from half a meter per second to one. The trained pilots also hit walls in 6 of 192 simulated searches. Those were longer flights at a higher speed than the earlier brake test.",
+        "Imagine taking a panorama while walking around a corner. The left edge of the picture comes from a different spot than the right edge. My scanner takes a tenth of a second to turn once. While the drone moved and turned, a narrow slice of space could fall between the end of one sweep and the start of the next.",
+        "On two crashes I could reproduce, the drone had seen the end of the wall a moment earlier. I tried increasing the number of measurements per turn. That still left the gap. Instead I kept the previous sweep and shifted those readings to account for how the drone had moved.",
+      ],
+      after: [
+        "I retested the five floor plans where a crash had happened with five trained pilots each. No wall hits in those 25 flights, but the closest pass was just 1.5 cm. I still need a complete repeat across all 64 floors before I can say how well the change holds up.",
+      ],
     },
   ],
 };

@@ -87,10 +87,10 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Built the rover's autonomy in ROS 2 (route planning, path following, camera-guided final approach, mission runner) and a MuJoCo simulator that runs that same code on survey data of the real competition site.",
+      "Built the ROS 2 navigation software for route planning, steering and the final approach to a post. My MuJoCo simulator runs that code on terrain surveyed at the competition site. I’ve merged 70+ pull requests as autonomy lead.",
       "Ran 2,129 simulated drives across 225 tiles of surveyed terrain. The rover reached 2,066 goals overall, including 1,807 of the 1,811 routes that passed our clearance check.",
       "Built a simulator referee and compared code changes on identical courses. Traced a slow-speed failure to the camera counting a single view repeatedly. After the fix, the rover passed 16 of 20 trials, up from one.",
-      "Used the simulator to settle the camera mount (hard tests from 60 to 79 of 80), which the mechanical team adopted, and merged 70+ pull requests as Autonomy Lead.",
+      "Compared camera positions in simulation. The team agreed on a mount that completed 79 of 80 drives, up from 60. Hardware testing is pending.",
     ],
     stack: ["ROS 2", "Python", "MuJoCo", "Path planning", "Docker", "GitHub Actions"],
   },

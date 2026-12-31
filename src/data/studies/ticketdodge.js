@@ -31,7 +31,7 @@ export default {
       nav: "The data",
       title: "Fitting a city dataset on a phone",
       body: [
-        "I asked the NYC Open Data API to group citations by street, weekday and hour. A refresh script saves those counts as a small snapshot. The phone only has to read the eight street profiles.",
+        "I wrote the script that collects city citations and summarizes them for eight streets. A teammate extended it to keep a separate count for each street, weekday and hour. The phone only needs the saved summaries.",
         "That choice also sets the map’s resolution. I gave each street a point. A nearby pin can stand for spaces with completely different signs.",
       ],
       source: {
@@ -44,11 +44,11 @@ export default {
       nav: "The map",
       title: "From a street name to a score",
       body: [
-        "Once the driver picks a pin, the browser looks up the starting hour’s count. I scale it between the lowest and highest counts in the sample. Then I need a rule for how long they’ll stay.",
+        "Once the driver picks a pin, the browser looks up the starting hour’s count. The app scales it between the lowest and highest counts in the sample. Then I need a rule for how long they’ll stay.",
       ],
       blueprint: {
         ownership:
-          "I built the data pipeline, scoring function and interactive map. The city publishes the citation records that feed the comparison.",
+          "I built the interactive map, the initial city data import and the formula for length of stay. A teammate added the weekday and hour profiles the current score uses.",
         caption:
           "The map uses a saved snapshot of fiscal year 2026 citations. A pin represents one of the eight sampled streets.",
         trace: "Trace a score",

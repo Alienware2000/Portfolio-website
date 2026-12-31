@@ -19,12 +19,14 @@ import { navigate } from "../lib/route.js";
 import { alignInitialAnchor, studyAddress } from "../lib/anchor.js";
 import { useOverlay } from "../lib/overlay.js";
 import StudyExperiment from "./StudyExperiment";
+import WorkedExample from "./WorkedExample";
 import FlightResults from "./FlightResults.jsx";
 import FlightReplay, { WallClearance } from "./FlightReplay.jsx";
 import DeadlineComparison from "./DeadlineComparison.jsx";
 import ArchDiagram from "./ArchDiagram.jsx";
 import Media from "./Media.jsx";
 import { useOnScreen } from "../lib/useOnScreen.js";
+import { BlueprintLink, SectionLink, SectionPicker, StudyContents } from "./StudyNavigation";
 import "./ProjectStory.css";
 
 function CopyLink({ getAddress }) {
@@ -183,22 +185,6 @@ function SourceLink({ source }) {
   );
 }
 
-function BlueprintLink({ jump }) {
-  return (
-    <a
-      className="reader-blueprint"
-      href="#architecture"
-      onClick={(event) => {
-        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-        event.preventDefault();
-        jump("architecture");
-      }}
-    >
-      <DraftingCompass size={17} aria-hidden="true" /> Blueprint
-    </a>
-  );
-}
-
 function Passage({ section: s, showDemo, showMedia = true }) {
   return (
     <>
@@ -215,6 +201,7 @@ function Passage({ section: s, showDemo, showMedia = true }) {
         s.table && <StudyTable table={s.table} />
       )}
       {showMedia && s.interactive && <StudyExperiment kind={s.interactive} />}
+      {showMedia && s.exercise && <WorkedExample example={s.exercise} />}
       {showMedia && s.media && <Gallery items={s.media} />}
       {s.after?.map((p) => (
         <p key={p}>{p}</p>
@@ -382,17 +369,9 @@ function FullStudy({ project, progress, jump }) {
           </p>
           <h1>{project.title}</h1>
           <p className="deck">{c.oneLiner}</p>
-          <a
-            className="study-question"
-            href="#challenge"
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-              event.preventDefault();
-              jump("challenge");
-            }}
-          >
-            {c.noteTitle} <ArrowDownRight size={18} />
-          </a>
+          <SectionLink className="study-question" to="challenge" jump={jump}>
+            Read the walkthrough <ArrowDownRight size={18} aria-hidden="true" />
+          </SectionLink>
         </div>
         <aside>
           <p className="eyebrow">My role · {profile.name}</p>
@@ -443,7 +422,35 @@ function FullStudy({ project, progress, jump }) {
           </li>
         ))}
       </ul>
+      <div className="study-reader">
+        <StudyContents study={c} jump={jump} />
+        <div className="reading chapters">
+          {c.sections.map((section) => (
+            <Fragment key={section.id}>
+              {section.group && (
+                <h2 id="further-reading" tabIndex={-1} className="more-stories">
+                  {section.group}
+                </h2>
+              )}
+              <Chapter
+                section={section}
+                progress={progress}
+                project={project}
+                entry={entry === section.id}
+                showDemo={showDemo}
+                jump={jump}
+              />
+            </Fragment>
+          ))}
+        </div>
+      </div>
       <div id="demo" ref={demo} role="group" aria-label={`${project.title} demo`} tabIndex={-1}>
+        <div className="demo-heading">
+          <h2>{c.sections[0].demoLink || (project.cover.video ? "Watch the demo" : "Project preview")}</h2>
+          <SectionLink to="challenge" jump={jump}>
+            <ArrowLeft size={15} aria-hidden="true" /> Back to guide
+          </SectionLink>
+        </div>
         {live ? (
           <iframe
             src={project.live}
@@ -467,21 +474,6 @@ function FullStudy({ project, progress, jump }) {
           )}
         </div>
       </div>
-      <div className="reading chapters">
-        {c.sections.map((section) => (
-          <Fragment key={section.id}>
-            {section.group && <h2 className="more-stories">{section.group}</h2>}
-            <Chapter
-              section={section}
-              progress={progress}
-              project={project}
-              entry={entry === section.id}
-              showDemo={showDemo}
-              jump={jump}
-            />
-          </Fragment>
-        ))}
-      </div>
     </>
   );
 }
@@ -489,20 +481,16 @@ function FullStudy({ project, progress, jump }) {
 function revealChapter(target) {
   const note = target.querySelector(":scope.field-note > details");
   if (note && !note.open) note.open = true;
-  // Start keyboard reading at the article, skipping the project demo.
-  target.querySelector(":scope > h2[tabindex]")?.focus({ preventScroll: true });
+  const focus = target.matches("[tabindex]")
+    ? target
+    : (note?.querySelector("summary") ?? target.querySelector(":scope > h2[tabindex]"));
+  focus?.focus({ preventScroll: true });
 }
 
 export default function CaseStudy({ project, prev, next, onClose }) {
   const { ref: scroller, onCancel } = useOverlay(onClose);
   const c = project.case;
   const progress = building.find((entry) => entry.slug === project.slug);
-  const chapters = c && [
-    ["overview", "Overview"],
-    ["results", "Results"],
-    ["demo", "Demo"],
-    ...c.sections.map((s) => [s.id, s.blueprint ? "System blueprint" : s.nav]),
-  ];
   const currentSection = useRef();
   const ruler = useRef(null);
   useEffect(() => {
@@ -514,6 +502,8 @@ export default function CaseStudy({ project, prev, next, onClose }) {
       (section) => ({ section, note: section.querySelector(":scope.field-note > details") }),
     );
     const meter = ruler.current;
+    const links = new Map([...scroll.querySelectorAll(".study-contents a")].map((a) => [a.hash, a]));
+    let active;
     const track = () => {
       const y = scroll.scrollTop;
       const length = scroll.scrollHeight - scroll.clientHeight;
@@ -524,6 +514,12 @@ export default function CaseStudy({ project, prev, next, onClose }) {
         ({ section, note }) => (!note || note.open) && (atEnd || section.getBoundingClientRect().top < 132),
       );
       currentSection.current = y > 0 ? part?.section.id : undefined;
+      const link = links.get(part?.note ? "#further-reading" : "#" + currentSection.current);
+      if (active !== link) {
+        active?.removeAttribute("aria-current");
+        link?.setAttribute("aria-current", "location");
+        active = link;
+      }
     };
     scroll.addEventListener("scroll", track, { passive: true });
     const size = new ResizeObserver(track);
@@ -593,21 +589,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
             <span className="reader-name">{profile.name} &nbsp; / &nbsp; </span>
             {project.title}
           </span>
-          {c && (
-            <label className="choose-chapter">
-              Sections <ChevronDown size={15} />
-              <select aria-label="Jump to a section" value="" onChange={(event) => jump(event.target.value)}>
-                <option value="" disabled>
-                  Sections
-                </option>
-                {chapters.map(([id, title]) => (
-                  <option key={id} value={id}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          {c && <SectionPicker study={c} jump={jump} />}
           <div className="reader-actions">
             <a href={"mailto:" + profile.email} aria-label="Email David Antwi" title="Email David Antwi">
               <Mail size={17} aria-hidden="true" />

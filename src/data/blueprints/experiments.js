@@ -11,7 +11,7 @@ export default {
     ownership:
       "I built the worlds, the planner and the rules that check proposed moves. I also exposed a separate GridWorld through an MCP server so a client can inspect and change the game state.",
     caption:
-      "This example follows the KeyDoor policy. The MCP experiment uses GridWorld, where a client can observe, move, pick things up and craft items.",
+      "Moving toward the key takes a decision. Picking it up once you’re standing on it follows a rule. This is the KeyDoor world. The separate MCP demo uses GridWorld.",
     trace: "Find the key first",
     example:
       "The agent is one square from a key. Its goal is to open a door. Which part decides what to do next?",
@@ -88,7 +88,7 @@ export default {
     ownership:
       "I worked on the C++ firmware for a Feather nRF52840, including multi-sensor readings, heading alignment and two ways to estimate angles between sensors.",
     caption:
-      "The rig supports four inertial sensors and also reads capacitive touch. This diagram follows one pair of motion sensors. Mounting and calibration affect the estimate, which is a research measurement.",
+      "Hold your elbow at a right angle and raise your whole arm. Both sensors turn, but the angle between the segments should stay the same. That’s why I align their frames before comparing them.",
     trace: "Compare two orientations",
     example:
       "Imagine two sensors mounted on neighboring arm segments. How can their readings describe a bend?",
@@ -160,7 +160,7 @@ export default {
     ownership:
       "I collected the faculty profiles, built a FAISS index, wrote the search CLI and added excerpts that let a student check the match.",
     caption:
-      "The index ranks similarity to the profile text. It has no information about open positions or whether a professor is taking students.",
+      "A close match says something about the professor’s published interests. The profile doesn’t tell me whether the lab has room for a student.",
     trace: "Find a lab",
     example:
       "A student types “robots learning from people.” How does a nearby vector in an index become a faculty profile they can read?",
@@ -236,7 +236,7 @@ export default {
     ownership:
       "I built the entry form, rewrite and fallback paths, and storage through Prisma and Supabase Postgres.",
     caption:
-      "The original text and the draft occupy separate fields. The writer can always compare the suggestion with what they wrote, including when the fallback was used.",
+      "I kept the original in its own field. Even a successful rewrite can change the meaning of an entry, and the writer should be able to compare the two.",
     trace: "Save a rough entry",
     example:
       "Someone finishes writing and presses Save just as the rewrite service stops responding. Does the entry survive?",
@@ -309,7 +309,7 @@ export default {
     ownership:
       "I studied imitation learning in high school from 2021 to 2022. The example here illustrates the question I explored in simulation.",
     caption:
-      "A demonstration only covers situations the demonstrator encountered. Once the learner drifts off that path, a small difference can change every decision that follows.",
+      "A slightly wider turn can put the learner somewhere the demonstrator never went. That’s when the next decision gets harder, even if the first one looked almost right.",
     trace: "Learn from a demonstration",
     example:
       "Imagine a simple turn in a simulated course. A demonstration shows an action in one situation. What happens when the learner reaches a similar one?",

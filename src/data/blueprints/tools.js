@@ -11,7 +11,7 @@ export default {
     ownership:
       "I wrote the Python tool loop and the adapters for four public databases. Claude chooses which search to request. This example follows a literature lookup in PubMed.",
     caption:
-      "The database supplies publication records. A generated summary can still misread a paper, so the reader needs a citation they can check.",
+      "A reference can lead to the right paper even if the summary gets the finding wrong. The publication record gives the reader a way to check both.",
     trace: "Trace a citation",
     example:
       "A reader asks for papers about the history of medical imaging. Where do the titles and references in the reply come from?",
@@ -97,7 +97,7 @@ export default {
     ownership:
       "I built the voice integration, contact tools and graph service, and the frontend that shows new connections as the graph changes.",
     caption:
-      "The transcript is a record of the conversation. The graph reflects saved contacts and relationships. A successful voice response alone doesn’t tell you which records changed.",
+      "The transcript shows what the assistant heard. The graph reloads from storage, so you can check whether Kai and the new connections were actually saved.",
     trace: "Add a contact by voice",
     example:
       "Imagine saying, “I met Kai at the design meetup.” Follow that fictional introduction from microphone to graph.",
@@ -169,7 +169,7 @@ export default {
     ownership:
       "I wrote the procedural layout, kept support-dependent pieces in a separate layer and grouped adjacent blocks into commands for a data pack.",
     caption:
-      "The order matters. A ladder placed before its wall can fall off. Weathering and grouping can change how the stone looks and how many commands it takes, but the wall still has to come first.",
+      "A ladder placed before its wall can fall off. I can change the stone pattern or group more blocks into a command as long as the supports still come first.",
     trace: "Build a tower",
     example:
       "A tower needs walls and a ladder. The generator knows where both go before either has been placed.",
@@ -246,7 +246,7 @@ export default {
     ownership:
       "I worked on progress tracking, course analytics and QR-verifiable certificates. This example follows the video portion of a course that also includes quizzes.",
     caption:
-      "The video counts as watched at 95% coverage. Quizzes check understanding separately and also count toward course completion.",
+      "Replay those same 80 seconds and the score stays at 80%. Watching 15 new seconds reaches the 95% video threshold. Required quizzes still count separately.",
     trace: "Count a replay once",
     example:
       "In a 100-second lesson a delegate watches seconds 0–60, rewinds and plays 40–80. How much of the lesson is complete?",
@@ -318,7 +318,7 @@ export default {
     ownership:
       "I built the responsive event pages and pricing components and drew repeating SVG borders inspired by East African woven textiles.",
     caption:
-      "The site presented the options and registration dates. YaleConnect handled the actual registration. The repeating border uses a small SVG pattern that tiles across different screen widths.",
+      "I kept prices and dates together on the event site. YaleConnect handled registration. A small repeating SVG let the woven border fit a phone or a desktop.",
     trace: "Compare ticket options",
     example:
       "A visitor needs the ticket price and the registration window before leaving for the sign-up site.",

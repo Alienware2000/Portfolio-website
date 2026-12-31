@@ -294,7 +294,11 @@ try {
     assert.equal(new URL(page.url()).hash, "#challenge");
     const top = (await page.locator("#challenge h2").boundingBox()).y;
     assert.ok(top >= 65 && top < 160, project.slug + " question link at " + top);
-    await page.getByRole("button", { name: "Results", exact: true }).click();
+    assert.ok((await page.locator("#challenge .byline").innerText()).includes(profile.name));
+    assert.equal(await page.locator(".article-brief").innerText(), project.title);
+    await page.locator(".article-brief").click();
+    assert.equal(new URL(page.url()).hash, "#overview");
+    await page.selectOption(".choose-chapter select", "results");
     assert.equal(new URL(page.url()).hash, "#results");
     if (project.slug === "intentionality") {
       const focusIs = (label) =>
@@ -309,6 +313,13 @@ try {
       await focusIs("Brain Dump ⌘K");
     }
     if (project.case.comparison) {
+      await page.selectOption(".choose-chapter select", "solution");
+      const deadline = page.locator(".deadline");
+      assert.match(await deadline.innerText(), /7\.7 percentage points/);
+      await deadline.getByRole("button", { name: "80 seconds" }).click();
+      assert.match(await deadline.innerText(), /3\.8 percentage points/);
+      assert.deepEqual(await deadline.locator("strong").allTextContents(), ["95.8%", "92.0%"]);
+      assert.equal(await page.locator("#comparison details").getAttribute("open"), null);
       await page.getByRole("button", { name: "Compare flights", exact: true }).click();
       assert.equal(new URL(page.url()).hash, "#comparison");
       const grid = page.locator(".flight-grid");
@@ -325,15 +336,14 @@ try {
         [1, 2].map((col) => rows.map((row) => row[col])),
       );
       await page.getByRole("button", { name: "Crashed", exact: true }).click();
-      assert.deepEqual(await grid.locator(".flight-label span").allTextContents(), [
-        "276 · 14.4%",
-        "14 · 0.7%",
-      ]);
+      assert.deepEqual(await grid.locator(".flight-label span").allTextContents(), ["259 · 13.5%", "0 · 0%"]);
+      assert.deepEqual(await page.locator(".matched dd").allTextContents(), ["161", "0", "77", "21"]);
       await page.getByRole("button", { name: "Timed out", exact: true }).click();
       assert.deepEqual(await grid.locator(".flight-label span").allTextContents(), [
-        "73 · 3.8%",
-        "178 · 9.3%",
+        "93 · 4.8%",
+        "214 · 11.1%",
       ]);
+      assert.deepEqual(await page.locator(".matched dd").allTextContents(), ["21", "0", "66", "6"]);
       await page.locator("#comparison figcaption button").click();
       assert.equal(await grid.locator('path[opacity="1"]').count(), 2 * rows.length);
     }
@@ -543,6 +553,72 @@ try {
   await shared.goto(base + "#notes");
   await shared.waitForSelector("#top[data-phase=skip]");
   assert.equal(await shared.locator(".index-rows details").count(), caseStudies.length);
+  const filter = shared.getByRole("group", { name: "Browse index" });
+  await filter.getByRole("button", { name: "All", exact: true }).click();
+  assert.equal(await shared.locator(".article-index").count(), 0, "Default index repeats articles");
+  await filter.getByRole("button", { name: "Engineering notes" }).click();
+  assert.equal(await shared.locator(".index-rows details").count(), caseStudies.length);
+  const droneEntry = shared.locator('.index-rows details:has(a[href="/work/drone-swarm#challenge"])');
+  await droneEntry.locator("summary").click();
+  await droneEntry.locator('a[href="/work/drone-swarm#comparison"]').click();
+  await shared.waitForSelector("#comparison details[open] .matched");
+  assert.equal(await shared.locator(".field-note details[open]").count(), 1);
+  assert.equal(await shared.locator("#footage video").count(), 0, "Loaded footage in a closed note");
+  await scan(shared, "Matched flights", "#comparison");
+  await shared.locator("#comparison .story-start").click();
+  assert.equal(new URL(shared.url()).hash, "#challenge");
+  // First action after a fresh share. The resize from opening the note
+  // must not pull the reader back to the original chapter.
+  await shared.reload();
+  await shared.waitForSelector(".case-sheet[open] #challenge");
+  await shared.evaluate(() => document.fonts.ready);
+  const flight = shared.locator(".flight-replay");
+  assert.ok(await shared.locator("#challenge h2").evaluate((h) => document.activeElement === h));
+  await shared.keyboard.press("Tab");
+  assert.ok(await shared.locator(".byline button").evaluate((b) => document.activeElement === b));
+  assert.equal(await shared.locator(".flight-figure").count(), 2);
+  for (const fig of await shared.locator(".flight-figure").all()) {
+    const paper = await fig.locator(".blue-paper").boundingBox();
+    const caption = await fig.locator("figcaption").boundingBox();
+    assert.ok(caption.y >= paper.y + paper.height, "The caption should be below the drawing");
+    assert.ok(paper.width >= (await fig.boundingBox()).width - 1, "A drawing lost reading width");
+  }
+  const clock = flight.getByRole("slider", { name: "Flight time" });
+  const readings = () => flight.locator(".flight-view span").allTextContents();
+  assert.deepEqual(await readings(), ["3.0 cm · inside", "18.1 cm · outside"]);
+  await clock.press("Home");
+  assert.deepEqual(await readings(), ["25.8 cm · outside", "45.1 cm · outside"]);
+  await clock.press("ArrowRight");
+  await clock.press("ArrowRight");
+  assert.deepEqual(await readings(), ["5.7 cm · inside", "25.4 cm · outside"]);
+  await clock.press("End");
+  await flight.getByRole("button", { name: "Replay flight" }).click();
+  await shared.waitForFunction(() => {
+    const time = document.querySelector(".flight-replay input").valueAsNumber;
+    return time > 0 && time < 40;
+  });
+  await flight.getByRole("button", { name: "Pause flight" }).click();
+  await flight.getByRole("button", { name: "Return to 1:50 in the flight" }).click();
+  assert.deepEqual(await readings(), ["3.0 cm · inside", "18.1 cm · outside"]);
+  assert.ok((await clock.getAttribute("aria-valuetext")).includes("1:50.0"));
+  await scan(shared, "Drone replay", ".flight-replay");
+  await shared.selectOption(".choose-chapter select", "footage");
+  await shared.waitForSelector("#footage details[open] video");
+  await shared.waitForFunction(
+    () => Math.abs(document.getElementById("footage").getBoundingClientRect().top - 84) < 3,
+  );
+  await shared.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  assert.ok(Math.abs((await shared.locator("#footage").boundingBox()).y - 84) < 3);
+  await shared.locator("#footage summary").click();
+  await shared.waitForSelector("#footage video", { state: "detached" });
+  // A pasted article link can change only the fragment in the current tab.
+  await shared.goto(base + "work/drone-swarm#challenge");
+  await shared.waitForFunction(() => document.activeElement.matches("#challenge h2"));
+  await shared.goto(base + "work/drone-swarm#memory");
+  await shared.waitForSelector("#memory details[open]");
+  await shared.waitForFunction(
+    () => Math.abs(document.getElementById("memory").getBoundingClientRect().top - 84) < 3,
+  );
   await shared.close();
 
   {

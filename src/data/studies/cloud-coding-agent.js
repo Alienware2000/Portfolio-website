@@ -19,30 +19,29 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "How a cached page fooled my agent",
+      nav: "The handoff",
+      title: "How I tested a coding agent’s work",
       body: [
-        "I stopped the server on purpose, then asked the agent to check the app. It came back with a passing verdict and a screenshot of a perfectly healthy page.",
-        "Both pieces of evidence came from the same browser. Chrome had served the old page from its cache. The screenshot was genuine. I’d designed a check that could pass without the server ever answering.",
-        "An independent HTTP request caught the disagreement. I changed the verifier’s navigation to request a fresh URL on each check, then ran the evaluation again.",
+        "I wanted to hand a coding agent a small app to build, come back later and know which parts I could actually use. A list of files it changed didn’t answer that question.",
+        "I added a second agent to an open-source coding framework. Its job was to open the app and try the things I’d asked for. Then I had a new problem. How would I know whether to trust the second agent?",
       ],
+      demoLink: "Walk through a sample verification",
     },
     {
       id: "solution",
-      nav: "The verifier",
-      title: "Define success before writing code",
+      nav: "The checklist",
+      title: "Write the test before either agent starts",
       body: [
-        "I wanted to be able to hand off a small app, come back later and know what actually worked. I start by turning the request into a checklist of things a person could try in a browser. That happens before the builder edits the project.",
-        "The builder works in an E2B sandbox. When it finishes, a verifier opens the running app with a fresh conversation and read-only tools. It gets the checklist and the app address. The builder’s explanation of what it fixed stays out of that conversation.",
-        "I made the server take a screenshot when each check is recorded. The test runner derives the final verdict from those records and can return “unable to verify” when it lacks evidence.",
+        "Take a request for a to-do list. Adding a task and finding it after a refresh are two different checks. I turn a request into a checklist like that before the builder touches the files.",
+        "The builder works in a cloud sandbox. The verifier gets the app address, the checklist, read-only browser tools and a fresh conversation. It never sees the builder’s account of what went well.",
       ],
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "One writer and a separate observer",
+      nav: "Evidence",
+      title: "Where the verdict comes from",
       body: [
-        "A Next.js route coordinates the turn. The builder can change files. The verifier can use the browser. Both interact with the same sandbox, so the verifier can check the exact version the user would open.",
+        "My server captures a screenshot when each check is recorded. The runner uses those records to decide what passed, what failed and what it couldn’t verify. I thought that gave me a way to audit an approval.",
       ],
       blueprint: {
         ownership:
@@ -199,11 +198,12 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Evaluation",
-      title: "Make the test fail on purpose",
+      nav: "The offline test",
+      title: "I switched off the server. The app passed.",
       body: [
-        "A working demo is a weak test of a verifier. I added a control with no app and a case where I stopped an otherwise working server. HTTP checks outside both agents gave me an independent result to compare with the browser’s verdict.",
-        "After the cache fix, all eight verdicts matched the independent checks. The offline case mattered most because I knew exactly what the verifier had to catch. Eight checks are still a small experiment. They can’t establish how the system will behave on an arbitrary codebase.",
+        "I stopped a working server on purpose. The verifier came back with a screenshot of a healthy page. An independent HTTP request said the app was offline.",
+        "The screenshot was genuine. Chrome had loaded a cached copy. I was treating the screenshot and the browser’s report as independent evidence even though both came from the same stale page.",
+        "I changed the verifier to request a fresh URL for each check and repeated the evaluation.",
       ],
       table: {
         caption: "The offline-server test",
@@ -214,14 +214,16 @@ export default {
           ["Verdict", "Approved", "No approval"],
         ],
       },
+      after: [
+        "All eight verdicts then agreed with the independent checks, including the offline server and a case with no app. That’s enough to check this fix. It’s a small sample for judging a verifier.",
+      ],
     },
     {
       id: "status",
-      nav: "Limits",
-      title: "A fix can break a different step",
+      nav: "The next test",
+      title: "What happens on the second attempt?",
       body: [
-        "On a repair attempt I send the failed checks back to the builder and rerun the entire checklist afterward. It takes another browser session, but it can catch a regression in something that passed earlier.",
-        "What I’d measure next is how often a bad result slips through over repeated attempts on larger, stateful apps. The demo here illustrates one verification run using sample data.",
+        "When a check fails, the builder can try a repair. I run the entire checklist again because fixing one feature can break another. I’d like to measure how often a bad change slips through over several repairs on an app with saved state.",
       ],
     },
   ],

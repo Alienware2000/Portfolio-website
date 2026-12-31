@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-31",
+    "tag": "Drone swarm",
+    "slug": "drone-swarm",
+    "text": "I corrected how the simulator tracks position drift and reran the indoor flights. Of the 259 cases that crashed without braking, 161 reached the goal with it, 77 timed out and 21 stopped elsewhere."
+  },
+  {
+    "date": "2026-12-22",
+    "slug": "ymau-registration-desk",
+    "tag": "YMAU",
+    "text": "YMAU VI reached 7,003 delegate sign-ups and 198 delegations on the registration platform I built."
+  },
+  {
     "date": "2026-12-13",
     "tag": "Drone swarm",
     "slug": "drone-swarm",

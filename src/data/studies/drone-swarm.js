@@ -1,131 +1,198 @@
+// December 15 rerun. Each entry counts matched (route, pilot, map) pairs.
+// Rows = brake off, columns = brake on, both in the order below.
+const labels = ["Reached goal", "Crashed", "Timed out", "Stopped elsewhere"];
+const pairs = [
+  [1316, 0, 64, 39],
+  [161, 0, 77, 21],
+  [21, 0, 66, 6],
+  [50, 0, 7, 92],
+];
+const totals = labels.map((label, i) => [
+  label,
+  pairs[i].reduce((sum, n) => sum + n, 0),
+  pairs.reduce((sum, row) => sum + row[i], 0),
+]);
+
 export default {
   oneLiner:
-    "I’m studying how a drone can navigate a building with an imperfect map. A lidar brake cut crashes from 276 to 14 across two sets of 1,920 simulated flights. It also more than doubled the timeouts.",
+    "We want a team of drones to find a hidden object in a building without a floor plan. I build the simulations and train the software that steers a drone from room to room.",
   scope: "Undergraduate Researcher · O’Hern Lab at Yale · Sep 2026 to present · Simulation only",
   results: [
-    {
-      value: "276 → 14",
-      label: "crashes per 1,920 indoor simulations",
-    },
-    {
-      value: "74.4 → 81.0%",
-      label: "flights that reached the goal",
-    },
-    {
-      value: "73 → 178",
-      label: "flights that ran out of time",
-    },
+    { value: "50 / 55", label: "safe swarm runs with shared plans and replanning" },
+    { value: "94.9%", label: "goals reached on 10,000 unseen courses with a known position and 40 seconds" },
+    { value: "259 → 0", label: "crashes per 1,920 indoor simulations in the corrected brake test" },
   ],
   ongoing: true,
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "The shortcut my drone found",
+      nav: "The flight",
+      title: "How does a drone know it’s arrived?",
+      kicker: "December 2026",
       body: [
-        "I trained a drone to cross an obstacle course. Its score looked promising. Then I watched it head straight for the edge of the map and fly down an empty lane.",
-        "The drone had solved the task I gave it. My score couldn’t tell whether it had learned to navigate through obstacles. I withdrew that result, extended the field past the boundary and tightened the collision checks.",
-        "This question came out of a swarm project. I’d been studying how several simulated drones could share their plans. Before trusting a group of them in a building, I wanted to know exactly what one could do with limited sensing.",
+        "Say you hid a backpack somewhere in a building. Could a few drones find it without a floor plan or anyone steering them?",
+        "At Yale’s O’Hern Lab, I write software to get those drones from room to room. To test it, I gave one drone a simpler job. I marked a spot in a simulated building and told it to stop when it got within 10 cm.",
+        "On one flight, the drone crossed into that 10 cm circle 35 times. Every time, it kept flying. My code said it never arrived.",
+      ],
+      figure: {
+        kind: "flight",
+        caption:
+          "I recorded the same eight seconds two ways. The drone enters the green circle twice. The blue dot, where the drone thinks it is, stays outside.",
+      },
+      after: [
+        "Look at 1:50. The simulator puts the center of the drone just 3 cm from the target. The software steering it thinks it’s 18 cm away. That’s the number my code checks before it tells the drone to stop.",
+        "You know when you’re outside a friend’s house and the blue dot on your phone still has you across the street? You can look up, check the house number and put your phone away. My drone had only the blue dot.",
+      ],
+      demoLink: "See the four sensors I started with",
+    },
+    {
+      id: "buildings",
+      nav: "The wall",
+      title: "Why it kept coming back",
+      body: [
+        "I could have let the drone ask the simulator for its exact position. But then what would it do in a real building?",
+        "Instead, it keeps track of how far it’s flown and which way it’s turned. A spinning laser measures the distance to nearby walls. The drone uses those measurements to draw a map and correct its position as it goes.",
+        "Little mistakes add up. Near the goal, the blue dot was about 20 cm off, almost always in the same direction. So I worked backwards. Where would the drone have to fly to put that dot right on the target?",
+      ],
+      figure: {
+        kind: "clearance",
+        caption:
+          "This time I’ve drawn the drone to scale. The red area shows how much of it would overlap the wall if the blue dot were centered on the goal.",
+      },
+      after: [
+        "The drone’s center would have to be just 13 cm from a wall. The drone was 37 cm across. I’d written a brake to keep it from hitting walls, so every time it tried to close that last gap, the brake held it back.",
+        "Over the whole flight, the drone spent 102 seconds inside the circle. The closest its blue dot ever got was 14 cm from the center.",
+        "I’d borrowed that 10 cm rule from research on a tiny drone called a Crazyflie. When I switched to a model four times as wide for the indoor simulations, I kept the same idea of “close enough.”",
       ],
     },
     {
-      id: "solution",
-      nav: "A fairer test",
-      title: "Give both pilots the same view",
+      id: "status",
+      nav: "The search",
+      title: "What counts as finding something?",
       body: [
-        "I trained a controller using proximal policy optimization (PPO). Four narrow range sensors tell it what’s nearby. It turns to gather more observations and keeps a fading memory of obstacles and open space.",
-        "For a baseline I wrote a grid planner that uses the same four beams. I gave both approaches 40 seconds per course and kept 10,000 simulated courses separate from training. Then I let the position estimate drift.",
-        "The learned controller had a 7.7 percentage point lead when both knew their position. Doubling the time limit cut that lead to 3.8 points. Speed explained a substantial part of what I had been calling better navigation.",
+        "In a later test, 65 of 960 simulated flights ran out of time. I checked the paths. In 46 of those flights, the drone had reached the goal without realizing it. If I’d just looked at the scores, I might have spent my time trying to find a better route to a place the drone had already been.",
+        "I still have to solve the stopping problem. But go back to your backpack. Say it’s hanging on a hook just inside a doorway. A drone could fly right past it with its camera pointing the wrong way. Another might see it from across the hall.",
+        "So I built a test where the drone gets no destination. I mark possible hiding places throughout the simulated building. A spot counts if the camera gets a clear look at it from within four meters for at least 0.6 seconds.",
+        "I tried two ways of searching the same 64 floor plans at the same speed. When the drone always headed for the nearest place it hadn’t checked, its camera saw an average of 71% of the hiding places in five minutes. When it picked spots where it could see more new ground at once, that went up to 77%.",
+        "I can now tell you whether the camera got a good look at the hook by the door. Recognizing the backpack hanging on it is a separate problem.",
       ],
-      table: {
-        caption: "Arrival rates on held-out obstacle courses",
-        columns: ["Conditions", "Learned policy", "Grid planner"],
-        rows: [
-          ["Known position, 40 s", "94.9%", "87.2%"],
-          ["Drifting estimate, 40 s", "82.8%", "73.4%"],
-          ["Known position, 80 s", "95.8%", "92.0%"],
-        ],
-      },
+    },
+    {
+      id: "swarm",
+      nav: "Four drones",
+      group: "The experiments behind the flight",
+      title: "How do four drones share one doorway?",
+      kicker: "October–November 2026",
+      body: [
+        "In an earlier test I gave each drone a map. There’s a gap in a wall and all four drones want to get to the other side. Planning a route through the gap is easy for one drone. The trouble starts when the other three pick the same opening at the same time.",
+        "In the top row of the video, the drones on the left each pick a route on their own. On the right they share where they plan to go and can change course along the way.",
+      ],
+      media: [
+        {
+          video: "/videos/drone/alone-vs-shared.mp4",
+          poster: "/videos/drone/alone-vs-shared.jpg",
+          caption:
+            "Across 55 swarm tests, the group arrived safely 10 times with independent plans, 40 with shared plans and 50 with shared plans plus replanning.",
+          title: "An earlier swarm experiment",
+          width: 1280,
+          height: 870,
+        },
+      ],
+      after: [
+        "I scored the whole group together. Even if three drones got through, one collision meant the team failed. Sharing routes helped. Letting each drone revise its plan as the others moved got another ten groups through.",
+      ],
+      optional: true,
     },
     {
       id: "footage",
-      nav: "Simulation footage",
-      title: "The replay that changed my benchmark",
-      body: [],
+      nav: "The shortcut",
+      title: "The shortcut my drone found on every course",
+      kicker: "November 2026",
+      body: [
+        "I wanted to teach a drone to weave between obstacles. I let it try the course over and over in simulation and gave it points for getting closer to the finish. At first I even told it where the four closest obstacles within a meter were.",
+        "If you were trying to earn as many points as possible, which way would you go?",
+      ],
       media: [
         {
           video: "/videos/drone/rl-pilot.mp4",
           poster: "/videos/drone/rl-pilot.jpg",
           caption:
-            "I withdrew this first result after watching the drone fly around the obstacles. The empty lane at the edge let it reach the goal without learning to navigate the course.",
+            "The first course. The pilot reaches the goal by flying down the empty strip along the outside.",
           title: "The shortcut in the first course",
+          width: 1280,
+          height: 720,
         },
         {
           img: "/videos/drone/worlds.jpg",
           alt: "Before: obstacles only in the middle with empty lanes at the edges. Now: obstacles everywhere",
-          caption: "I extended the obstacle field past the course boundary to close the empty lane.",
+          caption:
+            "The old and new course generators. Look along the outside edges. The new generator closes the guaranteed detour.",
           title: "Closing the empty lane",
-        },
-        {
-          video: "/videos/drone/old-vs-new.mp4",
-          poster: "/videos/drone/old-vs-new.jpg",
-          caption:
-            "Both flights use the same world. The first controller knew its exact position and sensed everything within a metre. The second has four narrow beams and an estimate that drifts.",
-          title: "What changed between controllers",
-        },
-        {
-          video: "/videos/drone/building-floor.mp4",
-          poster: "/videos/drone/building-floor.jpg",
-          caption:
-            "I trained the policy among pillars, then flew it through a building with no additional training. The planner supplies short waypoints while the policy tracks nearby walls.",
-          title: "Moving through a building",
-        },
-        {
-          img: "/videos/drone/lidar-floors.jpg",
-          alt: "Six top-down flights through building floors comparing the true path, the drifted estimate and the lidar-corrected path",
-          caption:
-            "The drone builds its own map from lidar. Across these six flights, the final position error fell from 59–95 cm to 1–15 cm with correction.",
-          title: "Correcting position from lidar",
-        },
-        {
-          video: "/videos/drone/alone-vs-shared.mp4",
-          poster: "/videos/drone/alone-vs-shared.jpg",
-          caption:
-            "In the earlier swarm experiment, four drones collided when planning independently. Sharing paths and replanning raised safe arrivals from 10 of 55 runs to 50 of 55.",
-          title: "An earlier swarm experiment",
-        },
-        {
-          img: "/videos/drone/speed.jpg",
-          alt: "Chart of simulation speed: the Python loop at 50x real time, the compiled JAX loop near 80,000x with 4,096 parallel worlds",
-          caption:
-            "The dashed line shows the Python loop at 50× real time. The compiled JAX loop reached about 80,000× across 4,096 worlds on eight CPU cores.",
-          title: "Timing the compiled simulator",
+          width: 1400,
+          height: 670,
         },
       ],
+      after: [
+        "I’d been moving the obstacles around between flights, but I always left the edges empty. The drone had learned to go around the entire course. It could do that on a brand new layout, so even a good score on courses it had never seen didn’t catch my mistake.",
+        "I changed the program that places obstacles so it kept going past the edges of the course, fixed a collision check that let the drone overlap a pillar by a few centimeters and started training again.",
+      ],
+      optional: true,
+      recommended: true,
     },
     {
-      id: "buildings",
-      nav: "Indoor routes",
-      title: "The doorways changed the problem",
+      id: "memory",
+      nav: "Four sensors",
+      title: "Why a drone needs to remember a pillar",
+      kicker: "November 2026",
       body: [
-        "I took the policies trained among pillars into simulations built from university floor plans, without training them again. This experiment uses a spinning lidar. One planner gets the floor plan up front. The other builds its map as it flies.",
-        "Before adding the brake, 78.4% of flights with the floor plan reached the goal. With only the map built in flight, 70.3% did. To work out why, I ran all 276 crashes again and recorded the first point of contact.",
-        "Only 173 crashed again. Of those, 129 hit a door frame. That was enough to investigate tight clearances. It also left 103 original crashes I couldn’t explain from a second flight.",
+        "Imagine walking through a dark room with four narrow flashlights pointing forward, back, left and right. One beam hits a pillar. Turn just a little and all four beams miss it. You still know the pillar is there.",
+        "The small drone I modeled, a Crazyflie, has four distance sensors arranged like those flashlights. I gave its software a short memory. At each turn I redrew the last 48 sets of readings around the drone’s new position and let older marks fade.",
+        "To test whether the memory helped, I trained two versions of the program that steers the drone. Both learned by trying moves in simulation. After each batch of flights, a training algorithm called proximal policy optimization (PPO) made moves that worked well a little more likely the next time the pilot saw a similar situation.",
       ],
-      kicker: "December 11–12, 2026",
+      after: [
+        "I trained each version ten times and tested it on 256 courses. With just the current readings, the drone reached the goal 81.8% of the time on average. With the little map it reached 90.2%. That left me wondering how far I could get with the map alone.",
+      ],
+      optional: true,
+    },
+    {
+      id: "solution",
+      nav: "PPO vs. a planner",
+      title: "Did my drone learn a better route or just fly faster?",
+      kicker: "December 4, 2026",
+      body: [
+        "I had two programs that could steer a drone through a field of pillars. I trained one by rewarding it for getting closer to the finish, using a method called proximal policy optimization (PPO). For the other, I wrote rules to map the pillars on a grid and find a path around them.",
+        "Both got four distance sensors and an exact position. I’d taught the first pilot to remember empty space as well as obstacles. It could also slide sideways. My planner had to face the way it was going, so it turned about twice as much.",
+        "I’d allowed 40 seconds to finish. What would happen if I gave both pilots another 40?",
+      ],
+      table: {
+        caption: "Goals reached on 10,000 unseen courses with a known position",
+        columns: ["Time limit", "PPO pilot", "Grid planner"],
+        rows: [
+          ["40 seconds", "94.9%", "87.2%"],
+          ["80 seconds", "95.8%", "92.0%"],
+        ],
+      },
+      experiment: "deadline",
+      after: [
+        "With twice the time, the planner gained 4.8 percentage points and the trained pilot gained just 0.9. Half the gap disappeared. My original test gave the faster pilot a bigger advantage than I’d realized.",
+        "For the building tests I used both. A planner picks a short stretch of the route, then the trained pilot flies it.",
+      ],
+      optional: true,
+      recommended: true,
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "Inside one simulated flight",
+      nav: "Flight controls blueprint",
+      title: "How the drone steers and brakes",
+      kicker: "December 8–12, 2026",
       body: [
-        "A global planner picks a nearby target. The learned policy decides how to move toward it. I added a separate brake that checks the drone’s motion against nearby surfaces before the flight controller acts.",
+        "A drone can be pointing through a doorway while it’s still sliding toward the frame. I use a laser scanner called lidar to check how much room it has to stop. Follow a single turn through the software below.",
       ],
       blueprint: {
         ownership:
           "I built the indoor courses, modeled lidar, trained the pilot and tested the brake. Crazyflow simulates how the drone responds to a command.",
         caption:
-          "I compile the flight loop with JAX. Across 4,096 parallel worlds the simulator advanced about 80,000 seconds of flight per second of wall time, up from 50 in the earlier Python loop. That’s aggregate throughput.",
+          "Two arrows enter the brake. One carries the pilot’s proposed motion. The other tells it how much space the lidar sees. The brake can limit motion toward a wall while letting the drone move along it.",
         trace: "Trace a flight",
         example:
           "A simulated drone is turning through a doorway. Follow one scan to see when the brake changes the pilot’s command.",
@@ -269,43 +336,44 @@ export default {
           },
         ],
       },
-    },
-    {
-      id: "comparison",
-      nav: "Flight results",
-      title: "What did braking cost?",
-      body: [],
-      comparison: {
-        title: "What did braking cost?",
-        summary:
-          "I ran each of 192 routes with five trained policies and two map settings. That gave me 1,920 simulated flights per setting of the brake. With the brake on, 128 more flights reached their goal and 105 more ran out of time.",
-        columns: ["Outcome", "Brake off", "Brake on"],
-        rows: [
-          ["Reached goal", 1428, 1556],
-          ["Crashed", 276, 14],
-          ["Timed out", 73, 178],
-          ["Stopped elsewhere", 143, 172],
-        ],
-      },
+      optional: true,
     },
     {
       id: "decisions",
-      nav: "Counterexample",
-      title: "The average hid a regression",
+      nav: "A simulator error",
+      kicker: "December 13–14, 2026",
+      title: "Why I reran 3,840 flights",
       body: [
-        "Arrivals improved for each of the five policies with both map settings. Then I split the trips by length. On routes over 40 m with a known floor plan, the brake cut crashes from 10.7% to 1.5%, yet arrivals fell from 59.5% to 55.1%.",
-        "A drone can spend the entire flight avoiding a collision and still fail to get where it’s going. I’m keeping all four outcomes in the chart because a single success rate hides that tradeoff.",
+        "The first time I tested my brake, crashes dropped from 276 to 14 per 1,920 flights. I could reproduce five of those crashes with detailed recording turned on. In all five the drone had lost track of its position.",
+        "Imagine walking one meter north while your compass says east. Your map should show a one-meter step east. My simulator could make the step almost twice as long. I’d used a shortcut in the math that worked for small errors in direction, but those errors could grow over dozens of turns.",
       ],
-      kicker: "December 13, 2026",
+      after: [
+        "I fixed it so a turn can’t change the length of a step. On 10,000 short courses with position errors, the share of successful flights barely changed, from 82.8% to 82.5%. But I couldn’t use those short flights to tell me what would happen in a building. I had to run the full 1,920 indoor flights again with the brake off and another 1,920 with it on.",
+      ],
+      optional: true,
     },
     {
-      id: "status",
-      nav: "Open questions",
-      title: "What I still need to measure",
+      id: "comparison",
+      nav: "The brake test",
+      kicker: "December 15, 2026",
+      title: "What happened to the 259 flights that crashed?",
       body: [
-        "Of the 14 crashes with braking enabled, five happened again with detailed logging. The position estimate had gone badly wrong in all five. Six others finished the route and three timed out. Those reruns can’t establish what caused the original nine failures.",
-        "My next comparison is a second run with the brake off to estimate how often an outcome changes on its own. I also want to locate where the extra timeouts occur. All these experiments are in simulation. Hardware validation is still ahead.",
+        "Before I added the brake, 259 flights crashed. When I ran the same test with it switched on, none crashed. So why did only 129 more flights make it to the goal?",
       ],
+      comparison: {
+        title: "Where did the 259 crashes go?",
+        summary:
+          "I tested the lidar brake on 192 simulated indoor routes with five pilots, each with and without a floor plan. I repeated all 1,920 flights with braking enabled. Both runs used the corrected drift calculation.",
+        columns: ["Outcome", "Brake off", "Brake on"],
+        rows: totals,
+        paired: pairs,
+      },
+      after: [
+        "I matched each flight with its repeat. Of the 259 that crashed the first time, 161 reached the goal with the brake on, 77 ran out of time and 21 stopped in the wrong place.",
+        "The surprise was in the flights that had already worked. With the brake on, 103 of those missed the goal. Another 71 that had timed out or stopped elsewhere made it through. That’s how I got 129 extra arrivals. A single flight can vary between runs, so I use the full set to judge the change.",
+      ],
+      optional: true,
+      recommended: true,
     },
   ],
 };

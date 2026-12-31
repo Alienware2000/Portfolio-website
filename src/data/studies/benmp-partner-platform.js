@@ -24,31 +24,31 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "What happens when a spreadsheet drops a leading zero?",
+      nav: "Regional lists",
+      title: "How 110+ regional offices share a partner list",
       body: [
-        "The first upload from Malawi failed on every row. The importer was reading local WhatsApp numbers as Ghanaian. A perfectly ordinary local number could come out looking like a valid number in the wrong country.",
-        "Spreadsheets had removed some leading zeros and plus signs. Recovering those numbers meant answering a question the cell itself couldn’t answer. Which country wrote this number?",
-        "The regional hub already knew. I changed the importer to use the hub’s country when interpreting a local number. Where a hub spans countries, guessing a single default can create the same problem all over again.",
+        "BENMP’s regional offices kept their own spreadsheets. The people who knew the branch names and local phone numbers worked at those offices. The people matching payments worked at the central office.",
+        "I co-built the platform they share. My first task here was to let an administrator import the file they already used and see exactly which rows the office would receive.",
       ],
+      demoLink: "Try an import with fictional records",
     },
     {
       id: "solution",
-      nav: "Import workflow",
-      title: "Fix the row while the file is still open",
+      nav: "A file from Malawi",
+      title: "Every row in the first file from Malawi failed",
       body: [
-        "BENMP’s regional offices kept partner lists in spreadsheets. Each office had its own headers and branch names. Asking every administrator to adopt the same template would have moved the cleanup work back to them.",
-        "I built a four-step importer where staff map columns, inspect flagged rows and fix the data in place. I check each branch against the hub’s directory and normalize phone numbers in the context of that hub. The preview and the server use the same rules.",
-        "A name alone is a bad way to decide whether two people are the same. The importer checks name and number together. An administrator can inspect a possible duplicate before committing the file.",
+        "The importer was reading local WhatsApp numbers as Ghanaian. A spreadsheet could drop a leading zero or a plus sign. Once those characters were gone, a perfectly ordinary number could look valid in the wrong country.",
+        "The cell couldn’t tell me which country it came from. The regional hub usually could. I used its country to interpret local numbers. That shortcut stops working for a hub that spans several countries, so I can’t safely fill in a country code there.",
       ],
       kicker: "September 2026",
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "From a spreadsheet to an office record",
+      nav: "The import",
+      title: "Fix the row while the file is still open",
       body: [
-        "The hub portal handles input. The central office works with validated records in Postgres. Payment reconciliation, messages and reporting each use those records for a different purpose.",
+        "I built a preview where staff can match their column headings, check branches against their own directory and correct flagged rows in place. A match on both name and number gives staff a possible duplicate to inspect before they save.",
+        "Follow one row to the payment desk. The same validation runs on the server, so the preview and the import agree about what will be accepted.",
       ],
       blueprint: {
         ownership:
@@ -197,20 +197,19 @@ export default {
     {
       id: "decisions",
       nav: "Reconciling totals",
-      title: "Two totals can both be right",
+      title: "What belongs in the partner count?",
       body: [
-        "When administrators questioned the partner count, I compared the current records with a separate archive of more than 26,000 legacy entries. Before comparing totals, we needed a consistent definition of who belonged in each one.",
-        "A record can be worth keeping for reconciliation and still be wrong for a count of active partners. I separated archived registrations from the current totals on the dashboard and in reporting. I also looked at when those totals refreshed after a change.",
-        "That same distinction matters in the reporting assistant. I let application code compute the count and give the model the result to explain. If a total looks wrong, there’s a query I can go back and inspect.",
+        "Later, administrators questioned the partner count. I compared current registrations against a separate archive of more than 26,000 entries. Some old records were still useful for matching payments. Counting them as active registrations would give the dashboard a different meaning.",
+        "I separated the archive from the current totals. The reporting assistant uses the same principle. Application code counts the records and the model explains the result. If someone questions the number, I can go back to the query.",
       ],
       kicker: "November–December 2026",
     },
     {
       id: "status",
-      nav: "Current work",
-      title: "A system the offices keep using",
+      nav: "Today",
+      title: "The list the offices share",
       body: [
-        "The live platform holds more than 18,000 partner records. I’m still working with the team on reconciliation and reporting as hubs update their records. The size of the old archive and the current registration count describe different populations.",
+        "The platform holds over 18,000 partner records across 110+ hubs in 30+ countries. I’m still working with the team on reconciliation and reporting as the regional lists change.",
       ],
     },
   ],

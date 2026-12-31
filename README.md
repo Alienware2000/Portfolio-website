@@ -27,7 +27,7 @@ npm run note -- drone-swarm "Your new finding and what you plan to check next."
 
 The command changes only `src/data/updates.json`. It uses the local calendar date and keeps the newest entry for each project on the drawing board. Older entries stay under **Earlier updates** and appear in the article’s **Project updates**, static HTML and Markdown. The first entry sets the review date. For work without a project page, add a dated record with `tag`, `text` and an optional `org` directly to the file, newest first.
 
-Progress notes leave the article and its measurements intact. When an experiment changes the conclusion, update the affected chapter, figures, gallery summary and résumé as well. For the drone, the chart and drawing board both use the comparison table in `src/data/studies/drone-swarm.js`.
+Progress notes leave the article and its measurements intact. When an experiment changes the conclusion, update the affected chapter, figures, gallery summary and résumé as well. Keep the date and conditions of the earlier trial if they explain why you ran it again. The drone article and drawing board both use the matched flights in `src/data/studies/drone-swarm.js`. Each row of `pairs` follows one outcome with the brake off, each column an outcome with it on.
 
 ## Maintain the portfolio
 
@@ -51,7 +51,7 @@ Add a project to `projects` with a stable `slug`, a short description of your co
 
 For a short walkthrough, add a matching key in one of the modules imported by `src/data/blueprints/index.js`. When the story grows into a longer case study, keep the same slug, move the drawing into the architecture chapter and attach `case: cases[slug]` plus a cover. The numeric `featured` field controls gallery order. Every study is available through the list view. Links such as `/work/drone-swarm#comparison` and `/work/eli#challenge` go directly to a section.
 
-The three entries in `notebook` correspond to the three robot markers. Keep the résumé source, PDF and preview in sync when changing facts they share.
+The three entries in `notebook` correspond to the three robot markers and lead the reading index. Keep the résumé source, PDF and preview in sync when changing facts they share.
 
 ### Write a short walkthrough
 
@@ -64,17 +64,21 @@ Use `komet` in `src/data/blueprints/apps.js` as a starting point. Follow one con
 
 ### Write a technical article
 
+Choose one question a reader can answer by the end. If a short walkthrough already answers it, keep that format. A full article earns its length when you can show what you tried, what you observed and how that changed your next decision.
+
 Start with `src/data/studies/eli.js` and register the new file in `src/data/cases.js`. The reader and agent files follow the order of `sections`. Keep existing IDs stable so links to specific chapters keep working.
 
 - Give readers the result, your role, the date range and the limits of the evidence up front. Use `ongoing: true` for current work. The project’s `stage` describes how far it has shipped.
-- The `challenge` chapter is also an engineering note. Lead with a concrete question and the observation that made it interesting. The `solution`, `architecture`, `decisions` and `status` chapters can have project-specific titles. Include extra chapters wherever the story needs them.
-- A section can include a comparison table, footage, an interactive example or a link into a public repository. Use a GitHub permalink to a specific commit so line references stay accurate. Label sample data, simulation and actual deployment results separately.
+- The `challenge` title and first paragraph appear in the reading index. Introduce the project and its goal for someone who landed directly on this link. Give the other chapters titles specific to the work.
+- Put a comparison, clip or interactive example next to the choice it explains. Use `body` for what to look for and `after` for what you learned. Give each clip a caption, poster and intrinsic width and height. Link to public code at a fixed commit. Distinguish sample data, simulation and actual deployment results.
+- Use `optional: true` for a side experiment someone might share separately. Give it its own title and a `kicker` if you know the date. Its direct link opens the note. Read the main story with these notes closed to check that the reasoning still holds. The index links to at most three supporting notes. Use `recommended: true` to choose which ones.
+- The drone article replays the first two passes from one simulated flight. The 41 samples in `src/data/flight-trace.js` are relative to the goal and span eight seconds. The adjacent wall sketch is a calculation using the mean position error near the goal. The drone never flew through the wall. Keep the replay, the paired brake experiment and the later camera coverage test separate when updating results.
 
 ### Build a blueprint
 
 The architecture chapter opens with an illustrated example. It plays once when the drawing and playback controls come into view. With reduced motion, it waits for **Play**. Drag the slider to follow a signal, or focus it and use the arrow keys to step, **Space** to pause or resume and **Home** to return to the overview. Select any part for its inputs and outputs. **My work** highlights the components you worked on.
 
-- Start with a concrete example in `blueprint.example` and a short heading in `trace`. Explain the design decisions in the chapter text below the diagram.
+- Start with a concrete example in `blueprint.example` and a short heading in `trace`. Use the chapter text to explain the decision the reader can follow through the diagram.
 - List `blueprint.nodes` in inspection order. Give each a short `label`, `tech`, `detail` and a `sketch` key from `src/components/blueprint/Sketch.jsx`. A drawing takes a progress value `t` from 0 to 1. Its resting pose is 1.
 - Mark the parts you worked on with `mine: true` and summarize your contribution in `blueprint.ownership`.
 - Give each directed edge a unique `label` naming the data it carries. If a result travels back along the same connection, give the edge a `reply` label too. See `intentionality.js` for an example.

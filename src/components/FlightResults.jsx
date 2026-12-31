@@ -55,11 +55,42 @@ function Flights({ title, values, selected }) {
   );
 }
 
-export default function FlightResults({ comparison: { title, summary, columns, rows } }) {
+// Each row follows the same routes under both settings. An increase in
+// arrivals isn't the number of crashes that became arrivals.
+function MatchedFlights({ selected, paired, rows }) {
+  const i = selected ?? 1;
+  const counts = paired[i];
+  const total = rows[i][1];
+  return (
+    <div className="matched" aria-live="polite" aria-atomic="true">
+      <strong>
+        {count.format(total)} flights · {rows[i][0].toLowerCase()} with the brake off
+      </strong>
+      <div aria-hidden="true" className="matched-bar">
+        {counts.map((n, j) => (
+          <span key={j} style={{ flexGrow: n, background: colors[j] }} />
+        ))}
+      </div>
+      <span>Same routes with braking</span>
+      <dl>
+        {rows.map(([label], j) => (
+          <div key={label}>
+            <dt>
+              <i aria-hidden="true" style={{ background: colors[j] }} />
+              {label}
+            </dt>
+            <dd>{count.format(counts[j])}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export default function FlightResults({ comparison: { title, summary, columns, rows, paired } }) {
   const [selected, setSelected] = useState(null);
   return (
-    <section id="comparison">
-      <h2>{title}</h2>
+    <>
       <p>{summary}</p>
       <figure>
         <div className="flight-grid" aria-live="polite" aria-atomic="true">
@@ -76,7 +107,7 @@ export default function FlightResults({ comparison: { title, summary, columns, r
         <figcaption>
           <span>
             {selected === null
-              ? "One square per flight. Select an outcome below to compare."
+              ? "Each square is a flight. Select a row to follow those flights below."
               : "One square per flight, grouped by outcome."}
           </span>
           {selected !== null && <button onClick={() => setSelected(null)}>Show all</button>}
@@ -108,6 +139,7 @@ export default function FlightResults({ comparison: { title, summary, columns, r
           ))}
         </tbody>
       </table>
-    </section>
+      <MatchedFlights selected={selected} paired={paired} rows={rows} />
+    </>
   );
 }

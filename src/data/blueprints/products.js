@@ -7,7 +7,7 @@ export default {
     ownership:
       "I worked on the recording and lookup flow. The browser captures audio and my server route handles the request to AudD, which identifies the song.",
     caption:
-      "A valid recording can come back with no match. I keep that outcome separate from microphone problems and service failures so the interface can suggest the right next step.",
+      "A quiet clip and a broken microphone can both leave the screen empty. I kept “no match” separate from recording and service errors so the next step makes sense.",
     trace: "Name a song",
     example:
       "A listener hears a song in a café. Follow one short recording from microphone permission to the result screen.",
@@ -84,7 +84,7 @@ export default {
     ownership:
       "I built the member directory, approval and invitation flows, connections and real-time messaging using Next.js and Supabase.",
     caption:
-      "Sorting the pair of member IDs gives both people the same conversation lookup. The example uses fictional members and contains no directory records.",
+      "If A opens B’s profile, the pair is A, B. If B opens A’s, sorting gives A, B again. Both look up the same thread. The people in this example are fictional.",
     trace: "Find a conversation",
     example:
       "Two attendees message each other after the summit. Why should opening the chat from either profile lead back to the same thread?",
@@ -220,7 +220,7 @@ export default {
     ownership:
       "I built the portal’s role-based workflows, itinerary editing, change history and PDF and CSV exports.",
     caption:
-      "A pickup list is a snapshot of the itinerary at export time. Later edits belong in the portal, and staff can generate a fresh list before heading out.",
+      "A PDF printed before a flight change still has the old time. The portal keeps the correction and its history so staff can export a fresh pickup list.",
     trace: "Change an arrival",
     example:
       "A fictional attendee’s arrival time changes. How does that edit make it into a new pickup list?",
@@ -288,7 +288,7 @@ export default {
     ownership:
       "I built the profile page, the Django statistics API and the era chart. I also worked on the frontend redesign. The collection and matching experience were shared project context.",
     caption:
-      "The chart describes the works a visitor has liked so far. Which art they’ve had a chance to see affects the distribution, too.",
+      "Ten likes for nineteenth-century art mean different things if you’ve seen twelve works from that era or two hundred. The chart counts likes, so it can’t separate taste from what you’ve been shown.",
     trace: "Put a like on the chart",
     example:
       "A visitor likes a painting and opens their profile. How does the painting’s era show up in the picture of their taste?",

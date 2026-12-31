@@ -19,29 +19,30 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "How do you race a ghost that never drifts?",
+      nav: "The run",
+      title: "Racing my best run in a parkour game",
       body: [
-        "I can finish a level, beat my time and still have no idea which jump made the difference. I wanted to see my best run beside me, especially at the awkward landing where I always lose speed.",
-        "The obvious thing to save is a list of key presses. That asks the physics simulation to reproduce every collision on a second run. Phaser’s Arcade Physics can advance by different time intervals. A tiny change at the edge of a platform can turn a landing into a fall.",
-        "I decided to record where the player actually went. The ghost can follow that path without getting a second chance to miss the jump.",
+        "I can knock half a second off a run and have no idea which jump made the difference. In Ember Run, the parkour game I built in Phaser, I wanted to race a ghost of my best attempt and see exactly where it pulled ahead.",
+        "That meant solving two movement problems. My character had to be forgiving enough to control at speed. The ghost had to land in exactly the same spot every time.",
       ],
+      demoLink: "Watch the first level",
     },
     {
       id: "solution",
       nav: "Movement",
-      title: "Make a near miss feel fair",
+      title: "A jump pressed a little too early",
       body: [
-        "In Ember Run, chaining jumps, dashes and slides fills a flow meter that raises the speed cap. That makes a missed input unusually expensive. It costs the jump and the momentum that took several moves to build.",
-        "I added a short grace period after leaving a ledge and a buffer for a jump pressed just before landing. One catches an input that came slightly late. The other catches one that came slightly early. I can tune those windows separately from the height of the jump.",
+        "Every linked jump, slide and dash raises the speed cap. Missing a jump costs the momentum it took several moves to build.",
+        "I gave the player a short window to jump after leaving a ledge. I also save a jump pressed just before landing and fire it on contact. I can tune an early input and a late one separately without changing the height of the jump.",
       ],
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "One run, two versions of the player",
+      nav: "Recording",
+      title: "What should the ghost remember?",
       body: [
-        "The live character collides with the level. A recorder samples the result. On a later attempt the ghost reads the previous best run against the level clock, leaving the player’s physics alone.",
+        "I could record the keys I pressed and feed them through the physics engine again. But a small difference in frame timing can turn a landing on the edge of a platform into a fall.",
+        "I saved the outcome of each move instead. The live player collides with the world. The ghost just needs to be at the right position when the clock reaches that moment.",
       ],
       blueprint: {
         ownership:
@@ -178,21 +179,23 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Ghost replay",
-      title: "The one place I don’t interpolate",
+      nav: "Replay",
+      title: "The jump the ghost should never make",
       body: [
-        "I save a sample at most once every 50 milliseconds. A frame at 225 ms sits halfway between samples at 200 and 250 ms. I blend their positions and use the earlier animation and facing direction.",
-        "There’s a catch. After a fall, the next sample might be back at a checkpoint. Drawing every point in between would send the ghost flying backward through the level.",
-        "I add the absolute horizontal and vertical changes. If their sum exceeds 250 pixels, I hold the earlier pose until the new timestamp, then snap to the checkpoint. Scrub through 450 to 500 ms in this illustrated jump to see the exception.",
+        "I record at most one sample every 50 milliseconds. At 225 ms, halfway between samples at 200 and 250 ms, I draw the ghost halfway between the two positions.",
+        "Now imagine a fall followed by a respawn. Fill in all the positions between those two frames and the ghost flies backward through the level. Scrub from 450 to 500 ms in the example.",
       ],
       interactive: "ghost",
+      after: [
+        "I add the absolute horizontal and vertical changes. When the sum exceeds 250 pixels, I hold the old pose until the next sample and snap to the checkpoint.",
+      ],
     },
     {
       id: "status",
-      nav: "Play the build",
-      title: "A prototype you can race",
+      nav: "Try a run",
+      title: "The second lap",
       body: [
-        "The playable build has six characters, three chapters, enemies and checkpoints. Try the same level twice. On your second run, watch where the ghost pulls ahead. That gap is the feedback I wanted the game to give.",
+        "There are six playable characters and three chapters in the prototype. Try the same level twice. Watch the gap on the first landing and you can see what the final time alone leaves out.",
       ],
     },
   ],

@@ -7,7 +7,7 @@ export default {
     ownership:
       "I connected the native photo library to the existing crop tool with Capacitor. I tested the handoff in the iOS Simulator and Android emulator.",
     caption:
-      "The bridge ends at the file input. That kept cropping in one place and left the original browser picker available on the web.",
+      "A phone returns a path. The editor already knows what to do with a file. I translated between the two so a cropping fix on the web also reaches both mobile apps.",
     trace: "Follow a profile photo",
     example:
       "A student picks a photo from their camera roll. The phone returns a location, but the crop tool expects a file.",
@@ -67,7 +67,7 @@ export default {
     ownership:
       "I built the trip planner for Yale ENAS 3110, including voting, the scheduling rules and the map and calendar for editing the draft.",
     caption:
-      "The scheduler estimates travel from distance. It checks possible orders within a day and tries swaps between days. That gives the group an editable starting point with reasons for any omissions.",
+      "Votes decide which stop to try first. Closing time can reverse the order of the actual visit. If no route fits, the group can still see the stop and the reason it was left out.",
     trace: "Plan a day out",
     example: "Friends like a museum and a café. The museum closes early. Which stop should come first?",
     grid: ["votes rank days", "bank hours route"],
@@ -150,7 +150,7 @@ export default {
     ownership:
       "On our Yale software engineering team, I wrote the Canvas calendar importer and built the weekly schedule and conflict markers. The planning assistant was a team feature.",
     caption:
-      "Imports are read-only at the source. The assistant proposes changes for review, and accepting a change updates Classmate without writing back to Canvas or Google Calendar.",
+      "A title and time would give the rescheduled class a new identity. Keeping its Canvas ID lets Classmate move the old event without ever editing the source calendar.",
     trace: "Follow a rescheduled class",
     example:
       "An instructor moves a class into a slot that already has an event. Follow the next import into the weekly view.",
@@ -218,7 +218,7 @@ export default {
     ownership:
       "I synced the text highlights to the narration. I also built the box customization and order review flow and tested both checkout paths in Stripe’s sandbox.",
     caption:
-      "If the story changes and the recording still has the old timing, the reader falls back to plain text. A family can also turn off the highlights and read at their own pace.",
+      "One edit to a story can throw off every cue that follows. If the timings belong to an older version, the reader shows plain text. Families can also turn highlights off.",
     trace: "Follow a line of narration",
     example:
       "Imagine the narrator is about to say “over the hill.” How can the next phrase light up just before the voice gets there?",
@@ -286,7 +286,7 @@ export default {
     ownership:
       "I built the retrieval prototype and the server-side quote check, including a correction loop for quotations the server couldn’t find.",
     caption:
-      "A matching quotation establishes where the words came from. It can’t establish that the model interpreted them correctly. I tested this prototype on synthetic records only.",
+      "An exact quote can still support the wrong conclusion. I return the passage around it so a reader can check the interpretation. Both charts are synthetic.",
     trace: "Check a quotation",
     example:
       "The agent found the right document but paraphrased a line. What happens before the reader gets a citation?",

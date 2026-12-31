@@ -60,6 +60,9 @@ export function alignInitialAnchor(container) {
   const { signal } = controller;
   const align = () => {
     if (signal.aborted) return;
+    // The section picker uses replaceState, which doesn't fire hashchange.
+    // Expanding a note can resize the article after the reader has moved on.
+    if (window.location.hash.slice(1) !== target.id) return stop();
     target.scrollIntoView({ block: "start", behavior: "instant" });
     if (target.id === "architecture") {
       const step = new URLSearchParams(location.search).has("step");
@@ -71,7 +74,7 @@ export function alignInitialAnchor(container) {
     controller.abort();
     observer.disconnect();
   };
-  for (const name of ["pointerdown", "wheel", "keydown", "touchstart", "popstate", "hashchange"]) {
+  for (const name of ["pointerdown", "wheel", "keydown", "touchstart", "input", "popstate", "hashchange"]) {
     window.addEventListener(name, stop, { signal, passive: true });
   }
   observer.observe(container);

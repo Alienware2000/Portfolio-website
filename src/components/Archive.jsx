@@ -5,7 +5,7 @@ import {
   projectBySlug,
   categories,
   experience,
-  caseStudies,
+  articles,
   building,
   profile,
 } from "../data/profile.js";
@@ -38,6 +38,9 @@ function chapterIndex(project) {
   return projectSections(project).map((s) => {
     const passages = [
       ...s.body,
+      ...(s.after || []),
+      s.kicker,
+      s.figure?.caption,
       ...(s.blueprint?.nodes || []).map((n) => [n.label, n.tech, n.detail].join(" · ")),
       ...(s.media || []).map((m) => m.caption),
       s.comparison?.summary,
@@ -127,12 +130,12 @@ const records = [
       year: p.year,
       project: p,
     })),
-  ...caseStudies.map((p) => ({
+  ...articles.map((p) => ({
     kind: NOTES,
     title: p.case.noteTitle,
     subtitle: p.title,
     tags: p.tags,
-    body: p.case.hardPart.split("\n"),
+    body: [p.case.opening],
     chapters: chapterIndex(p),
     year: p.year,
     project: p,
@@ -227,9 +230,11 @@ export default function Archive() {
   const [preview, setPreview] = useState(null);
   const terms = query.trim().toLowerCase().split(/\s+/);
   const boards = kind === BOARDS;
+  const library = boards || kind === NOTES;
+  const searching = Boolean(terms[0]);
   const matching = records.filter(
     (record) =>
-      (kind === "All" ||
+      ((kind === "All" && (record.kind !== NOTES || searching)) ||
         record.kind === kind ||
         (boards && record.kind === "Projects") ||
         (kind === "Prototypes" &&
@@ -259,7 +264,7 @@ export default function Archive() {
     // Keep a shared library in gallery order before the rest of the index.
     ranked.sort((a, b) => (a.project.featured ?? Infinity) - (b.project.featured ?? Infinity));
   }
-  const rows = all || boards ? ranked : ranked.slice(0, SHOWN);
+  const rows = all || library ? ranked : ranked.slice(0, SHOWN);
   function reset() {
     leaveView();
     setKind("All");
@@ -300,13 +305,13 @@ export default function Archive() {
     <section id="projects">
       <div id="notes" className="work-head">
         <div className="index-title">
-          <h2 id="blueprints">{boards || kind === NOTES ? kind : "Index"}</h2>
+          <h2 id="blueprints">{library ? kind : "Index"}</h2>
           <p>
             {boards
               ? `${projects.length} interactive walkthroughs by ${profile.name}`
               : kind === NOTES
-                ? `${caseStudies.length} articles by ${profile.name}`
-                : `${projects.length} projects · ${caseStudies.length} engineering notes · ${experience.length} roles`}
+                ? `${articles.length} project stories by ${profile.name}`
+                : `${projects.length} projects · ${articles.length} engineering notes · ${experience.length} roles`}
           </p>
         </div>
         <div className="index-search">
@@ -370,7 +375,7 @@ export default function Archive() {
                 <span>{row.year}</span>
                 <h3>{row.title}</h3>
                 <span>
-                  {row.kind === NOTES ? "Note · " : ""}
+                  {row.kind === NOTES && kind !== NOTES ? "Note · " : ""}
                   {row.subtitle}
                 </span>
                 <Plus size={18} />
@@ -379,40 +384,55 @@ export default function Archive() {
                 {row.body.map((line) => (
                   <p key={line}>{line}</p>
                 ))}
-                {row.project?.award && <p className="text-ember">{row.project.award}</p>}
-                <div className="flex flex-wrap gap-2">
-                  {row.tags.map((tag) => (
-                    <button
-                      className="chip"
-                      key={tag}
-                      onClick={() => {
-                        leaveView();
-                        setQuery(tag);
-                        setKind("All");
-                        setAll(false);
-                        input.current.focus({ preventScroll: true });
-                        input.current.closest("section").scrollIntoView();
-                      }}
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-                {row.url && (
-                  <div className="index-links">
-                    <a href={row.url} target="_blank" rel="noreferrer">
-                      Company website <ExternalLink size={14} />
-                    </a>
+                {row.kind === NOTES && !row.chapter ? (
+                  <div className="article-index">
+                    <StudyLink slug={row.project.slug} chapter="challenge">
+                      Read from the start <ArrowUpRight size={15} />
+                    </StudyLink>
+                    {row.project.case.relatedNotes.map((s) => (
+                      <StudyLink key={s.id} slug={row.project.slug} chapter={s.id}>
+                        {s.title} <ArrowUpRight size={15} />
+                      </StudyLink>
+                    ))}
                   </div>
+                ) : (
+                  <>
+                    {row.project?.award && <p className="text-ember">{row.project.award}</p>}
+                    <div className="flex flex-wrap gap-2">
+                      {row.tags.map((tag) => (
+                        <button
+                          className="chip"
+                          key={tag}
+                          onClick={() => {
+                            leaveView();
+                            setQuery(tag);
+                            setKind("All");
+                            setAll(false);
+                            input.current.focus({ preventScroll: true });
+                            input.current.closest("section").scrollIntoView();
+                          }}
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                    {row.url && (
+                      <div className="index-links">
+                        <a href={row.url} target="_blank" rel="noreferrer">
+                          Company website <ExternalLink size={14} />
+                        </a>
+                      </div>
+                    )}
+                    <Links
+                      p={row.project}
+                      note={row.kind === NOTES}
+                      chapter={row.chapter}
+                      component={row.component}
+                      step={row.step}
+                      preview={setPreview}
+                    />
+                  </>
                 )}
-                <Links
-                  p={row.project}
-                  note={row.kind === NOTES}
-                  chapter={row.chapter}
-                  component={row.component}
-                  step={row.step}
-                  preview={setPreview}
-                />
               </div>
             </details>
           ))}
@@ -426,7 +446,7 @@ export default function Archive() {
           </button>
         </div>
       )}
-      {!boards && matching.length > SHOWN && (
+      {!library && matching.length > SHOWN && (
         <button
           className="btn mt-6"
           onClick={() => {

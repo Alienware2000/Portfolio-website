@@ -19,36 +19,21 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "What should count as a good study session?",
+      nav: "A study day",
+      title: "Turning a problem set into a quest",
       body: [
-        "I like the moment in a game when I can see how much closer I am to the next level. I wanted that feeling when I sat down to study. The tricky part was deciding what deserved a reward.",
-        "Suppose I start a 30-minute focus session, then stop after two minutes. Awarding the full amount makes a long timer the fastest way to level up. Awarding nothing for a 29-minute session feels just as wrong.",
-        "I put the scoring rule on the server. It takes the time since the session began, caps it at the planned length and starts awarding experience points halfway through. For a 30-minute session, that first point of eligibility is minute 15.",
+        "My calendar could tell me a problem set was due Friday. What I needed on Tuesday was a reminder to redo question three. And once I sat down, I wanted the little bit of satisfaction I get from seeing a progress bar move in a game.",
+        "I built Intentionality around that stretch between seeing a deadline and doing the work. A student can turn a rough note into a quest, start a timer and earn experience points for the session.",
       ],
-    },
-    {
-      id: "solution",
-      nav: "Focus scoring",
-      title: "Let the clock decide",
-      body: [
-        "At 15 minutes the session earns 9 XP. At 29 minutes it earns 17. Finish all 30 and the score jumps to 23, including a five-point milestone bonus. The timer in the app is a display. The saved start time is what the server uses to calculate the award.",
-        "I kept challenge and achievement bonuses separate so students could see what the session itself earned. A timer can measure elapsed time. Whether someone was paying attention for all 30 minutes remains an open question.",
-      ],
-      interactive: "focus",
-      source: {
-        label: "See the XP calculation",
-        url: "https://github.com/Alienware2000/intentionality/blob/9cdcc3eea284da46009bf78a3d369973fcedaccc/app/lib/gamification.ts#L277-L362",
-      },
+      demoLink: "Plan a day in a sample account",
     },
     {
       id: "planning",
-      nav: "Daily planning",
-      title: "From a messy thought to a quest",
+      nav: "The first task",
+      title: "What should go on today’s list?",
       body: [
-        "A calendar can tell me when a problem set is due. It can’t tell me that the next useful step is to redo question three. I built a place to capture thoughts like that before deciding where they belong.",
-        "Kofi, the planning assistant, turns a note into suggested tasks. The daily planner checks the structure of each suggestion before showing it. If the model returns text it can’t parse, the planner asks for another phrasing and leaves the list empty.",
-        "I eventually made conversions reversible. A student can turn a thought into a quest, change their mind and put it back. That small interaction matters on a page meant for ideas that are still taking shape.",
+        "Google Calendar and Canvas bring in the deadlines. I added a scratch space for thoughts like “redo question three.” Kofi, the planning assistant, suggests tasks from those notes. The planner checks their structure before showing them.",
+        "I made the conversion reversible. If a thought turns out to be a question for office hours, I can put it back without keeping a made-up task on my calendar.",
       ],
       source: {
         label: "Read the task parser",
@@ -57,10 +42,10 @@ export default {
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "How a study day comes together",
+      nav: "The planner",
+      title: "Where Kofi’s part ends",
       body: [
-        "The app has two ways to fill a day. Calendar imports bring in commitments. Kofi proposes tasks from notes. Both paths meet in a student’s own planner, where regular edits, timers and scoring work independently of the model.",
+        "Once a student has picked a task, the planner can save edits and run a session even if Kofi is unavailable. I kept the reward calculation on the server. That forced me to decide what a session was worth.",
       ],
       blueprint: {
         ownership:
@@ -205,25 +190,42 @@ export default {
       },
     },
     {
-      id: "decisions",
-      nav: "AI reliability",
-      title: "When a free model hits its limit",
+      id: "solution",
+      nav: "Scoring a session",
+      title: "What is a 29-minute session worth?",
       body: [
-        "A five-minute planning ritual depends on a service I don’t control. The app can be healthy while one provider has exhausted its free allowance. A student asking for tomorrow’s tasks shouldn’t have to know which model is available.",
-        "I route planning and chat to Gemini first. Insights try Groq first. Each feature has a second provider and its own daily limit per student. Three consecutive failures take a provider out of rotation for one minute.",
-        "That circuit breaker lives in memory. Two server instances can disagree about which provider is healthy. A shared health record would be the next thing to evaluate if requests were spread across more instances.",
+        "Suppose I set a timer for 30 minutes and quit after two. Giving me the full reward makes a long timer the fastest way to level up. But zero points after 29 minutes feels just as wrong.",
+        "I used the saved start time, capped the award at the planned duration and made a session eligible halfway through. Move the timer from minute 14 to 15, then from 29 to 30.",
+      ],
+      interactive: "focus",
+      source: {
+        label: "See the XP calculation",
+        url: "https://github.com/Alienware2000/intentionality/blob/9cdcc3eea284da46009bf78a3d369973fcedaccc/app/lib/gamification.ts#L277-L362",
+      },
+      after: [
+        "The first minute that qualifies earns 9 XP. At 29 minutes the session earns 17. Finishing earns 23, including a five-point bonus. I can reward time spent in a session. I can’t tell how much of it I spent paying attention.",
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Service limits",
+      title: "What happens when a model runs out of requests?",
+      body: [
+        "Planning and chat try Gemini first. Insights try Groq first. Each has a fallback provider and a daily limit per student.",
+        "After three consecutive failures, a circuit breaker takes that provider out of rotation for a minute. The counter lives in memory, so two server instances can disagree about which provider is healthy.",
       ],
       source: {
         label: "Inspect the provider router",
         url: "https://github.com/Alienware2000/intentionality/blob/9cdcc3eea284da46009bf78a3d369973fcedaccc/app/lib/ai-router.ts",
       },
+      optional: true,
     },
     {
       id: "status",
-      nav: "Where it stands",
-      title: "What shipped",
+      nav: "The live app",
+      title: "What students can use",
       body: [
-        "The live app includes the planner, Kofi, focus sessions, habits and social progress. The demo above uses a sample account. Try capturing a thought, then look at how a quest fits into the day.",
+        "More than 300 people have used the app. The live version includes the planner, focus sessions, habits and progress with friends. The portfolio demo uses a sample account.",
       ],
     },
   ],

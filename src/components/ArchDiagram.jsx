@@ -57,6 +57,9 @@ export default function ArchDiagram({ spec }) {
     const panel = details.current;
     if (transferFocus.current) {
       board.current.querySelector(part ? ".trace-next" : ".trace-start")?.focus({ preventScroll: true });
+      // Returning from the inspector reinstates the timeline below the
+      // drawing. Keep it and its caption within reach before the next drag.
+      if (!part && !mine) frameBlueprint(panel, true);
       transferFocus.current = false;
     }
     if (part || mine) frameBlueprint(panel);

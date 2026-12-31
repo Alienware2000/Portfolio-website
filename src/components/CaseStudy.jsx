@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -20,9 +20,12 @@ import { alignInitialAnchor, studyAddress } from "../lib/anchor.js";
 import { useOverlay } from "../lib/overlay.js";
 import StudyExperiment from "./StudyExperiment";
 import FlightResults from "./FlightResults.jsx";
+import FlightReplay, { WallClearance } from "./FlightReplay.jsx";
+import DeadlineComparison from "./DeadlineComparison.jsx";
 import ArchDiagram from "./ArchDiagram.jsx";
 import Media from "./Media.jsx";
 import { useOnScreen } from "../lib/useOnScreen.js";
+import "./ProjectStory.css";
 
 function CopyLink({ getAddress }) {
   const [done, setDone] = useState(false);
@@ -62,26 +65,29 @@ function CopyLink({ getAddress }) {
 }
 
 /** A muted clip that plays only while on screen (or a still figure), with a caption under it */
-function Clip({ video, poster, img, alt, caption }) {
+function Clip({ video, poster, img, alt, caption, title, width, height }) {
   const ref = useRef(null);
   const onScreen = useOnScreen(ref);
   useEffect(() => {
     const v = ref.current;
     if (!v || !video) return;
     if (onScreen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
-    else v.pause();
+    else if (!v.paused) v.pause();
   }, [onScreen, video]);
   return (
     <figure className="min-w-0">
       {video ? (
         <video
           ref={ref}
+          aria-label={title}
+          width={width}
+          height={height}
           className="w-full border border-line bg-black"
           muted
           loop
           playsInline
           controls
-          preload="metadata"
+          preload={onScreen ? "metadata" : "none"}
           poster={poster}
         >
           <source src={video} type="video/mp4" />
@@ -90,6 +96,8 @@ function Clip({ video, poster, img, alt, caption }) {
         <img
           ref={ref}
           src={img}
+          width={width}
+          height={height}
           alt={alt || ""}
           loading="lazy"
           decoding="async"
@@ -103,6 +111,12 @@ function Clip({ video, poster, img, alt, caption }) {
 
 function Gallery({ items }) {
   const [active, setActive] = useState(0);
+  if (items.length === 1)
+    return (
+      <div className="gallery">
+        <Clip {...items[0]} />
+      </div>
+    );
   return (
     <div className="gallery">
       {items[active].title && (
@@ -169,21 +183,24 @@ function SourceLink({ source }) {
   );
 }
 
-function Chapter({ section: s, progress, projectTitle, showDemo }) {
-  if (s.comparison) return <FlightResults comparison={s.comparison} />;
+function Passage({ section: s, showDemo, showMedia = true }) {
   return (
-    <section id={s.id}>
-      {s.id === "challenge" && (
-        <span className="eyebrow note-marker">
-          <span className="hidden min-[801px]:inline">Engineering note</span>
-          <span className="min-[801px]:hidden">{projectTitle}</span>
-        </span>
-      )}
-      {s.id === "architecture" && <span className="eyebrow note-marker">Architecture</span>}
-      {s.kicker && <span className="eyebrow note-marker">{s.kicker}</span>}
-      <h2>{s.title}</h2>
-      {s.blueprint && <ArchDiagram spec={s.blueprint} />}
+    <>
       {s.body.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+      {s.figure?.kind === "flight" && <FlightReplay caption={s.figure.caption} />}
+      {s.figure?.kind === "clearance" && <WallClearance caption={s.figure.caption} />}
+      {s.blueprint && <ArchDiagram spec={s.blueprint} />}
+      {s.comparison && <FlightResults comparison={s.comparison} />}
+      {s.experiment === "deadline" ? (
+        <DeadlineComparison table={s.table} />
+      ) : (
+        s.table && <StudyTable table={s.table} />
+      )}
+      {showMedia && s.interactive && <StudyExperiment kind={s.interactive} />}
+      {showMedia && s.media && <Gallery items={s.media} />}
+      {s.after?.map((p) => (
         <p key={p}>{p}</p>
       ))}
       {s.demoLink && (
@@ -191,10 +208,53 @@ function Chapter({ section: s, progress, projectTitle, showDemo }) {
           {s.demoLink} <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       )}
-      {s.table && <StudyTable table={s.table} />}
-      {s.interactive && <StudyExperiment kind={s.interactive} />}
-      {s.media && <Gallery items={s.media} />}
       {s.source && <SourceLink source={s.source} />}
+    </>
+  );
+}
+
+function Chapter({ section: s, progress, project, showDemo, jump, entry }) {
+  const [open, setOpen] = useState(entry);
+  const start = entry && s.id !== "challenge" && (
+    <button type="button" className="story-start" onClick={() => jump("challenge")}>
+      <ArrowLeft size={15} aria-hidden="true" /> {project.case.noteTitle}
+    </button>
+  );
+  // Keep text and tables in the document for find-in-page and native
+  // disclosure sizing. Defer interactive sketches and footage until needed.
+  if (s.optional)
+    return (
+      <section id={s.id} className="field-note">
+        {start}
+        <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+          <summary>
+            <h2>{s.title}</h2>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          {s.kicker && <span className="eyebrow note-marker">{s.kicker}</span>}
+          <Passage section={s} showDemo={showDemo} showMedia={open} />
+        </details>
+      </section>
+    );
+  const opening = s.id === "challenge";
+  return (
+    <section id={s.id}>
+      {start}
+      {!opening && s.kicker && <span className="eyebrow note-marker">{s.kicker}</span>}
+      <h2 tabIndex={-1}>{s.title}</h2>
+      {opening && (
+        <div className="byline">
+          <img src="/images/portrait-192.jpg" width="42" height="42" alt="" />
+          <div>
+            <span>{profile.name}</span>
+            <span> · {s.kicker || project.year}</span>
+            <button type="button" className="article-brief" onClick={() => jump("overview")}>
+              {project.title} <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+      <Passage section={s} showDemo={showDemo} />
       {s.id === "status" && progress && <Updates progress={progress} />}
     </section>
   );
@@ -271,8 +331,9 @@ function Guide({ project, progress }) {
   );
 }
 
-function FullStudy({ project, progress, chapters, chapterNav, jump }) {
+function FullStudy({ project, progress, jump }) {
   const [live, setLive] = useState(false);
+  const [entry] = useState(() => window.location.hash.slice(1));
   const demo = useRef(null);
   const c = project.case;
   const game = project.category === "game";
@@ -293,7 +354,7 @@ function FullStudy({ project, progress, chapters, chapterNav, jump }) {
   }
   return (
     <>
-      <header className="study-heading">
+      <header id="overview" className="study-heading">
         <div>
           <p className="eyebrow">
             {c.ongoing && <span className="running-project">Ongoing</span>}
@@ -386,57 +447,63 @@ function FullStudy({ project, progress, chapters, chapterNav, jump }) {
           )}
         </div>
       </div>
-      <div className="reading">
-        <nav ref={chapterNav} aria-label="In this case study">
-          <p className="eyebrow">On this page</p>
-          {chapters.map(([id, title]) => (
-            <button key={id} data-section={id} onClick={() => jump(id)}>
-              {title}
-            </button>
-          ))}
-        </nav>
-        <div className="chapters">
-          {c.sections.map((section) => (
+      <div className="reading chapters">
+        {c.sections.map((section) => (
+          <Fragment key={section.id}>
+            {section.group && <h2 className="more-stories">{section.group}</h2>}
             <Chapter
-              key={section.id}
               section={section}
               progress={progress}
-              projectTitle={project.title}
+              project={project}
+              entry={entry === section.id}
               showDemo={showDemo}
+              jump={jump}
             />
-          ))}
-        </div>
+          </Fragment>
+        ))}
       </div>
     </>
   );
+}
+
+function revealChapter(target) {
+  const note = target.querySelector(":scope.field-note > details");
+  if (note && !note.open) note.open = true;
+  // Start keyboard reading at the article, skipping the project demo.
+  target.querySelector(":scope > h2[tabindex]")?.focus({ preventScroll: true });
 }
 
 export default function CaseStudy({ project, prev, next, onClose }) {
   const { ref: scroller, onCancel } = useOverlay(onClose);
   const c = project.case;
   const progress = building.find((entry) => entry.slug === project.slug);
-  const chapters = c && [["results", "Results"], ["demo", "Demo"], ...c.sections.map((s) => [s.id, s.nav])];
-  const chapterNav = useRef(null);
+  const chapters = c && [
+    ["overview", "Overview"],
+    ["results", "Results"],
+    ["demo", "Demo"],
+    ...c.sections.map((s) => [s.id, s.nav]),
+  ];
+  const currentSection = useRef();
   const ruler = useRef(null);
   useEffect(() => {
-    if (!chapterNav.current) return;
+    if (!c) return;
     const scroll = scroller.current;
-    const parts = Array.from(chapterNav.current.querySelectorAll("button"), (element) => ({
-      element,
-      section: scroll.querySelector("#" + element.dataset.section),
-    }));
+    // Closed notes have visible headings but should never take over Copy link.
+    const parts = Array.from(
+      scroll.querySelectorAll("#overview, #results, #demo, .chapters > section"),
+      (section) => ({ section, note: section.querySelector(":scope.field-note > details") }),
+    );
     const meter = ruler.current;
-    let current;
     const track = () => {
       const y = scroll.scrollTop;
       const length = scroll.scrollHeight - scroll.clientHeight;
       meter.style.transform = `scaleX(${length > 0 ? Math.min(1, Math.max(0, y / length)) : 0})`;
-      const active = parts.findLast((p) => p.section?.getBoundingClientRect().top < 132)?.element;
-      if (active !== current) {
-        current?.removeAttribute("aria-current");
-        active?.setAttribute("aria-current", "location");
-        current = active;
-      }
+      // The final chapter can be too short to reach the top of a tall screen.
+      const atEnd = length > 0 && length - y < 1;
+      const part = parts.findLast(
+        ({ section, note }) => (!note || note.open) && (atEnd || section.getBoundingClientRect().top < 132),
+      );
+      currentSection.current = y > 0 ? part?.section.id : undefined;
     };
     scroll.addEventListener("scroll", track, { passive: true });
     const size = new ResizeObserver(track);
@@ -447,7 +514,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
       size.disconnect();
       scroll.removeEventListener("scroll", track);
     };
-  }, [scroller]);
+  }, [c, scroller]);
 
   useEffect(() => {
     document.title = `${project.title} | ${profile.name}`;
@@ -457,8 +524,23 @@ export default function CaseStudy({ project, prev, next, onClose }) {
   }, [project]);
 
   useLayoutEffect(() => {
+    const study = scroller.current.querySelector(".study");
     scroller.current.scrollTo(0, 0);
-    return alignInitialAnchor(scroller.current.querySelector(".study"));
+    // Following a second link to this project can change only the fragment.
+    let stop;
+    const follow = () => {
+      stop?.();
+      const target = document.getElementById(location.hash.slice(1));
+      if (!study.contains(target)) return;
+      revealChapter(target);
+      stop = alignInitialAnchor(study);
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => {
+      window.removeEventListener("hashchange", follow);
+      stop?.();
+    };
   }, [project, scroller]);
 
   const address = (id, share = false) => {
@@ -466,8 +548,11 @@ export default function CaseStudy({ project, prev, next, onClose }) {
     return studyAddress(id, diagram?.component, share ? diagram?.step : null);
   };
   const jump = (id) => {
+    const target = scroller.current.querySelector("#" + id);
+    if (!target) return;
     window.history.replaceState(window.history.state, "", address(id));
-    scroller.current.querySelector("#" + id)?.scrollIntoView({
+    revealChapter(target);
+    target.scrollIntoView({
       block: "start",
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
@@ -518,29 +603,14 @@ export default function CaseStudy({ project, prev, next, onClose }) {
               <FileText size={17} aria-hidden="true" />
               <span>Resume</span>
             </a>
-            <CopyLink
-              getAddress={() =>
-                address(
-                  c
-                    ? chapterNav.current.querySelector('[aria-current="location"]')?.dataset.section
-                    : "architecture",
-                  true,
-                )
-              }
-            />
+            <CopyLink getAddress={() => address(c ? currentSection.current : "architecture", true)} />
           </div>
         </div>
         {c && <i ref={ruler} aria-hidden="true" className="reading-progress" />}
       </div>
       <article className="shell study">
         {c ? (
-          <FullStudy
-            project={project}
-            progress={progress}
-            chapters={chapters}
-            chapterNav={chapterNav}
-            jump={jump}
-          />
+          <FullStudy project={project} progress={progress} jump={jump} />
         ) : (
           <Guide project={project} progress={progress} />
         )}

@@ -99,6 +99,7 @@
   margin-top: 16px;
   color: var(--accent);
   font: 600 17px/1.45 var(--body);
+  text-wrap: balance;
 }
 .study-question svg {
   flex: none;
@@ -149,29 +150,8 @@
   color: var(--accent);
 }
 .reading {
-  margin-top: clamp(36px, 5vw, 64px);
-  display: grid;
-  grid-template-columns: 22% minmax(0, 1fr);
-  gap: 5%;
-  align-items: start;
-}
-.reading nav {
-  position: sticky;
-  top: 104px;
-  display: grid;
-  text-align: left;
-  gap: 14px;
-  color: var(--muted);
-  font: 500 16px var(--body);
-}
-.reading nav button {
-  text-align: left;
-}
-.chapters {
-  min-width: 0;
-}
-.chapters section {
-  margin-bottom: 50px;
+  width: min(100%, 708px);
+  margin: clamp(46px, 7vw, 96px) auto 0;
 }
 .chapters h2 {
   font: 600 clamp(28px, 2.7vw, 40px)/1.12 var(--body);
@@ -243,11 +223,8 @@
   font: 600 22px var(--body);
 }
 @media (max-width: 800px) {
-  .study-heading,
-  .reading {
-    display: block;
-  }
   .study-heading {
+    display: block;
     padding: 36px 0;
   }
   .study-heading h1 {
@@ -257,17 +234,6 @@
     margin-top: 24px;
     padding: 0;
     border: 0;
-  }
-  .reading nav {
-    position: static;
-    display: flex;
-    overflow: auto;
-    white-space: nowrap;
-    margin-bottom: 30px;
-    padding-bottom: 12px;
-  }
-  .reading nav p {
-    display: none;
   }
   .outcomes {
     grid-template-columns: 1fr 1fr;
@@ -290,7 +256,25 @@
   }
 }
 .choose-chapter {
-  display: none;
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 5px;
+  color: var(--accent);
+  font: 600 15px var(--body);
+}
+.choose-chapter:focus-within {
+  outline: 2px solid var(--accent);
+}
+.choose-chapter select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
 }
 .reading-progress {
   position: absolute;
@@ -302,30 +286,6 @@
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
-}
-.reading nav button {
-  position: relative;
-  padding: 4px 0;
-}
-.reading nav button[aria-current] {
-  font-weight: 600;
-  color: var(--accent);
-}
-.reading nav button::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -17px;
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  transform: translateY(-50%) scale(0);
-}
-.reading nav button[aria-current]::before {
-  transform: translateY(-50%) scale(1);
-}
-.reading nav {
-  gap: 8px;
 }
 .note-marker {
   display: flex;
@@ -378,29 +338,8 @@
   margin-bottom: 15px;
 }
 @media (max-width: 800px) {
-  .reader-bar .shell > span,
-  .reading nav {
+  .reader-bar .shell > span {
     display: none;
-  }
-  .choose-chapter {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    min-height: 40px;
-    padding: 5px;
-    color: var(--accent);
-    font: 600 15px var(--body);
-  }
-  .choose-chapter:focus-within {
-    outline: 2px solid var(--accent);
-  }
-  .choose-chapter select {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    cursor: pointer;
   }
   .outcomes.blue-paper {
     padding: 18px 14px;
@@ -422,15 +361,15 @@
 .chapters section > p + p {
   margin-top: 1em;
 }
-.chapters section > p {
-  font-size: clamp(16px, 1.33vw, 18px);
-  color: #29425c;
-  max-width: 66ch;
-  line-height: 1.76;
+.chapters section > p,
+.chapters .field-note details > p {
+  color: #1a344c;
+  font: clamp(19px, 1.66vw, 21px)/1.62 Georgia, "Iowan Old Style", "Times New Roman", serif;
+  max-width: none;
   text-wrap: pretty;
 }
 .chapters section {
-  margin-bottom: clamp(44px, 5vw, 72px);
+  margin-bottom: clamp(36px, 4vw, 52px);
 }
 .chapters .arch,
 .chapters .gallery {
@@ -452,15 +391,6 @@
 }
 .study-heading .btn svg {
   flex: none;
-}
-.reading nav {
-  max-height: calc(100svh - 132px);
-  overflow-y: auto;
-  padding-left: 18px;
-  margin-left: -18px;
-}
-.reading nav button {
-  line-height: 1.32;
 }
 .chapter-source {
   display: inline-flex;
@@ -509,14 +439,6 @@
   text-align: left;
   margin: 0 0 10px;
   font-weight: 600;
-}
-.chapters #status {
-  border-block: 1px solid var(--rule);
-  padding: 30px 0 34px;
-}
-.chapters #status h2 {
-  font-size: clamp(24px, 2.5vw, 33px);
-  margin-bottom: 16px;
 }
 .chapters #status details {
   margin-bottom: 0;

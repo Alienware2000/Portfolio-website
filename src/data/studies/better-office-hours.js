@@ -16,23 +16,21 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "An AI tutor that draws as it talks",
-      demoLink: "Try the sample lesson",
+      nav: "A lesson",
+      title: "How I synced an AI tutor’s voice and pen",
+      demoLink: "Step through the calculus lesson",
       body: [
-        "In our calculus demo, the tutor asks a student to find the function inside sin(x²). If the whiteboard already says u = x², we’ve given away the answer.",
-        "My team had two days to build Better Office Hours for a hackathon at Yale. I built the voice and whiteboard systems. The model could finish the entire diagram while the first sentence was still buffering.",
-        "I tied each drawing to the moment its sentence starts playing. Now the student gets a chance to circle x² before the tutor labels it. If they interrupt, the board stops right where they have a question.",
+        "When a tutor asks you to find the inside function in sin(x²), you need a moment to think. If the board already says u = x², the tutor has answered its own question.",
+        "We had two days to build a voice tutor for a Yale hackathon. I was responsible for what the student heard and saw. In our first version the model could finish a diagram before the browser had played the first sentence.",
       ],
     },
     {
       id: "solution",
-      nav: "Timing a lesson",
-      title: "Give the marker to the audio player",
+      nav: "The timing rule",
+      title: "Let the student pick up the marker",
       body: [
-        "I break the response into short pieces of speech and collect the visual commands that belong to each piece. Audio for an upcoming sentence can be prepared in advance. Its drawing waits in a queue.",
-        "When the browser fires the audio element’s playing event, I apply the matching commands to the SVG board. A slow connection stretches the pause before the next step. The drawing still arrives with the voice.",
-        "We won first place at the YaleAI × SpaceXAI Cursor Build Challenge. Our prototype used ElevenLabs for transcription and speech. The demo here uses a scripted lesson with captions so you can step through the timing of each mark.",
+        "By the time the model writes “Let’s set u equal to x²,” the student might still be hearing the question. I needed to know when those words reached the student.",
+        "I split the explanation into short audio clips and queued each drawing with the words it belongs to. The browser can prepare the next clip while the student listens. When the clip actually starts, the browser fires a playing event. That’s when I send its strokes to the board.",
       ],
       source: {
         label: "Read the playback queue",
@@ -41,10 +39,10 @@ export default {
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "From a spoken question to the board",
+      nav: "The voice loop",
+      title: "What happens between a question and a stroke",
       body: [
-        "Our tutor splits an immediate acknowledgment from the teaching response. Both feed the playback queue. A single place controls when the student hears a line and sees the drawing that goes with it.",
+        "A short acknowledgment can play while the tutor works out the lesson. Both it and the full answer go through one queue. Watch where the paths meet. That’s where the board can wait for the voice.",
       ],
       blueprint: {
         ownership:
@@ -193,12 +191,12 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Interruption",
-      title: "The sentence that arrives too late",
+      nav: "Interrupting",
+      title: "What if I interrupt halfway through?",
       body: [
-        "Pausing the audio is only half an interruption. The next drawing may already be waiting, and the request for another sentence may be in flight. Either one could put an answer on the board after the student asked the tutor to stop.",
-        "I give playback a turn number. An interruption advances it and cancels pending work. Before playing audio or touching the board, each callback checks whether its number is still current. A late response from the previous turn can finish harmlessly.",
-        "I keep the work already on the page. The student can mark up that exact step, then ask a new question. A snapshot of the PDF includes those annotations, so a reference like “this line” has something concrete to point to.",
+        "Stopping the speaker leaves a drawing waiting in the queue. Another clip might still be on its way. Either could interrupt the student right back.",
+        "I numbered each turn. Say I interrupt turn 7. The app moves to turn 8 and cancels pending work. If a late clip from turn 7 arrives anyway, it checks its number before it can play or draw.",
+        "The work already on the board stays there. Now I can circle x² and ask about this exact step. When I’m working on a PDF, the tutor gets a snapshot that includes my annotations.",
       ],
       source: {
         label: "Inspect the interruption checks",
@@ -207,10 +205,11 @@ export default {
     },
     {
       id: "status",
-      nav: "Prototype",
-      title: "From a two-day build to a workspace",
+      nav: "The prototype",
+      title: "Try it with the sound off",
       body: [
-        "Our prototype won the YaleAI × SpaceXAI Cursor Build Challenge. I continued working on the board, including progressive strokes, playback controls and local math typesetting. The hosted system runs for demonstrations. The example here is available anytime.",
+        "We won first place at the YaleAI × SpaceXAI Cursor Build Challenge. I kept working on progressive strokes, playback controls and math typesetting after the event.",
+        "The sample lesson uses captions and a script. Step through it and watch who marks x² first. The student gets a turn before the tutor names the function.",
       ],
     },
   ],

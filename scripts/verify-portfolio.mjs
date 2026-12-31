@@ -14,6 +14,7 @@ import {
   updated,
 } from "../src/data/profile.js";
 import { FILES } from "./agent-files.mjs";
+import { samplesPerSecond, startSeconds, targetRadiusCm, trace } from "../src/data/flight-trace.js";
 import { describeStep, messages, projectSections } from "../src/data/blueprint.js";
 
 const url = (name) => new URL("../dist/" + name, import.meta.url);
@@ -143,6 +144,13 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
     includes(index, `/work/${slug}#challenge`);
     includes(markdown, study.noteTitle);
     includes(markdown, study.scope);
+    assert.ok(study.relatedNotes.length <= 3, slug + " too many index links");
+    for (const { id, figure } of study.sections) {
+      if (!figure) continue;
+      includes(html, escape(figure.caption));
+      includes(markdown, figure.caption);
+      includes(markdown, "/work/" + slug + "#" + id);
+    }
     const sections = study.sections.map(({ id }) => id);
     assert.equal(new Set(sections).size, sections.length, slug + " duplicate chapter");
     for (const chapter of [
@@ -172,14 +180,25 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
       includes(html, escape(sentence));
     }
   }
-  for (const { id, title, nav, body, source, interactive, demoLink, table } of projectSections({
+  for (const {
+    id,
+    title,
+    nav,
+    body,
+    after = [],
+    source,
+    interactive,
+    demoLink,
+    table,
+    kicker,
+  } of projectSections({
     case: study,
     blueprint,
   })) {
     assert.ok(id && title && nav && body, slug + " missing chapter data");
     assert.match(id, /^[a-z][a-z-]*$/);
     includes(html, `id="${id}"`);
-    for (const sentence of [title, ...body]) {
+    for (const sentence of [title, ...body, ...after, ...(kicker ? [kicker] : [])]) {
       includes(markdown, sentence);
       includes(html, escape(sentence));
     }
@@ -259,8 +278,30 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
     }
   }
 }
+// The excerpt starts before the first entrance. The blue dot stays out of
+// the circle even on the second pass, the opening frame at 1:50.
+assert.equal((trace.length - 1) / samplesPerSecond, 8);
+const inside = trace.map(([x, y]) => Math.hypot(x, y) < targetRadiusCm);
+assert.deepEqual(
+  inside.flatMap((v, i) => (v && !inside[i - 1] ? [(startSeconds + i / samplesPerSecond).toFixed(1)] : [])),
+  ["106.0", "109.4"],
+);
+assert.ok(trace.every(([, , x, y]) => Math.hypot(x, y) > targetRadiusCm));
+const [x, y, u, v] = trace[Math.round((110 - startSeconds) * samplesPerSecond)];
+assert.deepEqual([Math.hypot(x, y), Math.hypot(u, v)].map(Math.round), [3, 18]);
+
 // The two cohorts are paired runs over the same set of courses.
-const flights = caseStudies.find((p) => p.slug === "drone-swarm").case.comparison.rows;
+const { rows: flights, paired } = caseStudies.find((p) => p.slug === "drone-swarm").case.comparison;
+assert.deepEqual(
+  flights.map((row) => row.slice(1)),
+  [
+    [1419, 1548],
+    [259, 0],
+    [93, 214],
+    [149, 158],
+  ],
+);
+assert.deepEqual(paired[1], [161, 0, 77, 21]);
 for (const column of [1, 2])
   assert.equal(
     flights.reduce((total, row) => total + row[column], 0),

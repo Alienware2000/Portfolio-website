@@ -156,9 +156,7 @@ export function toLlmsTxt() {
     "",
     "## Engineering notes",
     "",
-    ...data.caseStudies.map(
-      (pr) => `- [${pr.case.noteTitle}](${SITE}/work/${pr.slug}#challenge) · ${pr.title}`,
-    ),
+    ...data.articles.map((pr) => `- [${pr.case.noteTitle}](${SITE}/work/${pr.slug}#challenge) · ${pr.title}`),
     "",
     "## Case studies",
     "",
@@ -331,7 +329,7 @@ export function toStaticHtml() {
     ),
     '<h2 id="notes">Engineering notes</h2>',
     li(
-      data.caseStudies.map(
+      data.articles.map(
         (pr) => `<a href="/work/${pr.slug}#challenge">${esc(pr.case.noteTitle)}</a> · ${esc(pr.title)}`,
       ),
     ),
@@ -424,7 +422,7 @@ function renderStudy(pr, html) {
   };
   if (html)
     out.push(
-      `<header>${link(data.profile.name, "/")}${link("Email", "mailto:" + data.profile.email)}${link("Resume", data.profile.resume)}</header>`,
+      `<header id="overview">${link(data.profile.name, "/")}${link("Email", "mailto:" + data.profile.email)}${link("Resume", data.profile.resume)}</header>`,
     );
   out.push(html ? "<h1>" + esc(pr.title) + "</h1>" : "# " + pr.title, "");
   paragraph((html ? "" : "> ") + text(c?.oneLiner ?? pr.blueprint.summary));
@@ -433,6 +431,7 @@ function renderStudy(pr, html) {
   if (pr.award) paragraph(text(pr.award));
   if (pr.metric) paragraph(text(pr.metric));
   if (c) {
+    paragraph(link(c.noteTitle, html ? "#challenge" : SITE + "/work/" + pr.slug + "#challenge"));
     heading("Results", "results");
     list(c.results.map((r) => text(r.value + " " + r.label)));
     heading("Demo", "demo");
@@ -447,16 +446,28 @@ function renderStudy(pr, html) {
     if (pr.cover.note) paragraph(text(pr.cover.note));
   }
   for (const chapter of projectSections(pr)) {
+    if (chapter.group) heading(chapter.group, "further-reading");
     heading(chapter.title, chapter.id);
+    if (chapter.kicker) paragraph(text(chapter.kicker));
     for (const p of chapter.body) paragraph(text(p));
-    if (chapter.demoLink)
-      paragraph(link(chapter.demoLink, html ? "#demo" : SITE + "/work/" + pr.slug + "#demo"));
+    if (chapter.figure) {
+      paragraph(text(chapter.figure.caption));
+      if (!html) paragraph(link("View the drawing", SITE + "/work/" + pr.slug + "#" + chapter.id));
+    }
     if (chapter.comparison) {
       paragraph(text(chapter.comparison.summary));
       table(chapter.comparison);
+      const { rows, paired } = chapter.comparison;
+      if (paired)
+        table({
+          caption:
+            "Matched flights by route, pilot and map. Rows show the outcome without braking. Columns show the outcome with braking.",
+          columns: ["Without braking", ...rows.map(([outcome]) => outcome)],
+          rows: paired.map((counts, i) => [rows[i][0], ...counts]),
+        });
     }
     if (chapter.table) table(chapter.table);
-    if (chapter.interactive && !html)
+    if ((chapter.interactive || chapter.experiment) && !html)
       paragraph(link("Explore the interactive example", SITE + "/work/" + pr.slug + "#" + chapter.id));
     if (chapter.blueprint) {
       const { nodes, flow, trace, example, caption, ownership } = chapter.blueprint;
@@ -493,6 +504,9 @@ function renderStudy(pr, html) {
           (m) => link(m.title || "View", SITE + (m.video || m.img)) + " · " + text(m.caption),
         ),
       );
+    for (const p of chapter.after || []) paragraph(text(p));
+    if (chapter.demoLink)
+      paragraph(link(chapter.demoLink, html ? "#demo" : SITE + "/work/" + pr.slug + "#demo"));
     if (chapter.source) paragraph(link(chapter.source.label, chapter.source.url));
   }
   const progress = data.building.find((b) => b.slug === pr.slug);

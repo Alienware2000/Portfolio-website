@@ -493,16 +493,16 @@
   margin-top: 14px;
 }
 .chapters #architecture .arch {
-  margin: 0 0 20px;
+  margin: 22px 0 20px;
 }
-.chapters #architecture h2 {
+.chapters #architecture > h2 {
   margin-bottom: 18px;
 }
 .chapters #architecture .arch + p {
   margin-top: 0;
 }
 @media (max-width: 420px) {
-  .chapters #architecture h2 {
+  .chapters #architecture > h2 {
     margin-bottom: 14px;
   }
 }

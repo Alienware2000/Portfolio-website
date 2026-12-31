@@ -20,30 +20,28 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "When a campus looks like one user",
+      nav: "One ticket",
+      title: "From a Stripe checkout to a scan at the door",
       body: [
-        "Imagine ticket sales open at midnight. Ten students in the same college ask for verification codes. A minute later, the eleventh tries to register and gets turned away.",
-        "That was possible with my first registration limit. It counted requests by IP address. A campus full of people could look like one very persistent visitor.",
-        "I separated the limits for attendees and staff. Then I wrote a local database test that sent 375 requests through one simulated network identity. I checked both sides of the limit and what happened when requests arrived together. It tested admission to the registration flow. Email delivery was a separate question.",
+        "Someone buys a ticket, closes the checkout tab and walks up to the door with a phone. What does the person scanning their pass need to know?",
+        "As CTO of the Yale Africa Innovation Symposium, I built registration, checkout and check-in for our fifth edition. I wanted a payment to survive a closed tab and a refund to take effect even if the attendee had kept a screenshot of the pass.",
       ],
     },
     {
       id: "solution",
-      nav: "Registration",
-      title: "What buying a ticket actually creates",
+      nav: "Payment",
+      title: "Who gets to say a ticket is paid?",
       body: [
-        "As CTO I rebuilt the symposium site and its archive, moved the domain while keeping email running, and built the ticketing system for the fifth edition. The most consequential part of the site is what happens after the visitor leaves it to pay.",
-        "I keep the reviewed price on the reservation. The checkout session carries that purchase to Stripe. When the signed payment event comes back, fulfillment records the purchase and queues the receipt. A repeated event has to resolve to the same purchase.",
-        "For staff, the useful object is the attendee. I issue one signed QR pass per person. If someone adds a ticket or receives a partial refund, the desk reads the updated access behind the same pass.",
+        "I save the price the attendee reviewed on a reservation. Stripe gets that amount at checkout. My server waits for a signed payment event from Stripe, which can arrive even if the attendee never comes back to our site.",
+        "A retry can send the same confirmation twice. Both copies point to the same purchase, so the second one can’t issue another ticket. At that point the purchase is on record, even if the email hasn’t gone out.",
       ],
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "From checkout to the door",
+      nav: "The pass",
+      title: "One pass, even when access changes",
       body: [
-        "The attendee, the payment provider and the person scanning tickets can all arrive at different times. A shared ticket record lets the scanner check current access while receipt delivery catches up independently.",
+        "I issue one signed QR pass per attendee. The scanner uses it to look up current access. Someone can add a ticket or get a partial refund without hunting for a replacement code in their inbox.",
       ],
       blueprint: {
         ownership:
@@ -191,12 +189,11 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Receipt queue",
-      title: "Three at once and sixty per run",
+      nav: "Sending receipts",
+      title: "Why 300 receipts took 100 runs",
       body: [
-        "The first recovery worker tried three receipts and exited. At that rate a queue of 300 messages took at least 100 runs, even when every send succeeded.",
-        "I kept three attempts in flight at a time and let the worker claim more as each one finished, up to 60 in one invocation. I paced the starts so a batch of messages finishing preparation together wouldn’t all hit the provider at once.",
-        "A local test with simulated delivery cleared 300 receipts in five runs. That tells me how quickly the worker can drain the queue under those conditions. It says nothing about how many messages reached a real inbox.",
+        "My first recovery job tried three receipts and exited. I’d chosen three to limit how many emails we tried to send at once. By also ending the job after three, I’d put a limit on how much work it could finish.",
+        "I kept three sends in progress and let the worker pick up another as one finished, up to 60 attempts per run. I also spaced out the starts.",
       ],
       kicker: "November 7, 2026",
       table: {
@@ -207,14 +204,27 @@ export default {
           ["Revised", "Up to 60", "5 in the test"],
         ],
       },
+      after: [
+        "The local test measured how quickly the worker emptied a queue with simulated delivery. It couldn’t tell me how many emails would reach a real inbox.",
+      ],
+    },
+    {
+      id: "campus",
+      optional: true,
+      nav: "Registration test",
+      title: "What if a campus shares one network address?",
+      body: [
+        "Before anyone can pay, they request a verification code. My first limit counted by network address. Ten people in the same college could use up the allowance and the eleventh would get turned away.",
+        "I separated the limits for attendees and staff. I then tested 375 requests through one simulated network identity against a local database, including simultaneous requests and checks on either side of the limit. This tested admission to registration. It didn’t send 375 emails.",
+      ],
     },
     {
       id: "status",
-      nav: "Live operations",
-      title: "After the midnight launch",
+      nav: "Launch",
+      title: "When the price changed",
       body: [
-        "Sales opened on November 15. I’ve since worked on recovery for stalled checkouts and passes, and on the transition from early-bird to regular pricing. Existing reservations keep the amount the attendee reviewed. New reservations use the price in effect when they start.",
-        "The site is live. I’m continuing to maintain registration and the staff tools through check-in.",
+        "Sales opened at midnight on November 15. The change from early-bird to regular pricing gave the saved reservation a second job. It keeps the amount someone already reviewed while new buyers see the current price.",
+        "The site is live. I’m maintaining checkout recovery and staff tools through check-in.",
       ],
     },
   ],

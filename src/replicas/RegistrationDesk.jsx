@@ -295,7 +295,7 @@ function Sidebar({ page, onNav, compact, aidCount }) {
       >
         <Icon size={compact ? 14 : 17} strokeWidth={1.75} className="flex-none" />
         <span className="truncate">{label}</span>
-        {ct && (
+        {!compact && ct && (
           <span className="ml-auto inline-grid h-[16px] min-w-[16px] place-items-center rounded-[10px] px-[5px] text-[10.5px] font-semibold" style={on ? { background: "#fff", color: C.navy } : { background: "rgba(255,255,255,.16)", color: "#fff" }}>
             {ct}
           </span>
@@ -333,8 +333,8 @@ function DelegatesPage({ rows, s, compact, onOpen }) {
   const counts = [["All", "4,618"], ["Registered", fmt(2187 + (s.paid ? 3 : 0))], ["Submitted, fee not settled", fmt(800 - (s.paid ? 3 : 0))], ["Not submitted", "1,631"], ["Missing documents", "214"], ["Under 18", "1,092"], ["Outside 16-25", "23"]];
   return (
     <>
-      <PageHead title="Delegates" sub="4,618 shown · latest activity first" right={!compact && <Btn sec small>Export CSV</Btn>} />
-      <Views items={compact ? counts.slice(0, 4) : counts} current="All" />
+      <PageHead title="Delegates" sub={compact ? "Sample delegates · latest activity first" : "4,618 shown · latest activity first"} right={!compact && <Btn sec small>Export CSV</Btn>} />
+      <Views items={compact ? counts.slice(0, 4).map(([label]) => [label]) : counts} current="All" />
       <SearchBox placeholder="Search name, email, school, country or reference…" hint={compact ? null : "↑↓ move · space select · enter open"} />
       <Card>
         <table className="w-full table-fixed border-collapse text-[12px]" style={{ color: C.ink700 }}>

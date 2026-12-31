@@ -63,8 +63,32 @@
 .index-links {
   color: var(--accent);
 }
-.index-rows [open] svg:not(.index-links svg) {
+.index-rows [open] > summary svg {
   transform: rotate(45deg);
+}
+.article-index {
+  display: grid;
+  gap: 4px;
+  color: var(--accent);
+  font: 500 15px/1.5 var(--body);
+}
+.article-index a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 34px;
+}
+.article-index a:first-child {
+  font-size: 17px;
+  font-weight: 650;
+}
+.article-index svg {
+  flex: none;
+}
+.article-index a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .index-entry {
   max-width: 78ch;

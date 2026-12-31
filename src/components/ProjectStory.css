@@ -1,0 +1,207 @@
+/* Keep the main story continuous. A field note can hold the full experiment. */
+.chapters .story-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font: 600 15px/1.4 var(--body);
+  text-align: left;
+  padding: 5px 0 18px;
+}
+.story-start svg {
+  flex: none;
+}
+.field-note .story-start {
+  padding: 16px 0 0;
+}
+.story-start:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chapters section#challenge > h2 {
+  font-size: clamp(36px, 4.2vw, 54px);
+  line-height: 1.06;
+  margin-bottom: 20px;
+}
+.chapters section > h2[tabindex="-1"]:focus {
+  outline: none;
+}
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(24px, 3vw, 34px);
+  color: var(--muted);
+  font: 15px/1.45 var(--body);
+}
+.byline img {
+  flex: none;
+  border-radius: 50%;
+}
+.byline span:first-child {
+  color: var(--ink);
+  font-weight: 650;
+}
+.byline .article-brief {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  text-align: left;
+  color: var(--accent);
+  font-weight: 500;
+}
+.article-brief svg {
+  flex: none;
+}
+.chapters h2.more-stories {
+  font-size: clamp(24px, 2.1vw, 30px);
+  margin-bottom: 20px;
+}
+.chapters section > :is(.gallery, figure, .arch, table, .matched) + p,
+.chapters .field-note details > :is(.gallery, figure, .arch, table, .matched, p) + p {
+  margin-top: 1.2em;
+}
+.chapters .field-note {
+  border-block: 1px solid var(--rule);
+  margin: 0 0 40px;
+  color: var(--ink);
+}
+.chapters .field-note:has(+ .field-note) {
+  margin-bottom: -1px;
+}
+.chapters section:has(+ .field-note):not(.field-note) {
+  margin-bottom: 24px;
+}
+.chapters .field-note details[open] {
+  padding: 0 0 24px;
+}
+.chapters .field-note summary {
+  margin: 0;
+  padding: 16px 0;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+}
+.field-note summary::-webkit-details-marker {
+  display: none;
+}
+.chapters .field-note h2 {
+  font: 600 clamp(17px, 1.4vw, 20px) / 1.4 var(--body);
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.chapters .field-note details[open] > summary h2 {
+  color: var(--ink);
+  font-size: clamp(25px, 2.6vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.field-note summary svg {
+  flex: none;
+}
+.field-note [open] summary svg {
+  transform: rotate(180deg);
+}
+.chapters .field-note .note-marker {
+  font-size: 12px;
+}
+.article-brief:hover,
+.field-note summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gallery img,
+.gallery video {
+  height: auto;
+}
+.gallery figure > :is(img, video) {
+  max-height: min(74svh, 610px);
+  object-fit: contain;
+}
+.deadline {
+  padding: clamp(14px, 2.3vw, 26px);
+  border: 1px solid var(--edge);
+  margin-top: 24px;
+  font: 600 16px/1.4 var(--body);
+}
+.deadline-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+}
+.deadline-head > span {
+  flex: 1 1 16em;
+  max-width: 34ch;
+}
+.deadline-head [role="group"] {
+  display: flex;
+  border: 1px solid #7aa2cc;
+}
+.deadline-head button {
+  padding: 9px 13px;
+  color: #144786;
+  background: #f6fcff;
+  font-size: 15px;
+  min-height: 42px;
+}
+.chapters .deadline-head button[aria-pressed="true"] {
+  background: #154d90;
+  color: #fff;
+}
+.deadline-rate {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 4.4em;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  margin: 12px 0;
+}
+.deadline-rate > div {
+  background: #cfe2ef;
+}
+.deadline-rate i {
+  height: 14px;
+  background: var(--accent);
+  display: block;
+}
+.deadline-rate + .deadline-rate i {
+  background: #007965;
+}
+.deadline-rate strong {
+  font: 600 16px var(--mono);
+  text-align: right;
+}
+.deadline-gap {
+  border-top: 1px solid #b4ccdf;
+  padding-top: 14px;
+  margin-top: 22px;
+  font-weight: 400;
+}
+.deadline-gap b {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deadline-rate i {
+    transition: width 0.35s ease-out;
+  }
+}
+@media (max-width: 600px) {
+  .deadline {
+    font-size: 15px;
+  }
+  .deadline-head > span {
+    flex-basis: 100%;
+  }
+  .deadline-rate {
+    grid-template-columns: 6em minmax(0, 1fr) 3.55em;
+  }
+  .deadline-rate strong {
+    font-size: 14px;
+  }
+}

@@ -14,12 +14,15 @@ import ticketdodge from "./studies/ticketdodge.js";
 // The gallery and notebook link back to figures and passages in those chapters.
 function study(article) {
   const chapter = (id) => article.sections.find((s) => s.id === id);
+  const notes = article.sections.filter((s) => s.optional);
+  const recommended = notes.filter((s) => s.recommended);
   return {
     ...article,
+    relatedNotes: (recommended.length ? recommended : notes).slice(0, 3),
     noteTitle: chapter("challenge").title,
-    hardPart: chapter("challenge").body.join("\n"),
+    opening: chapter("challenge").body[0],
     arch: chapter("architecture").blueprint,
-    media: chapter("footage")?.media,
+    media: article.sections.flatMap((s) => s.media ?? []),
     comparison: chapter("comparison")?.comparison,
   };
 }

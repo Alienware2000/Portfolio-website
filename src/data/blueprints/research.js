@@ -92,7 +92,7 @@ export default {
     ownership:
       "I wrote the import and search pipeline, connected the article analyses to Claude and built the sampling and agreement views.",
     caption:
-      "A high agreement score on one sample doesn’t settle a subjective label. Comparing people with each other helps separate an ambiguous definition from a model error.",
+      "If two people disagree on the same article, the definition of a label may need work. I compare human readings with each other as well as with the model.",
     trace: "Audit a tone label",
     example:
       "An article comes in as part of a larger export. Does the model assign the same tone as a person reading the full story?",
@@ -177,7 +177,7 @@ export default {
     ownership:
       "I wrote the Java and Spring Boot calculation API, implemented the fund risk comparison and rewrote the React dashboard.",
     caption:
-      "The projection is a scenario under the model’s assumptions. The risk comparison is a separate check. Changing a preference should never change a calculated return.",
+      "Changing the risk preference can change how well a fund matches. The projection for that same fund stays put because it depends on a different set of inputs.",
     trace: "Compare two funds",
     example:
       "Hold an initial amount and time horizon fixed. Change the selected fund and follow the two calculations back to the dashboard.",
@@ -246,7 +246,7 @@ export default {
     ownership:
       "I prototyped the globe, the site selection gestures and the image comparisons. The research and imagery were the source material for the designs.",
     caption:
-      "One prototype detail I like is that the globe itself participates in hit testing. It blocks clicks on pins on the far side of the Earth. These were design studies for the lab.",
+      "A pin on the far side of the globe can sit right under your finger in a flat image. I include the Earth in the hit test so it can block that pin.",
     trace: "Pick a field site",
     example:
       "A reader drags the Earth around and taps a field site. How does the prototype tell a tap from the end of a spin?",
@@ -318,7 +318,7 @@ export default {
     ownership:
       "I built the audio preparation, provider adapters, waveform labeling tool and scoring code. The speech models came from the four services.",
     caption:
-      "A speaker who talks for most of a clip can dominate a time-weighted score. I also report results by speaker so a short interjection doesn’t disappear into the average.",
+      "Imagine a minute of speech with a one-second interruption. A service can credit all 60 seconds to one person and score 59 out of 60 on speaker time. I report each speaker separately.",
     trace: "Score an interruption",
     example:
       "One person cuts in for just a moment. A service gets every word but assigns the interruption to the first speaker.",

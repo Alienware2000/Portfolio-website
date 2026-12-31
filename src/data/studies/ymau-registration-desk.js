@@ -2,8 +2,7 @@
 export const ymauScale = { signups: "7,000+", delegations: "190+" };
 
 export default {
-  oneLiner:
-    `I built Yale Model African Union’s registration portal, Stripe checkout and financial aid review desk. YMAU VI reached ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations.`,
+  oneLiner: `I built Yale Model African Union’s registration portal, Stripe checkout and financial aid review desk. YMAU VI reached ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations.`,
   scope: "Lead Developer · Yale Model African Union · Aug 2026 to present",
   results: [
     {
@@ -23,32 +22,21 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "Engineering note",
-      title: "What broke on the way to 7,000 sign-ups",
-      demoLink: "Explore the desk with sample data",
+      nav: "Two views",
+      title: "Behind 7,000 delegate sign-ups",
+      demoLink: "Try the staff desk with sample data",
       body: [
-        "On October 24, with the financial aid deadline approaching, applicants could no longer upload documents through the registration portal I built for Yale Model African Union.",
-        "Our monthly allowance covered 5.5 GB of outgoing data. We’d already sent 13.7 GB. I raised the limit and uploads resumed within minutes. Then I went looking for what we were sending.",
-        "The biggest clues were in the database logs. Opening a page on the staff desk could download about 5 MB of records even when nothing had changed. And across roughly 317,000 connections, the database driver kept fetching type information our app never used.",
+        "A student saves half a financial aid application. Should it count toward the 7,000 sign-ups on the Yale Model African Union dashboard? Yes. Should a reviewer start scoring it? No.",
+        "I built both sides of registration. Students could come back to a draft, and the people running the conference could see how many had started. I had to keep the desk up to date without putting unfinished essays in front of reviewers.",
       ],
-    },
-    {
-      id: "solution",
-      nav: "Cutting the reads",
-      title: "What changed since the last page?",
-      body: [
-        "I disabled the unused type lookup. For the staff desk, I replaced repeated full reads with a one-row check. If the record counts, edit times, audit log and write counters are unchanged, the server can reuse its last snapshot for up to five minutes.",
-        "I also stopped the applicant dashboard refreshing every 30 seconds for everyone. It now checks for changes while someone is waiting for a place, holding an offer or checking out.",
-        "On the development database, moving between three unchanged pages triggered no full reload. When I edited an aid record from another connection, the desk showed it in about two seconds. After deployment I checked the production logs and confirmed the repeated type queries had stopped.",
-      ],
-      kicker: "October 26, 2026",
     },
     {
       id: "architecture",
-      nav: "Architecture",
-      title: "An application has two audiences",
+      nav: "One application",
+      title: "Where a draft goes when you hit Save",
       body: [
-        "A delegate can save a seven-step application and come back later. The Secretariat needs a reliable view across applications, payments and aid reviews. The portal and staff desk share registration records, with different access rules for each role.",
+        "I built a seven-step portal for delegates and a desk for the Secretariat. Both use the same records. A delegate can return to the form, submit it and pay through Stripe or receive a waiver. Staff can follow the registration as it changes.",
+        "That shared view had a cost. A delegate could leave the form untouched all afternoon and our app would still be asking for updates.",
       ],
       blueprint: {
         ownership:
@@ -183,23 +171,46 @@ export default {
       },
     },
     {
-      id: "decisions",
-      nav: "Blind review",
-      title: "A saved draft is a promise to the applicant",
+      id: "solution",
+      nav: "An outage",
+      title: "Why uploads stopped working",
+      kicker: "October 24–26, 2026",
       body: [
-        "A student has to be able to save half a financial aid application without a reviewer judging it. I changed the queue so the application enters review only after submission.",
-        "For staff, the problem was distributing the work without biasing scores. Reviewers save their own score before they can see anyone else’s. In November I added bulk assignment and reviewer filters. In December I added bulk unassignment so the Secretariat could move a batch if someone’s workload changed.",
-        "The audit log keeps a record of staff actions. It’s especially useful when a decision, a refund and a visa letter all belong to the same application.",
+        "With the aid deadline approaching, students suddenly couldn’t upload their documents. We had sent 13.7 GB of data against a monthly allowance of 5.5 GB. I raised the limit and uploads resumed within minutes.",
+        "The odd part was the direction. Students were trying to send files in. What had we been sending out?",
+        "Every time a staff member changed pages, the desk could fetch about 5 MB of records, even if nobody had edited anything. I replaced that read with a one-row check. If nothing has changed, the server can reuse its copy for up to five minutes.",
+      ],
+      after: [
+        "That raised a more important question. If one reviewer edits an application, will the next person see it? On the development database I changed an aid record from a second connection. The desk showed the edit in about two seconds.",
+      ],
+    },
+    {
+      id: "refresh",
+      nav: "Checking for edits",
+      optional: true,
+      title: "How the desk detects an edit without counting on row totals",
+      body: [
+        "Changing a score leaves the number of applications exactly the same. My check combines record counts with edit times, the audit log and database write counters. On the development database I moved through three unchanged pages without triggering a full reload.",
+        "I also disabled a database driver lookup for type information we didn’t use. The production logs confirmed those repeated queries stopped. On the applicant side, I limited automatic refreshes to people waiting for a place, holding an offer or checking out.",
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Aid review",
+      title: "The line between saving and submitting",
+      body: [
+        "I changed the review queue so a draft stays out until the student submits it. A reviewer has to save their own score before seeing anyone else’s. Those are two separate moments when a piece of information becomes visible.",
+        "In November I added reviewer filters and bulk assignment. In December I added the reverse operation. If someone’s workload changed, staff could take back a batch and give it to another reviewer.",
       ],
       kicker: "November–December 2026",
     },
     {
       id: "status",
-      nav: "Current work",
-      title: "YMAU VI in December",
+      nav: "What counts",
+      title: "What the sign-up count means",
       body: [
-        `By December 22, 2026, the desk tracked ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations. Sign-ups include drafts. A delegate completes registration when they submit the form and pay the fee or receive a waiver.`,
-        "I’m continuing to improve how the team reviews financial aid applications and assigns reviewers.",
+        `By December 22, 2026, the desk tracked ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations. That includes drafts. A delegate completes registration when they submit the form and pay the fee or receive a waiver.`,
+        "The platform is in use. I’m still working with the Secretariat on how they divide up the review queue.",
       ],
     },
   ],

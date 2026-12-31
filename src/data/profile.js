@@ -104,8 +104,8 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Trained a navigation policy in JAX using PPO and four distance sensors. On 10,000 unseen simulated courses, it reached the goal 94.9% of the time with a known position and 82.8% with drift. A grid planner reached 87.2% and 73.4% under the same conditions.",
-      "Built a lidar brake that cut crashes from 276 to 14 per 1,920 simulated flights. Arrivals rose from 74.4% to 81.0%, with more timeouts.",
+      "Trained a navigation policy in JAX using PPO and four range sensors. On 10,000 unseen simulated courses with a known position and a 40-second deadline, it reached 94.9% of goals versus 87.2% for my grid planner. At 80 seconds the lead narrowed from 7.7 to 3.8 percentage points.",
+      "Built a lidar brake and corrected how the simulator modeled position drift. In the rerun, crashes fell from 259 to zero per 1,920 indoor flights with braking. Arrivals rose from 73.9% to 80.6%, with more timeouts.",
       "Made the drone simulator 1,600x faster (from 50x to 80,000x real time) by rewriting its flight loop as one compiled JAX program that runs thousands of worlds at once.",
       "Caught the first learning result gaming its test, redesigned the task from measurements, and ran an audit that traced about 880 reported numbers to their result files.",
     ],
@@ -387,13 +387,13 @@ export const projects = [
     stage: "Simulation",
     slug: "drone-swarm",
     year: 2026,
-    cover: { video: "/videos/drone/what-it-knows.mp4", img: "/videos/drone/what-it-knows.jpg", alt: "A simulated drone with four narrow sensor beams crossing an obstacle field, beside its own fading memory of what it has seen", host: "sim lab · four beams and a fading memory (simulation)", note: "What the drone works with: four narrow beams, a memory of recent hits and empty squares that fades, and a position estimate (red dashes) that drifts away from where it really is." },
+    cover: { video: "/videos/drone/what-it-knows.mp4", img: "/videos/drone/what-it-knows.jpg", alt: "A simulated drone with four narrow sensor beams crossing an obstacle field, beside its own fading memory of what it has seen", host: "sim lab · four beams and a fading memory (simulation)", note: "An early simulation with a small drone. On the left you can see every obstacle. On the right you see what the drone knows from four distance sensors. The red dashes show where it thinks it is." },
     case: cases["drone-swarm"],
     featured: 5,
     category: "robotics",
     metric: "O'Hern Lab · Yale",
     description:
-      "I build simulated navigation tests for Crazyflie drones at Yale’s O’Hern Lab. On 10,000 unseen courses, my four-sensor policy reached the goal 94.9% of the time with a known position and 82.8% with position drift. In a separate lidar experiment, a brake cut crashes from 276 to 14 per 1,920 simulated flights.",
+      "At Yale’s O’Hern Lab, I built swarm simulations and trained a pilot with four range sensors. It reached 94.9% of goals on 10,000 unseen courses with a known position and 40 seconds. My grid planner reached 87.2% under the same conditions.",
     tags: ["Python", "JAX", "MuJoCo", "Reinforcement learning", "Crazyflie"],
   },
   {
@@ -698,7 +698,7 @@ export const SECTIONS = [
 export const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 
 // Use the same article title in the robot, the index and the project itself.
-export const notebook = ["mars-rover-autonomy", "better-office-hours", "ymau-registration-desk"].map((slug) => {
+export const notebook = ["drone-swarm", "better-office-hours", "ymau-registration-desk"].map((slug) => {
   const project = projectBySlug.get(slug);
   return { slug, project: project.title, title: project.case.noteTitle };
 });
@@ -708,3 +708,10 @@ export const guides = projects.filter((p) => !p.case);
 export const caseStudies = projects
   .filter((p) => p.case)
   .sort((a, b) => (a.featured ?? 99) - (b.featured ?? 99));
+
+// An article is another way into its project. Keep the robot's reading order
+// without changing the gallery or creating a second feed of individual notes.
+export const articles = [
+  ...notebook.map(({ slug }) => projectBySlug.get(slug)),
+  ...caseStudies.filter((p) => !notebook.some((n) => n.slug === p.slug)),
+];

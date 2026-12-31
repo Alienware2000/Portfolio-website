@@ -1,14 +1,17 @@
+// The desk counts all delegate sign-ups, including drafts. Delegations are a separate total.
+export const ymauScale = { signups: "7,000+", delegations: "190+" };
+
 export default {
   oneLiner:
-    "I built registration, payments and financial aid review for Yale Model African Union. More than 6,000 delegates across 171 delegations signed up for YMAU VI.",
+    `I built Yale Model African Union’s registration portal, Stripe checkout and financial aid review desk. YMAU VI reached ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations.`,
   scope: "Lead Developer · Yale Model African Union · Aug 2026 to present",
   results: [
     {
-      value: "6,000+",
-      label: "delegates signed up for YMAU VI",
+      value: ymauScale.signups,
+      label: "delegate sign-ups for YMAU VI",
     },
     {
-      value: "171",
+      value: ymauScale.delegations,
       label: "delegations",
     },
     {
@@ -21,10 +24,10 @@ export default {
     {
       id: "challenge",
       nav: "Engineering note",
-      title: "What broke during 6,000 sign-ups",
+      title: "What broke on the way to 7,000 sign-ups",
       demoLink: "Explore the desk with sample data",
       body: [
-        "I built the registration system for Yale Model African Union. More than 6,000 delegates from 171 delegations signed up. On October 24, with the financial aid deadline approaching, applicants could no longer upload documents.",
+        "On October 24, with the financial aid deadline approaching, applicants could no longer upload documents through the registration portal I built for Yale Model African Union.",
         "Our monthly allowance covered 5.5 GB of outgoing data. We’d already sent 13.7 GB. I raised the limit and uploads resumed within minutes. Then I went looking for what we were sending.",
         "The biggest clues were in the database logs. Opening a page on the staff desk could download about 5 MB of records even when nothing had changed. And across roughly 317,000 connections, the database driver kept fetching type information our app never used.",
       ],
@@ -193,9 +196,10 @@ export default {
     {
       id: "status",
       nav: "Current work",
-      title: "Maintaining YMAU VI",
+      title: "YMAU VI in December",
       body: [
-        "The desk is in use. I’m continuing to work on aid review and staff workflows. The registration count measures sign-ups. Attendance, payments and submitted aid applications are separate records.",
+        `By December 22, 2026, the desk tracked ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations. Sign-ups include drafts. A delegate completes registration when they submit the form and pay the fee or receive a waiver.`,
+        "I’m continuing to improve how the team reviews financial aid applications and assigns reviewers.",
       ],
     },
   ],

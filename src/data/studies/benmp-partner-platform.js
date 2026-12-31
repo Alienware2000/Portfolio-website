@@ -1,10 +1,10 @@
 export default {
   oneLiner:
-    "I co-built a platform that helps admins at 110+ hubs manage records for over 17,000 partners across 30+ countries.",
+    "I co-built a platform that helps admins at 110+ hubs manage records for over 18,000 partners across 30+ countries.",
   scope: "Software Engineer · Part-time volunteer on the tech team · Jul 2026 to present",
   results: [
     {
-      value: "17,000+",
+      value: "18,000+",
       label: "partner records on the shared platform",
     },
     {
@@ -210,7 +210,7 @@ export default {
       nav: "Current work",
       title: "A system the offices keep using",
       body: [
-        "The live platform holds more than 17,000 partner records. I’m still working with the team on reconciliation and reporting as hubs update their records. The size of the old archive and the current registration count describe different populations.",
+        "The live platform holds more than 18,000 partner records. I’m still working with the team on reconciliation and reporting as hubs update their records. The size of the old archive and the current registration count describe different populations.",
       ],
     },
   ],

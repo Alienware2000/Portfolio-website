@@ -1,6 +1,7 @@
 // Single source of truth for everything on the site.
 import { blueprints } from "./blueprints/index.js";
 import { cases } from "./cases.js";
+import { ymauScale } from "./studies/ymau-registration-desk.js";
 import updates from "./updates.json" with { type: "json" };
 import { currentProgress } from "./progress.js";
 // Work experience mirrors the resume; keep the two in sync when either changes.
@@ -27,8 +28,8 @@ export const profile = {
 };
 
 export const stats = [
-  { value: "17,000+", label: "partners in 30+ countries on a platform I co-built" },
-  { value: "6,000+", label: "delegates on a conference registration platform I built" },
+  { value: "18,000+", label: "partners in 30+ countries on a platform I co-built" },
+  { value: "7,000+", label: "delegate sign-ups on the YMAU VI platform I built" },
   { value: "2", label: "startup software engineering internships" },
   { value: "4", label: "hackathon awards in 2026" },
 ];
@@ -112,7 +113,7 @@ export const experience = [
   },
   {
     org: "BENMP",
-    highlight: "I co-built BENMP’s platform for 17,000+ partner records across 30+ countries.",
+    highlight: "I co-built BENMP’s platform for 18,000+ partner records across 30+ countries.",
     focus: "Full-stack",
     projectSlug: "benmp-partner-platform",
     role: "Software Engineer, Tech Team (AI and Full-Stack)",
@@ -121,7 +122,7 @@ export const experience = [
     end: "Present",
     active: true,
     bullets: [
-      "Co-built and launched the organization's partner management platform, now holding 17,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
+      "Co-built and launched the organization's partner management platform, now holding 18,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
       "Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.",
       "Built a read-only AI assistant for the partner database. Application code computes the figures and the model explains them.",
       "Archived 26,000+ legacy records and reconciled the new partner list against that archive as the team expanded to 30+ countries.",
@@ -171,13 +172,13 @@ export const leadership = [
     role: "Lead Developer · Committee Chair",
     dates: "Nov 2025 → Now",
     active: true,
-    text: "I built the registration system for 6,000+ delegates from 171 delegations. I also chaired a committee of 30 delegates at the Accra conference.",
+    text: `I built the registration portal that handled ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations for YMAU VI. I also chaired a committee of 30 delegates at the Accra conference.`,
   },
   {
     org: "Yale Africa Innovation Symposium",
     role: "Chief Technology Officer",
     projectSlug: "yais-platform",
-    dates: "Sep 2026 → Now",
+    dates: "Aug 2026 → Now",
     active: true,
     text: "I lead technology for YAIS V. I launched the site and built ticketing, from registration through check-in. At YAIS IV, I co-led an AI founder simulation that won Best Innovation Lab.",
   },
@@ -191,8 +192,8 @@ export const leadership = [
   {
     org: "Yale Computer Society",
     role: "Software Developer · Catalyst Mentor",
-    dates: "Sep 2025 → Now",
-    text: "I contribute to Yale Meals and mentored five students from their first React project through deployment.",
+    dates: "Sep 2025 → May 2026",
+    text: "I contributed to Yale Meals and mentored five students from their first React project through deployment.",
   },
 ];
 
@@ -311,9 +312,9 @@ export const projects = [
     case: cases["benmp-partner-platform"],
     featured: 6,
     category: "product",
-    metric: "17,000+ partners · 110+ hubs",
+    metric: "18,000+ partners · 110+ hubs",
     description:
-      "I co-built a platform for an international organization with more than 17,000 partner records. Regional admins upload spreadsheets and fix errors before the office reconciles payments.",
+      "I co-built a platform for an international organization with more than 18,000 partner records. Regional admins upload spreadsheets and fix errors before the office reconciles payments.",
     highlights: [
       "The Excel and CSV importer reads phone numbers in the context of the country that submitted the file.",
       "The office can reconcile bank and mobile money statements. A read-only assistant explains the totals calculated by the application.",
@@ -373,10 +374,10 @@ export const projects = [
     cover: { replica: "RegistrationDesk", note: "The real desk holds delegates' personal data, so this copy of it runs on sample data.", img: "/work/ymau.jpg", alt: "Yale Model African Union VI homepage", host: "secretariat desk · yalemodelau.org" },
     case: cases["ymau-registration-desk"],
     featured: 2,
-    metric: "6,000+ delegates",
+    metric: `${ymauScale.signups} delegate sign-ups`,
     category: "product",
     description:
-      "Conference site, Stripe registration, and a blind-review desk for delegate applications and financial aid. 6,000+ delegates and 171 delegations signed up for YMAU VI so far.",
+      `The portal I built for Yale Model African Union handled ${ymauScale.signups} delegate sign-ups and ${ymauScale.delegations} delegations. I integrated Stripe checkout and built the financial aid review desk.`,
     tags: ["Next.js", "Stripe", "PostgreSQL"],
     live: "https://www.yalemodelau.org",
     preview: true,

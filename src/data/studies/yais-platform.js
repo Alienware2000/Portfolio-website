@@ -1,7 +1,7 @@
 export default {
   oneLiner:
     "I built ticketing for the Yale Africa Innovation Symposium, from verified registration and Stripe payments to QR passes that staff can scan on a phone.",
-  scope: "Chief Technology Officer · Yale Africa Innovation Symposium · Sep 2026 to present",
+  scope: "Chief Technology Officer · Yale Africa Innovation Symposium · Aug 2026 to present",
   results: [
     {
       value: "375",

@@ -2,6 +2,9 @@ import { built, defineBlueprint, part, step } from "./define.js";
 
 export default {
   "game-agents": defineBlueprint({
+    question: "Should an agent have to plan how to pick up a key?",
+    intro:
+      "Put the agent one square from a key and two squares from a locked door. The shortest path to the door is useless until the agent has the key. Once it’s standing on the key, there’s very little left to decide.",
     source: {
       url: "https://github.com/Alienware2000/game-agents/blob/09942a2edcbf49f40d29455ab983bd9750ec862b/agent/policies/keydoor_policy.py#L6-L76",
       label: "Read the action rules",
@@ -11,10 +14,10 @@ export default {
     ownership:
       "I built the worlds, the planner and the rules that check proposed moves. I also exposed a separate GridWorld through an MCP server so a client can inspect and change the game state.",
     caption:
-      "Moving toward the key takes a decision. Picking it up once you’re standing on it follows a rule. This is the KeyDoor world. The separate MCP demo uses GridWorld.",
+      "I split a turn into decisions and rules. The planner can suggest a move. The rules check the inventory and steer it toward a useful target. On the next turn, picking up the key happens before the planner even gets a call.",
     trace: "Find the key first",
     example:
-      "The agent is one square from a key. Its goal is to open a door. Which part decides what to do next?",
+      "Follow two turns in KeyDoor. On the first, the agent needs to move. On the second, look for the rule that can act right away.",
     grid: ["world state plan", ". move check"],
     narrow: ["world state", "check plan", "move ."],
     nodes: [
@@ -79,6 +82,9 @@ export default {
     ],
   }),
   exosense: defineBlueprint({
+    question: "How do you tell an elbow bend from a raised arm?",
+    intro:
+      "Bend your elbow to a right angle. Now lift your whole arm without straightening it. A sensor on your upper arm and one on your forearm both turn. Their readings change, but your elbow is still bent 90 degrees.",
     source: {
       url: "https://github.com/Alienware2000/FaboIMUrig/blob/7d01792c96d8231b769f5bb742993166ef320a1a/Joint.cpp#L31-L54",
       label: "Compare the angle calculations",
@@ -88,10 +94,10 @@ export default {
     ownership:
       "I worked on the C++ firmware for a Feather nRF52840, including multi-sensor readings, heading alignment and two ways to estimate angles between sensors.",
     caption:
-      "Hold your elbow at a right angle and raise your whole arm. Both sensors turn, but the angle between the segments should stay the same. That’s why I align their frames before comparing them.",
+      "Think of an arrow along each arm segment. Turning both arrows together preserves the angle between them. The calibration step matters because a sensor mounted sideways would point its arrow in the wrong direction even before you moved.",
     trace: "Compare two orientations",
     example:
-      "Imagine two sensors mounted on neighboring arm segments. How can their readings describe a bend?",
+      "Follow the two readings through calibration and the calculation that compares the directions of the arm segments.",
     grid: ["upper align angle", "lower . output"],
     narrow: ["upper lower", "angle align", "output ."],
     nodes: [
@@ -151,6 +157,9 @@ export default {
     ],
   }),
   "academic-matcher": defineBlueprint({
+    question: "Can a search find an idea without matching the words?",
+    intro:
+      "A student types “robots learning from people.” A professor might describe that work as “imitation learning.” There’s only one word in common. How do you put that profile on the student’s shortlist?",
     source: {
       url: "https://github.com/Alienware2000/Academic-Matcher/blob/2c24b7493b32fd45fed8af0dc54dff48ae6207c8/scripts/search_faiss_cli.py#L151-L182",
       label: "Read the vector search",
@@ -160,10 +169,10 @@ export default {
     ownership:
       "I collected the faculty profiles, built a FAISS index, wrote the search CLI and added excerpts that let a student check the match.",
     caption:
-      "A close match says something about the professor’s published interests. The profile doesn’t tell me whether the lab has room for a student.",
+      "An embedding represents a phrase as a list of numbers. I scale the lists to equal length so I can compare the directions they point in. Similar directions are a reason to read the excerpt. They say nothing about whether a lab is taking students.",
     trace: "Find a lab",
     example:
-      "A student types “robots learning from people.” How does a nearby vector in an index become a faculty profile they can read?",
+      "Watch the query become a point in the search index, then follow a match back to the faculty member’s own words.",
     grid: ["profiles index query", ". mapping results"],
     narrow: ["profiles query", "mapping index", "results ."],
     nodes: [
@@ -227,6 +236,9 @@ export default {
     ],
   }),
   "journal-ai": defineBlueprint({
+    question: "If the rewrite fails, do you lose your entry?",
+    intro:
+      "Imagine spending twenty minutes writing and pressing Save just as the writing service goes down. I’d rather be able to reread the rough paragraph tomorrow than lose it while waiting for a nicer version.",
     source: {
       url: "https://github.com/Alienware2000/Journal.ai/blob/753bffcff91136d746b577cea46f53f7c8f83af0/src/app/api/entries/route.ts#L7-L35",
       label: "See how a failed rewrite is handled",
@@ -236,10 +248,10 @@ export default {
     ownership:
       "I built the entry form, rewrite and fallback paths, and storage through Prisma and Supabase Postgres.",
     caption:
-      "I kept the original in its own field. Even a successful rewrite can change the meaning of an entry, and the writer should be able to compare the two.",
+      "The boundary of the fallback matters. I catch the error from the writing service and substitute a simple draft. The database still has to accept the entry before the app can say it’s saved.",
     trace: "Save a rough entry",
     example:
-      "Someone finishes writing and presses Save just as the rewrite service stops responding. Does the entry survive?",
+      "Follow one entry through a failed rewrite and a successful database write. See where the writer’s original survives.",
     grid: ["form route model", ". store draft"],
     narrow: ["form route", "draft model", "store ."],
     nodes: [
@@ -304,15 +316,18 @@ export default {
     ],
   }),
   "imitation-learning": defineBlueprint({
+    question: "What if the learner takes a slightly wider turn?",
+    intro:
+      "Imagine learning a course by watching someone drive straight down the middle. On your first try, you finish a bend near the edge. You’ve seen plenty of examples of staying in the middle. Have you seen anyone steer back?",
     summary:
       "Learning by trial and error can take a lot of attempts. Could a simulated agent learn what to do by watching a demonstration?",
     ownership:
       "I studied imitation learning in high school from 2021 to 2022. The example here illustrates the question I explored in simulation.",
     caption:
-      "A slightly wider turn can put the learner somewhere the demonstrator never went. That’s when the next decision gets harder, even if the first one looked almost right.",
+      "A small mistake changes the next example the learner has to handle. That’s how errors can compound. Testing one recorded decision at a time can miss trouble that only appears when the learner controls the whole run.",
     trace: "Learn from a demonstration",
     example:
-      "Imagine a simple turn in a simulated course. A demonstration shows an action in one situation. What happens when the learner reaches a similar one?",
+      "Follow a single bend in this illustration. The last arrow brings back the view created by the learner’s own turn.",
     grid: ["example learn .", ". policy world"],
     narrow: ["example learn", "world policy"],
     nodes: [

@@ -18,9 +18,17 @@ export default {
     "We want a team of drones to find a hidden object in a building without a floor plan. I build the simulations and train the software that steers a drone from room to room.",
   scope: "Undergraduate Researcher · O’Hern Lab at Yale · Sep 2026 to present · Simulation only",
   results: [
-    { value: "50 / 55", label: "safe swarm runs with shared plans and replanning" },
-    { value: "94.9%", label: "goals reached on 10,000 unseen courses with a known position and 40 seconds" },
-    { value: "259 → 0", label: "crashes per 1,920 indoor simulations in the corrected brake test" },
+    { to: "swarm", value: "50 / 55", label: "safe swarm runs with shared plans and replanning" },
+    {
+      to: "solution",
+      value: "94.9%",
+      label: "of 10,000 unseen courses completed within 40 seconds by a trained pilot (PPO) given its position",
+    },
+    {
+      to: "comparison",
+      value: "259 → 0",
+      label: "crashes per 1,920 indoor simulations in the corrected brake test",
+    },
   ],
   ongoing: true,
   sections: [
@@ -264,6 +272,32 @@ export default {
         "I scored the whole group together. Even if three drones got through, one collision meant the team failed. Sharing routes helped. Letting each drone revise its plan as the others moved got another ten groups through.",
       ],
       optional: true,
+    },
+    {
+      id: "throughput",
+      nav: "Running 4,096 worlds",
+      title: "How much flying fits into one second?",
+      kicker: "November 3, 2026",
+      optional: true,
+      body: [
+        "Before I could train a pilot, I needed it to make a lot of mistakes. I started with a 9.4-second flight between two points. Even that short trip meant asking Python to read the drone’s position, calculate a command and advance the simulation 940 times.",
+        "I used JAX to compile that whole loop into one program. I flew the same route both ways and checked the positions along the way. The biggest difference was 0.14 micrometers. That gave me a reason to trust the faster version on this route.",
+        "Then I timed three runs of each setup on an M5 Pro CPU, leaving out the one-time compilation. Each world is an independent copy of the flight. The last column adds up the flight time across all copies.",
+      ],
+      table: {
+        caption: "Average seconds of simulated flight per second of computer time",
+        columns: ["Flight loop", "Worlds", "Flight time"],
+        rows: [
+          ["Python", "1", "49.8 s"],
+          ["JAX, 1 core", "1", "10,411 s"],
+          ["JAX, 1 core", "4,096", "16,140 s"],
+          ["JAX, 8 cores", "4,096", "80,743 s"],
+        ],
+      },
+      after: [
+        "For one drone the compiled loop ran about 209 times faster. That’s the comparison I’d use if I were waiting for a single flight to finish.",
+        "Training is different. I can learn from thousands of flights at once. On eight cores I got roughly 1,600 times as much flying done in the same time. That’s throughput. A flight still depends on its own previous move, but it doesn’t have to wait for a drone in another world.",
+      ],
     },
     {
       id: "footage",

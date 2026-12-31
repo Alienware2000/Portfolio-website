@@ -1,5 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ExternalLink, Github, Newspaper, Play, Plus, Search, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  DraftingCompass,
+  ExternalLink,
+  Github,
+  Newspaper,
+  Play,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import {
   projects,
   projectBySlug,
@@ -41,6 +51,7 @@ function chapterIndex(project) {
       ...(s.after || []),
       s.kicker,
       s.figure?.caption,
+      ...(project.case?.results || []).filter((r) => r.to === s.id).map((r) => r.value + " " + r.label),
       s.exercise?.question,
       ...(s.exercise?.scenarios ?? []).map((v) => [v.label, v.answer, v.reason].join(" ")),
       ...(s.blueprint?.nodes || []).map((n) => [n.label, n.tech, n.detail].join(" · ")),
@@ -137,7 +148,7 @@ const records = [
     title: p.case.noteTitle,
     subtitle: p.title,
     tags: p.tags,
-    body: [p.case.opening],
+    body: [p.case.oneLiner],
     chapters: chapterIndex(p),
     year: p.year,
     project: p,
@@ -180,23 +191,48 @@ const boardChapters = new Map(
     .map((r) => [r.project.slug, r.chapters.find((section) => section.id === "architecture")]),
 );
 
+function ArticleLinks({ project }) {
+  const { slug, case: study } = project;
+  return (
+    <div className="article-index">
+      <div>
+        <StudyLink slug={slug} chapter="challenge">
+          Read from the start <ArrowUpRight size={15} aria-hidden="true" />
+        </StudyLink>
+        <StudyLink slug={slug} chapter="architecture">
+          <DraftingCompass size={16} aria-hidden="true" /> Blueprint
+        </StudyLink>
+      </div>
+      {study.relatedNotes.length > 0 && (
+        <>
+          <span className="eyebrow">Further reading</span>
+          {study.relatedNotes.map((s) => (
+            <StudyLink key={s.id} slug={slug} chapter={s.id}>
+              {s.title} <ArrowUpRight size={15} aria-hidden="true" />
+            </StudyLink>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
 function Links({ p, preview, note, chapter, component, step }) {
   if (!p) return null;
   return (
     <div className="index-links">
-      {(p.case || chapter) && (
-        <StudyLink
-          slug={p.slug}
-          chapter={chapter || (note ? "challenge" : undefined)}
-          component={component}
-          step={step}
-        >
-          {note || chapter ? "Read in context" : "Case study"} <ArrowUpRight size={15} />
-        </StudyLink>
-      )}
+      <StudyLink
+        slug={p.slug}
+        chapter={chapter || (note ? "challenge" : undefined)}
+        component={component}
+        step={step}
+      >
+        {note || chapter ? "Read in context" : p.case ? "Case study" : "Project guide"}{" "}
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </StudyLink>
       {!note && !chapter && (
-        <StudyLink slug={p.slug} chapter={p.case ? "architecture" : undefined}>
-          Blueprint <ArrowUpRight size={15} />
+        <StudyLink slug={p.slug} chapter="architecture">
+          <DraftingCompass size={16} aria-hidden="true" /> Blueprint
         </StudyLink>
       )}
       {p.live && (
@@ -387,16 +423,7 @@ export default function Archive() {
                   <p key={line}>{line}</p>
                 ))}
                 {row.kind === NOTES && !row.chapter ? (
-                  <div className="article-index">
-                    <StudyLink slug={row.project.slug} chapter="challenge">
-                      Read from the start <ArrowUpRight size={15} />
-                    </StudyLink>
-                    {row.project.case.relatedNotes.map((s) => (
-                      <StudyLink key={s.id} slug={row.project.slug} chapter={s.id}>
-                        {s.title} <ArrowUpRight size={15} />
-                      </StudyLink>
-                    ))}
-                  </div>
+                  <ArticleLinks project={row.project} />
                 ) : (
                   <>
                     {row.project?.award && <p className="text-ember">{row.project.award}</p>}

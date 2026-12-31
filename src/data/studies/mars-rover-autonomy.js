@@ -4,14 +4,17 @@ export default {
   scope: "Autonomy Lead · Yale Mars Rover Team · Sep 2026 to present · 70+ merged pull requests",
   results: [
     {
+      to: "solution",
       value: "1 → 16",
-      label: "passes in 20 simulated crater drives at low speed after filtering repeat observations",
+      label: "passes in 20 slow crater drives after filtering repeat observations in simulation",
     },
     {
-      value: "2,066 / 2,129",
-      label: "simulated routes completed across 225 terrain tiles",
+      to: "fairness",
+      value: "2,066",
+      label: "of 2,129 simulated routes completed across 225 terrain tiles",
     },
     {
+      to: "mount",
       value: "79 / 80",
       label: "simulated drives completed with the agreed camera position. Hardware tests are pending.",
     },

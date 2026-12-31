@@ -1,53 +1,61 @@
 export default {
   oneLiner:
     "I turned coursework into quests in a study planner for 300+ users. Students bring in deadlines, make a plan with Kofi and earn XP while they work.",
-  scope: "Solo developer and designer · Dec 2025 to Mar 2026",
+  scope: "Solo developer and designer · Dec 2025 to present",
+  ongoing: true,
   results: [
     {
+      to: "status",
       value: "300+",
       label: "people have used Intentionality",
     },
     {
-      value: "46",
-      label: "Postgres tables with row-level access rules",
+      to: "sync",
+      value: "2",
+      label: "calendar sources, Canvas and Google Calendar",
     },
     {
-      value: "2",
-      label: "AI providers behind the same planning assistant",
+      to: "solution",
+      value: "30 min",
+      label: "to earn the first focus bonus",
     },
   ],
   sections: [
     {
       id: "challenge",
-      nav: "A study day",
-      title: "Turning a problem set into a quest",
+      nav: "One study session",
+      title: "Turning a deadline into a plan for today",
       body: [
-        "My calendar could tell me a problem set was due Friday. What I needed on Tuesday was a reminder to redo question three. And once I sat down, I wanted the little bit of satisfaction I get from seeing a progress bar move in a game.",
-        "I built Intentionality around that stretch between seeing a deadline and doing the work. A student can turn a rough note into a quest, start a timer and earn experience points for the session.",
+        "My calendar says the problem set is due Friday. It’s Tuesday. What I actually need to do is go back to question three, figure out where I got stuck and take that question to office hours.",
+        "I built Intentionality to help me close that gap. I can drop a half-formed thought into the app, turn it into a small task and start a timer. I call those tasks quests because I like watching a progress bar move in a game. The hard part was deciding what gets to move it.",
       ],
       demoLink: "Plan a day in a sample account",
     },
     {
       id: "planning",
-      nav: "The first task",
-      title: "What should go on today’s list?",
+      nav: "Making a task",
+      title: "What should happen to a rough note?",
       body: [
-        "Google Calendar and Canvas bring in the deadlines. I added a scratch space for thoughts like “redo question three.” Kofi, the planning assistant, suggests tasks from those notes. The planner checks their structure before showing them.",
-        "I made the conversion reversible. If a thought turns out to be a question for office hours, I can put it back without keeping a made-up task on my calendar.",
+        "The deadline can come from Canvas or Google Calendar. The next step usually comes from me. I type “redo three before office hours” into a scratch space and ask Kofi, the planning assistant, to suggest a task.",
+        "A suggestion is easy to get wrong. Maybe I really meant to ask the instructor for a hint. I can edit the task or put it back in my notes. The planner needs to keep both the original deadline and my own changes straight.",
       ],
     },
     {
       id: "architecture",
-      nav: "The planner",
-      title: "Where Kofi’s part ends",
+      nav: "How the planner works",
+      after: [
+        "The model proposes a task. My server checks that the reply has the fields the planner understands. That can catch a missing title. It can’t tell whether “three” means question three or three o’clock, so the student gets the last word.",
+        "Once I choose a task, I can start a focus session even if the model goes offline. The server calculates the reward from the clock.",
+      ],
+      title: "Which decisions belong to the assistant?",
       body: [
-        "Once a student has picked a task, the planner can save edits and run a session even if Kofi is unavailable. I kept the reward calculation on the server. That forced me to decide what a session was worth.",
+        "Follow the assignment and my note through the planner. Notice where the AI is involved and where the app can work without it.",
       ],
       blueprint: {
         ownership:
           "I designed and built the planner, the calendar import, the database rules and Kofi’s provider routing. Google and Canvas supply events. Gemini and Groq suggest tasks.",
         caption:
-          "The shared boundary is the signed-in student. Each route works with that account, and Postgres checks access again on each table.",
+          "Kofi proposes a task. The planner checks its structure, and the student chooses whether to keep it.",
         trace: "Follow a study plan",
         example:
           "A problem set is due on Friday. Follow a calendar import and a student’s note as Kofi helps turn them into a plan.",
@@ -106,7 +114,7 @@ export default {
             label: "Calendar feeds",
             tech: "Google · Canvas",
             detail:
-              "The sync reads events from linked calendars. For an iCalendar feed it keeps the source identifier so an edit can update the original import.",
+              "An imported event keeps a link to its source. When a class moves, sync can find the original record and update it.",
           },
           {
             id: "api",
@@ -124,7 +132,7 @@ export default {
             tech: "Postgres · RLS",
             mine: true,
             detail:
-              "Tasks, habits and focus sessions belong to a user. I wrote 44 migrations and applied row-level security across 46 tables.",
+              "Tasks, habits and focus sessions belong to a student. I use database rules that check which records the signed-in person can read and change.",
           },
           {
             id: "app",
@@ -187,34 +195,48 @@ export default {
     },
     {
       id: "solution",
-      nav: "Scoring a session",
-      title: "What is a 29-minute session worth?",
+      nav: "Earning points",
+      title: "What’s a 29-minute session worth?",
       body: [
-        "Suppose I set a timer for 30 minutes and quit after two. Giving me the full reward makes a long timer the fastest way to level up. But zero points after 29 minutes feels just as wrong.",
-        "I used the saved start time, capped the award at the planned duration and made a session eligible halfway through. Move the timer from minute 14 to 15, then from 29 to 30.",
+        "If I set a 30-minute timer and quit after two minutes, I shouldn’t get the full reward. If I work for 29 minutes and lose every point, I’ll probably leave the timer running next time.",
+        "I give credit halfway through a session. The server uses the saved start time, caps credit at the planned duration and awards 0.6 experience points per minute, rounded to the nearest point. Reaching 30 minutes adds a five-point bonus.",
+        "Move the timer from 14 to 15 minutes, then from 29 to 30. Those two jumps in the graph are choices I made about which behavior to reward.",
       ],
       interactive: "focus",
       after: [
-        "The first minute that qualifies earns 9 XP. At 29 minutes the session earns 17. Finishing earns 23, including a five-point bonus. I can reward time spent in a session. I can’t tell how much of it I spent paying attention.",
+        "At 15 minutes I get 9 points. At 29 I get 17. At 30 I get 23. I can measure how long I left a session running. I still need the student to judge whether question three makes any more sense.",
+      ],
+    },
+    {
+      id: "sync",
+      nav: "Calendar changes",
+      title: "If I move office hours, what else moves?",
+      kicker: "December 29, 2026",
+      body: [
+        "Suppose an instructor puts office hours on Google Calendar for four. I put a study block in Intentionality for the same time. Then the instructor moves office hours to five. A refresh should move their event and leave mine at four.",
+        "I changed Google Calendar sync so it can’t delete a student’s own plans. When I import an event, I keep its calendar and event IDs alongside the ID of the task or time block I created. That’s how the next refresh finds the right record, even if its title and time both change.",
+      ],
+      after: [
+        "In this version I skip cancelled Google events and the sync doesn’t delete local entries. That choice protects a student’s work, but an imported event can stay on the schedule after it disappears from Google. Handling that case is different from recognizing an ordinary edit.",
+      ],
+    },
+    {
+      id: "status",
+      nav: "What’s live",
+      title: "What’s in the app today",
+      body: [
+        "More than 300 people have used Intentionality. The live app includes the planner, focus sessions, habits and shared progress with friends. The calendar changes shipped in December. The larger redesign I’m planning for version 2 is still in progress.",
       ],
     },
     {
       id: "decisions",
-      nav: "Service limits",
-      title: "What happens when a model runs out of requests?",
+      nav: "When a model fails",
+      title: "What if the planning service stops answering?",
       body: [
-        "Planning and chat try Gemini first. Insights try Groq first. Each has a fallback provider and a daily limit per student.",
-        "After three consecutive failures, a circuit breaker takes that provider out of rotation for a minute. The counter lives in memory, so two server instances can disagree about which provider is healthy.",
+        "A student shouldn’t have to wait through the same delay on every request. Kofi tries Gemini first for planning and chat, and Groq first for background insights. Either can serve as a backup.",
+        "After three consecutive failures, the app stops trying that provider for a minute. That pause is called a circuit breaker. It gives a struggling service time to recover. My counter lives on each server, so two servers can temporarily disagree about which provider is available.",
       ],
       optional: true,
-    },
-    {
-      id: "status",
-      nav: "The live app",
-      title: "What students can use",
-      body: [
-        "More than 300 people have used the app. The live version includes the planner, focus sessions, habits and progress with friends. The portfolio demo uses a sample account.",
-      ],
     },
   ],
 };

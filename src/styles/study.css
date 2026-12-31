@@ -133,7 +133,8 @@
 }
 .outcomes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 24px;
   margin: 0 0 38px;
   padding: 24px 0;
@@ -142,6 +143,19 @@
 .outcomes li {
   font-size: 14px;
   color: var(--muted);
+}
+.outcomes a {
+  display: block;
+  height: 100%;
+}
+.outcomes a:hover,
+.outcomes a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.outcomes strong svg {
+  display: inline-block;
+  vertical-align: 0.15em;
 }
 .outcomes strong {
   display: block;
@@ -236,7 +250,6 @@
     border: 0;
   }
   .outcomes {
-    grid-template-columns: 1fr 1fr;
     gap: 22px 12px;
     margin: 0 0 24px;
   }
@@ -345,15 +358,33 @@
     padding: 18px 14px;
   }
 }
-@media (max-width: 410px) {
+@media (max-width: 660px) {
   .outcomes.blue-paper {
-    padding: 15px 12px;
+    grid-auto-flow: row;
+    gap: 0;
+    padding: 3px 14px;
   }
-  .outcomes.blue-paper li {
-    font-size: 13px;
+  .outcomes li + li {
+    border-top: 1px solid #abc9e5;
   }
-  .outcomes.blue-paper strong {
-    font-size: 27px;
+  .outcomes a {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(78px, 31%) 1fr;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 58px;
+    padding: 13px 21px 13px 0;
+    line-height: 1.45;
+  }
+  .outcomes strong {
+    font-size: clamp(24px, 7vw, 33px);
+    margin: 0;
+  }
+  .outcomes strong svg {
+    position: absolute;
+    right: 0;
+    top: calc(50% - 8px);
   }
 }
 
@@ -544,10 +575,22 @@
 .guide-role .eyebrow {
   margin-bottom: 6px;
 }
+.project-guide #guide-question {
+  font: 600 clamp(26px, 2.4vw, 34px)/1.14 var(--body);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin-bottom: 12px;
+}
+.project-guide #architecture > p,
 .project-guide .arch figcaption {
-  margin-top: 20px;
-  font: 15px/1.55 var(--body);
-  color: var(--muted);
+  font: clamp(17px, 1.4vw, 19px)/1.55 Georgia, serif;
+  color: var(--ink);
+}
+.project-guide #architecture > p {
+  margin-bottom: 22px;
+}
+.project-guide .arch figcaption {
+  margin-top: 22px;
 }
 @media (max-width: 965px) {
   .project-guide {

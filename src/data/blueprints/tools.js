@@ -2,6 +2,9 @@ import { built, defineBlueprint, part, step } from "./define.js";
 
 export default {
   "biomedical-research-agent": defineBlueprint({
+    question: "Where did that paper title come from?",
+    intro:
+      "Ask for papers on the history of medical imaging. A plausible title is easy to write. I wanted to be able to start at the answer and find the actual publication record behind it.",
     source: {
       url: "https://github.com/Alienware2000/biomedical-research-agent/blob/1a7797fddaeb409fefbb413bed4045731da7fe59/agent.py#L85-L145",
       label: "Trace the tool loop",
@@ -11,10 +14,10 @@ export default {
     ownership:
       "I wrote the Python tool loop and the adapters for four public databases. Claude chooses which search to request. This example follows a literature lookup in PubMed.",
     caption:
-      "A reference can lead to the right paper even if the summary gets the finding wrong. The publication record gives the reader a way to check both.",
+      "In a tool loop, the model can request a search, read the results and ask a follow-up before writing. That gives me two things to check. Can I open the paper, and does it actually support the sentence that cites it?",
     trace: "Trace a citation",
     example:
-      "A reader asks for papers about the history of medical imaging. Where do the titles and references in the reply come from?",
+      "Follow a literature search from a reader’s question to a set of publication IDs and back to a cited answer.",
     grid: ["prompt model tools", ". reply papers"],
     narrow: ["prompt model", "reply tools", ". papers"],
     nodes: [
@@ -88,6 +91,9 @@ export default {
     ],
   }),
   circleback: defineBlueprint({
+    question: "Did the assistant actually save my contact?",
+    intro:
+      "Suppose I say, “I met Kai at the design meetup.” Seeing that sentence on screen tells me the microphone worked. I still want to find Kai when I reopen the app tomorrow.",
     source: {
       url: "https://github.com/Alienware2000/CircleBack/blob/3d6c571b43a782887b2362e24eefc26beddb5f69/backend/app/services/graph_service.py#L14-L55",
       label: "See how the graph is assembled",
@@ -97,10 +103,10 @@ export default {
     ownership:
       "I built the voice integration, contact tools and graph service, and the frontend that shows new connections as the graph changes.",
     caption:
-      "The transcript shows what the assistant heard. The graph reloads from storage, so you can check whether Kai and the new connections were actually saved.",
+      "The graph reads the saved records again after a change. If the interface drew a dot as soon as it heard “Kai,” it could look like a successful save even if the database write failed.",
     trace: "Add a contact by voice",
     example:
-      "Imagine saying, “I met Kai at the design meetup.” Follow that fictional introduction from microphone to graph.",
+      "Watch the introduction turn into a contact and a connection to the meetup, then see what the graph reads back.",
     grid: ["mic agent api", ". graph db"],
     narrow: ["mic agent", "db api", "graph ."],
     nodes: [
@@ -164,15 +170,18 @@ export default {
     ],
   }),
   "castle-generator": defineBlueprint({
+    question: "Why does the ladder fall off a finished tower?",
+    intro:
+      "Imagine I know the exact position of every block in a tower. I place the ladder, then build the wall behind it. The coordinates are perfect and the ladder is already on the ground.",
     summary:
       "I wrote a Python generator for a moated castle in Minecraft. The challenge was getting from a blueprint to a sequence of placements that would hold together in the game.",
     ownership:
       "I wrote the procedural layout, kept support-dependent pieces in a separate layer and grouped adjacent blocks into commands for a data pack.",
     caption:
-      "A ladder placed before its wall can fall off. I can change the stone pattern or group more blocks into a command as long as the supports still come first.",
+      "The wall is a dependency of the ladder. Splitting the build into two passes puts every support in place before the attachments. Inside the first pass, I can still group a row of matching blocks into one command.",
     trace: "Build a tower",
     example:
-      "A tower needs walls and a ladder. The generator knows where both go before either has been placed.",
+      "Follow the same tower through the generator, this time with the wall and the ladder in separate layers.",
     grid: ["plan walls emit", ". fixtures pack"],
     narrow: ["plan walls", "fixtures emit", "pack ."],
     nodes: [
@@ -237,6 +246,9 @@ export default {
     ],
   }),
   "ymau-delegate-training": defineBlueprint({
+    question: "Can you watch 100 seconds of a 100-second lesson and still be 80% done?",
+    intro:
+      "A delegate watches the first minute, rewinds 20 seconds and watches another 40. The player has run for the length of the lesson. I needed to know how much of the lesson they’d actually seen.",
     source: {
       url: "https://github.com/dennisephraim/ymau-training-platform/blob/275ef857d32c8e928573f2c432985cdbe5422fbf/src/lib/services/progress.ts#L35-L75",
       label: "Read the interval merge",
@@ -244,12 +256,12 @@ export default {
     summary:
       "This training platform served 335+ Yale Model African Union delegates. The player had to distinguish finishing a lesson from simply reaching the end of the video.",
     ownership:
-      "I worked on progress tracking, course analytics and QR-verifiable certificates. This example follows the video portion of a course that also includes quizzes.",
+      "I built the original video progress tracker, course analytics and QR-verifiable certificates. A teammate later updated how the platform tracks overall course completion.",
     caption:
-      "Replay those same 80 seconds and the score stays at 80%. Watching 15 new seconds reaches the 95% video threshold. Required quizzes still count separately.",
+      "This is an interval union. Count each stretch of time once, no matter how many times it was played. Watching seconds 80 through 95 would now meet the video threshold. Replaying the first minute again would add nothing.",
     trace: "Count a replay once",
     example:
-      "In a 100-second lesson a delegate watches seconds 0–60, rewinds and plays 40–80. How much of the lesson is complete?",
+      "Follow two stretches of the lesson, 0–60 and 40–80 seconds. Look for the 20 seconds they have in common.",
     grid: ["player merge coverage", ". course store"],
     narrow: ["player merge", "store coverage", "course ."],
     nodes: [
@@ -313,15 +325,17 @@ export default {
     ],
   }),
   "eesa-feast": defineBlueprint({
+    question: "What does a $55 ticket mean without a date?",
+    intro:
+      "Imagine checking the conference site in mid-January. The early bird price was $55, but that window ended on January 1. A list of prices alone wouldn’t tell you whether you could still buy that ticket.",
     summary:
       "I built the website for EESA Feast 2026, a national student conference. Visitors could compare ticket options on a phone and continue to YaleConnect to register.",
     ownership:
       "I built the responsive event pages and pricing components and drew repeating SVG borders inspired by East African woven textiles.",
     caption:
-      "I kept prices and dates together on the event site. YaleConnect handled registration. A small repeating SVG let the woven border fit a phone or a desktop.",
+      "The event file held both the date range and a note on the ticket. That made the page easy to build, but I had written the same date twice. A change I’d make now is to generate the note from the dates so the two can’t drift apart.",
     trace: "Compare ticket options",
-    example:
-      "A visitor needs the ticket price and the registration window before leaving for the sign-up site.",
+    example: "Trace the early bird price and dates to the page a visitor saw before heading to YaleConnect.",
     grid: ["event prices .", ". page sign"],
     narrow: ["event prices", "sign page"],
     nodes: [

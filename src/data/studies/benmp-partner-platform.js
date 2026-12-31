@@ -4,18 +4,22 @@ export default {
   scope: "Software Engineer · Part-time volunteer on the tech team · Jul 2026 to present",
   results: [
     {
+      to: "status",
       value: "18,000+",
       label: "partner records on the shared platform",
     },
     {
+      to: "challenge",
       value: "110+",
       label: "regional hubs using the system",
     },
     {
+      to: "solution",
       value: "30+",
       label: "countries represented",
     },
     {
+      to: "status",
       value: "26,000+",
       label: "records in the separate legacy archive",
     },

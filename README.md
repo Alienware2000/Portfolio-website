@@ -55,7 +55,11 @@ The three entries in `notebook` correspond to the three robot markers and lead t
 
 ### Write a short walkthrough
 
-Use `komet` in `src/data/blueprints/apps.js` as a starting point. Follow one concrete interaction from input to outcome. Write the problem in `summary`, your contribution in `ownership`, and a trade-off, limitation or next question in `caption`. For a project with public code, include a `source` link to the relevant lines at a fixed commit.
+Use `komet` in `src/data/blueprints/apps.js` as a starting point. Keep the overview and the example distinct so both the project URL and a direct `#architecture` link make sense on their own.
+
+- Explain the product in `summary`. Use `ownership` to identify what you built, where collaborators took over, and which version the diagram represents.
+- Give the reader a question in `question` and a concrete situation in `intro`. Let the first animation frame (`trace` and `example`) tell them what to follow.
+- Use `caption` to answer the question. Name the technical idea after showing why it matters. For public code, link `source` to the relevant lines at a fixed commit.
 
 - Pass `defineBlueprint` a layout, an example, `nodes` and `steps`.
 - Use `built(id, sketch, label, tech, detail)` for your work and `part(...)` for other components.
@@ -66,10 +70,12 @@ Use `komet` in `src/data/blueprints/apps.js` as a starting point. Follow one con
 
 Choose one question a reader can answer by the end. If a short walkthrough already answers it, keep that format. A full article earns its length when you can show what you tried, what you observed and how that changed your next decision.
 
-Start with `src/data/studies/eli.js` and register the new file in `src/data/cases.js`. The reader and agent files follow the order of `sections`. Keep existing IDs stable so links to specific chapters keep working.
+Start with `src/data/studies/eli.js` and register the new file in `src/data/cases.js`. The reader and agent files use the same order. Start with `challenge`, include `architecture` in the main walkthrough and close with `status`. The site collects optional experiments after the conclusion in their original order. Keep existing IDs stable so links to specific chapters keep working.
 
 - Give readers the result, your role, the date range and the limits of the evidence up front. Use `ongoing: true` for current work. The project’s `stage` describes how far it has shipped.
-- The `challenge` title and first paragraph appear in the reading index. Introduce the project and its goal for someone who landed directly on this link. Give the other chapters titles specific to the work.
+- The reading index pairs the `challenge` title with the project’s `oneLiner`. Introduce the project and its goal again in the opening scene for people arriving directly from a shared article.
+- Each item in `results` needs a `value`, a `label` and a `to` matching the chapter that explains it. For example, the drone pilot’s 94.9% links to `solution`, where readers can change the time limit. Use the same chapter ID for a related Experience link via `example: { chapter, label }`. Check who authored a team change before attributing it.
+- An `exercise` lets someone try different inputs. Provide a question, three column names and two or more scenarios, each with a button label, table rows, an answer and the reason. The Markdown and static HTML show every scenario.
 - Put a comparison, clip or interactive example next to the choice it explains. Use `body` for what to look for and `after` for what you learned. Give each clip a caption, poster and intrinsic width and height. Link to public code at a fixed commit. Distinguish sample data, simulation and actual deployment results.
 - Use `optional: true` for a side experiment someone might share separately. Give it its own title and a `kicker` if you know the date. Its direct link opens the note. Read the main story with these notes closed to check that the reasoning still holds. The index links to at most three supporting notes. Use `recommended: true` to choose which ones.
 - The drone article replays the first two passes from one simulated flight. The 41 samples in `src/data/flight-trace.js` are relative to the goal and span eight seconds. The adjacent wall sketch is a calculation using the mean position error near the goal. The drone never flew through the wall. Keep the replay, the paired brake experiment and the later camera coverage test separate when updating results.
@@ -98,6 +104,6 @@ npm run test:browser
 - **cards** launches a temporary local Vite server and uses Chrome to regenerate 1200 × 630 images in `public/og/`. Run this after changing titles, preview copy or demo artwork. Use `npm run cards -- --guides` to refresh only the short project cards.
 - Run `node scripts/render-wake.mjs` after changing the robot or its opening poses. It renders 80 transparent frames in 40 paired WebP files in `public/images/wake/` using the same model and light rig as the live shot. Browsers with WebGL skip those files.
 - **verify** lints, builds and checks project data, internal links, share cards, diagrams, SEO metadata and generated HTML, Markdown and JSON.
-- **test:browser** runs against the built site using local Chrome. It checks the intro, reduced motion, the fallback without WebGL, direct chapter links, keyboard navigation, the index, mobile layouts, demo interactions and automated accessibility rules. It also checks each blueprint step, signal direction, playback, scrubbing and shared links. For another installed Chromium channel set `CHROME_CHANNEL`.
+- **test:browser** runs against the built site using local Chrome. It checks the intro, reduced motion, the fallback without WebGL, direct chapter links, keyboard navigation, the index, mobile layouts, demo interactions and automated accessibility rules. It also checks each blueprint step, signal direction, playback, scrubbing, result links and the examples inside each article. For another installed Chromium channel set `CHROME_CHANNEL`.
 
 The Vite plugin serves `/llms.txt`, `/llms-full.txt`, `/resume.md`, `/resume.json`, `/work/<slug>.md`, `/sitemap.xml` and `/robots.txt` in development and writes them to `dist/` at build time. The site never reads local chat history or requires a GitHub account.

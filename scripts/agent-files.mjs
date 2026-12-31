@@ -74,6 +74,7 @@ export function toMarkdown() {
       `Stack: ${j.stack.join(", ")}`,
       "",
     );
+    if (j.example) out.push(`[${j.example.label}](${SITE}/work/${j.projectSlug}#${j.example.chapter})`, "");
   }
   out.push(
     `## Building now (as of ${UPDATED})`,
@@ -341,10 +342,12 @@ export function toStaticHtml() {
       ),
     ),
     '<h2 id="experience">Experience</h2>',
-    ...experience.map(
-      (j) =>
-        `<h3>${esc(j.role)}, ${j.url ? `<a href="${esc(j.url)}">${esc(j.org)}</a>` : esc(j.org)} (${esc(j.start)} to ${esc(j.end)})</h3><p>${esc(j.context)}</p>${li(j.bullets.map(esc))}`,
-    ),
+    ...experience.map((j) => {
+      const sample = j.example
+        ? `<p><a href="/work/${j.projectSlug}#${j.example.chapter}">${esc(j.example.label)}</a></p>`
+        : "";
+      return `<h3>${esc(j.role)}, ${j.url ? `<a href="${esc(j.url)}">${esc(j.org)}</a>` : esc(j.org)} (${esc(j.start)} to ${esc(j.end)})</h3><p>${esc(j.context)}</p>${li(j.bullets.map(esc))}${sample}`;
+    }),
     '<h2 id="projects"><span id="blueprints">Projects and blueprints</span></h2>',
     li(
       projects.map(
@@ -434,7 +437,11 @@ function renderStudy(pr, html) {
   if (c) {
     paragraph(link(c.noteTitle, html ? "#challenge" : SITE + "/work/" + pr.slug + "#challenge"));
     heading("Results", "results");
-    list(c.results.map((r) => text(r.value + " " + r.label)));
+    list(
+      c.results.map(({ value, label, to }) =>
+        link(value + " " + label, (html ? "" : SITE + "/work/" + pr.slug) + "#" + to),
+      ),
+    );
   }
   for (const chapter of projectSections(pr)) {
     if (chapter.group) heading(chapter.group, "further-reading");
@@ -459,9 +466,12 @@ function renderStudy(pr, html) {
     }
     if (chapter.table) table(chapter.table);
     if (chapter.exercise) {
-      const { question, scenarios } = chapter.exercise;
-      paragraph(text(question));
-      list(scenarios.map(({ label, answer, reason }) => text([label, answer, reason].join(" · "))));
+      const { question, columns, scenarios } = chapter.exercise;
+      out.push(html ? "<h3>" + text(question) + "</h3>" : "### " + question, "");
+      for (const { label, rows, answer, reason } of scenarios) {
+        table({ caption: label + " · illustrative example", columns, rows });
+        paragraph(text(answer + " " + reason));
+      }
     }
     if ((chapter.interactive || chapter.experiment || chapter.exercise) && !html)
       paragraph(link("Explore the interactive example", SITE + "/work/" + pr.slug + "#" + chapter.id));

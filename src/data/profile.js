@@ -81,6 +81,7 @@ export const experience = [
     highlight: "My navigation code for Yale’s rover reached 2,066 of 2,129 goals in simulation.",
     focus: "Robotics",
     projectSlug: "mars-rover-autonomy",
+    example: { chapter: "fairness", label: "How I scored 2,129 routes" },
     role: "Autonomy Lead",
     context: "University Rover Challenge 2027 · Yale Undergraduate Robotics",
     start: "Sep 2026",
@@ -99,6 +100,7 @@ export const experience = [
     highlight: "I trained a drone pilot and measured the trade-off between crashes and timeouts in simulation.",
     role: "Undergraduate Researcher",
     projectSlug: "drone-swarm",
+    example: { chapter: "throughput", label: "Simulator benchmark" },
     context: "Industry-sponsored drone swarm project · New Haven, CT",
     start: "Sep 2026",
     end: "Present",
@@ -106,7 +108,7 @@ export const experience = [
     bullets: [
       "Trained a navigation policy in JAX using PPO and four range sensors. On 10,000 unseen simulated courses with a known position and a 40-second deadline, it reached 94.9% of goals versus 87.2% for my grid planner. At 80 seconds the lead narrowed from 7.7 to 3.8 percentage points.",
       "Built a lidar brake and corrected how the simulator modeled position drift. In the rerun, crashes fell from 259 to zero per 1,920 indoor flights with braking. Arrivals rose from 73.9% to 80.6%, with more timeouts.",
-      "Made the drone simulator 1,600x faster (from 50x to 80,000x real time) by rewriting its flight loop as one compiled JAX program that runs thousands of worlds at once.",
+      "Compiled the flight loop with JAX. One simulated flight ran about 209× faster than the Python loop. Running 4,096 worlds on eight CPU cores raised total simulation throughput by about 1,600× over the single-drone baseline.",
       "Caught the first learning result gaming its test, redesigned the task from measurements, and ran an audit that traced about 880 reported numbers to their result files.",
     ],
     stack: ["Python", "JAX", "MuJoCo", "Reinforcement learning", "Crazyflie"],
@@ -116,6 +118,7 @@ export const experience = [
     highlight: "I co-built BENMP’s platform for 18,000+ partner records across 30+ countries.",
     focus: "Full-stack",
     projectSlug: "benmp-partner-platform",
+    example: { chapter: "decisions", label: "Try a repeat import" },
     role: "Software Engineer, Tech Team (AI and Full-Stack)",
     context: "Part-time volunteer · International organization, 30+ countries",
     start: "Jul 2026",
@@ -123,7 +126,7 @@ export const experience = [
     active: true,
     bullets: [
       "Co-built and launched the organization's partner management platform, now holding 18,000+ partners across 30+ countries and used by admins at 110+ regional hubs (TypeScript, Next.js, Supabase).",
-      "Built mobile money payment reconciliation, plus guardrailed, provider-agnostic WhatsApp automation.",
+      "Built tools to match mobile money payments to partners and automate WhatsApp messages. Fixed a bug that treated phone numbers from other countries as Ghanaian numbers.",
       "Built a read-only AI assistant for the partner database. Application code computes the figures and the model explains them.",
       "Archived 26,000+ legacy records and reconciled the new partner list against that archive as the team expanded to 30+ countries.",
     ],
@@ -423,7 +426,7 @@ export const projects = [
     category: "ai",
     award: "2nd place · Google x Yale SOM Build with AI Hackathon",
     description:
-      "A voice assistant for smart glasses that describes a scene to people who are blind or have low vision. I connected the vision model, streamed speech and built a background search that can pause for a question and resume looking for an object.",
+      "A voice assistant prototype for people who are blind or have low vision. I built the camera-to-speech pipeline and prototyped a background search that can interrupt the assistant when an object appears.",
     tags: ["Python", "Gemini", "Streaming TTS", "Voice AI"],
   },
   {
@@ -489,13 +492,13 @@ export const projects = [
     tags: ["TypeScript", "Web Audio", "React"],
   },
   {
-    title: "African Allied Health Network",
+    title: "AlliedBridge",
     slug: "african-allied-health-network",
     stage: "Private app",
     year: 2026,
     category: "product",
     description:
-      "A private directory for an allied health summit. Members can find each other, connect and send messages in real time. They can install the site on a phone.",
+      "A private app for an allied health summit, formerly called African Allied Health Network. Members can find each other by specialty, connect and send messages in real time.",
     tags: ["Next.js", "Supabase", "PWA"],
   },
   {
@@ -524,7 +527,7 @@ export const projects = [
     stage: "Team project",
     year: 2026,
     category: "product",
-    description: "A swipe-and-match app over the Yale Art Gallery collection. I built the profile page and stats API, the era chart, and a frontend redesign.",
+    description: "A team project using the Yale University Art Gallery collection. I built the original profile, its statistics API and a chart of favorites by century. I also improved keyboard navigation and the chat interface.",
     tags: ["Django", "React", "REST API"],
   },
   {

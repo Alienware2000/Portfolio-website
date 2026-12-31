@@ -4,16 +4,14 @@ export default {
   scope: "Solo experiment on an open-source agent framework · Jul 2026",
   results: [
     {
+      to: "decisions",
       value: "1",
       label: "offline app incorrectly approved in the first evaluation",
     },
     {
+      to: "decisions",
       value: "8 / 8",
       label: "correct verdicts after fixing the browser check",
-    },
-    {
-      value: "0",
-      label: "false approvals in that repeat evaluation",
     },
   ],
   sections: [
@@ -247,7 +245,7 @@ export default {
       ],
       after: [
         "That kind of test is called fault injection. Break something on purpose so you know exactly what the checker should catch.",
-        "I ran four cases twice each, including the stopped server and a case with no app at all. All eight verdicts agreed with the independent checks. That’s evidence for this fix. Eight cases would be far too few to tell you how often the agent will catch a bug in your app.",
+        "I ran four cases twice each, including the stopped server and a case with no app at all. All eight verdicts agreed with the independent checks. The verifier gave no false approvals on that second run. That’s evidence for this fix. Eight runs would be far too few to tell you how often the agent will catch a bug in your app.",
       ],
     },
     {

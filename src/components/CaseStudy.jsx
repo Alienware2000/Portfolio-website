@@ -15,6 +15,7 @@ import {
   Play,
 } from "lucide-react";
 import { profile, building } from "../data/profile.js";
+import { projectSections } from "../data/blueprint.js";
 import { navigate } from "../lib/route.js";
 import { alignInitialAnchor, studyAddress } from "../lib/anchor.js";
 import { useOverlay } from "../lib/overlay.js";
@@ -280,6 +281,7 @@ function Updates({ progress }) {
 
 function Guide({ project, progress, jump }) {
   const { blueprint, title, stage, year, tags, award, code, live } = project;
+  const [guide] = projectSections(project);
   return (
     <div className="project-guide">
       <header>
@@ -330,7 +332,13 @@ function Guide({ project, progress, jump }) {
         )}
         {progress && <Updates progress={progress} />}
       </header>
-      <section id="architecture" aria-label={blueprint.trace}>
+      <section id={guide.id} aria-labelledby="guide-question">
+        <h2 id="guide-question" tabIndex={-1}>
+          {guide.title}
+        </h2>
+        {guide.body.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
         <ArchDiagram spec={blueprint} />
         {blueprint.source && <SourceLink source={blueprint.source} />}
       </section>
@@ -417,8 +425,12 @@ function FullStudy({ project, progress, jump }) {
       <ul className="outcomes blue-paper" id="results" aria-label="Results">
         {c.results?.map((r) => (
           <li key={r.label}>
-            <strong>{r.value}</strong>
-            {r.label}
+            <SectionLink to={r.to} jump={jump}>
+              <strong>
+                {r.value} <ArrowDownRight size={16} aria-hidden="true" />
+              </strong>
+              {r.label}
+            </SectionLink>
           </li>
         ))}
       </ul>
@@ -498,7 +510,7 @@ export default function CaseStudy({ project, prev, next, onClose }) {
     const scroll = scroller.current;
     // Closed notes have visible headings but should never take over Copy link.
     const parts = Array.from(
-      scroll.querySelectorAll("#overview, #results, #demo, .chapters > section"),
+      scroll.querySelectorAll("#overview, #results, .chapters > section, #further-reading, #demo"),
       (section) => ({ section, note: section.querySelector(":scope.field-note > details") }),
     );
     const meter = ruler.current;

@@ -4,35 +4,39 @@ export default {
   scope: "Map, scoring and data pipeline · Ramp Builders Cup · Jul 2026",
   results: [
     {
+      to: "status",
       value: "Best Use",
       label: "of Cursor at the Ramp Builders Cup",
     },
     {
+      to: "challenge",
       value: "8",
       label: "streets in the Flatiron data snapshot",
     },
     {
-      value: "1 day",
-      label: "to build and launch the hackathon version",
+      to: "decisions",
+      value: "20 → 36",
+      label: "example score when a one-hour stay becomes two",
     },
   ],
   sections: [
     {
       id: "challenge",
-      nav: "The question",
+      nav: "The missing number",
       title: "What can a parking ticket map tell a driver?",
       body: [
-        "If I park for two hours near Flatiron, on which streets does the city write the most tickets at this time of day? I built TicketDodge at the Ramp Builders Cup to compare eight streets on a phone.",
-        "I had a file of citations. I didn’t know how many cars had parked on each street. Twenty tickets among hundreds of parked cars would mean something very different from twenty among a few dozen. I could compare citation patterns. I couldn’t give a driver their personal odds.",
+        "Two streets in New York each had twenty parking tickets. Are you equally likely to get a ticket on either one?",
+        "Imagine a hundred cars parked on the first street and a thousand on the second. The ticket count is identical, but the rates would be one in five and one in fifty. The city data I was using gave me the tickets. It didn’t give me the number of parked cars.",
+        "My team had a day at the Ramp Builders Cup to build TicketDodge. We chose a question we could answer. On eight streets near the Flatiron District, how do the recorded citation patterns compare for the time you plan to park?",
       ],
     },
     {
       id: "solution",
-      nav: "The data",
-      title: "Fitting a city dataset on a phone",
+      nav: "Preparing the data",
+      title: "What can we leave off the phone?",
       body: [
-        "I wrote the script that collects city citations and summarizes them for eight streets. A teammate extended it to keep a separate count for each street, weekday and hour. The phone only needs the saved summaries.",
-        "That choice also sets the map’s resolution. I gave each street a point. A nearby pin can stand for spaces with completely different signs.",
+        "I wanted someone to be able to tap between streets without waiting for a citywide search each time. I wrote a script that asks NYC Open Data to group citations before sending them back. It saves a small file the map can load in one go.",
+        "My first version used street totals and peak times. A teammate extended the file with counts for combinations of street, weekday and hour. That gives the map a different answer for Tuesday morning and Friday night.",
       ],
       source: {
         label: "See the aggregation script",
@@ -41,10 +45,13 @@ export default {
     },
     {
       id: "architecture",
-      nav: "The map",
-      title: "From a street name to a score",
+      nav: "From pin to score",
+      after: [
+        "The browser looks up the count for the chosen weekday and starting hour. It scales the lowest count in the sample to zero and the highest to 100. A score of 20 tells you where that count falls on the scale. It doesn’t mean a one-in-five chance of a ticket.",
+      ],
+      title: "What does a pin stand for?",
       body: [
-        "Once the driver picks a pin, the browser looks up the starting hour’s count. The app scales it between the lowest and highest counts in the sample. Then I need a rule for how long they’ll stay.",
+        "Each pin stands for a street in the sample. Follow a two-hour stay from the city’s records to the number beside the pin.",
       ],
       blueprint: {
         ownership:
@@ -91,7 +98,7 @@ export default {
             tech: "Street · day · hour",
             mine: true,
             detail:
-              "I group the rows on the city’s server and save street profiles locally. Refreshing the snapshot is independent of a visitor loading the map.",
+              "My script groups the records before the browser ever loads the map. A teammate extended it to save counts by street, day and hour.",
           },
           {
             id: "geo",
@@ -109,7 +116,7 @@ export default {
             tech: "TypeScript",
             mine: true,
             detail:
-              "I rescale the matching count against the snapshot, then adjust that index for how long the driver plans to stay.",
+              "The app scales the starting count against the hourly profiles. I wrote the duration adjustment that turns it into a score for the stay.",
           },
           {
             id: "ui",
@@ -148,9 +155,10 @@ export default {
     {
       id: "decisions",
       nav: "Length of stay",
-      title: "Why two hours at 20 gives 36",
+      title: "Why does a second hour turn 20 into 36?",
       body: [
-        "Try a starting score of 20 out of 100. That leaves 80% of the scale above it. For the second hour I use up another fifth of the space that’s left. That adds 16 points. The longer the stay, the smaller each extra step becomes.",
+        "I wanted the score to rise with time but stay inside the same 100-point scale. Start at 20 and you’ve used a fifth of that scale. There are 80 points left.",
+        "For the second hour, take a fifth of what’s left. That adds 16 points, bringing the score to 36. Move the slider another hour. The step gets smaller because there’s less space left to fill.",
       ],
       interactive: "parking",
       source: {
@@ -158,15 +166,16 @@ export default {
         url: "https://github.com/Alienware2000/ticketdodge/blob/9d4ba2ec9b07bd407e9cc214f5dacd07e38f3985/lib/score.ts#L28-L45",
       },
       after: [
-        "That curve assumes the starting hour stands in for the entire stay. Arrive a few minutes before citations spike and the shortcut can be misleading.",
+        "The curve makes one big assumption. It treats every hour like the one when you arrived. If the street usually sees a spike at six and you arrive at five, a two-hour stay can look much quieter than it should.",
       ],
     },
     {
       id: "status",
-      nav: "Limits",
-      title: "The next score I’d test",
+      nav: "Reading the map",
+      title: "How I’d check the score",
       body: [
-        "I’d split the stay at each hour boundary and check the result against a later batch of citations. Even a better fit would still describe historical ticket patterns. The hackathon map has no live information about restrictions or available spaces.",
+        "I’d split a stay at each hour boundary, use the count for each of those hours and see which version better ranks streets in a later batch of citations.",
+        "The map won Best Use of Cursor at the hackathon. It compares past citations at street level. Even a better ranking couldn’t tell you whether an individual space was available or what its sign said.",
       ],
     },
   ],

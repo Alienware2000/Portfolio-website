@@ -23,8 +23,8 @@ export function projectSections(project) {
     {
       id: "architecture",
       nav: "Blueprint",
-      title: "System blueprint",
-      body: [],
+      title: project.blueprint.question,
+      body: [project.blueprint.intro],
       blueprint: project.blueprint,
       source: project.blueprint.source,
     },

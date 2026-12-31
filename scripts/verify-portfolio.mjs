@@ -113,6 +113,14 @@ assert.equal((sitemap.match(/<loc>/g) || []).length, projects.length + 1);
 for (const item of [...experience, ...leadership, ...achievements]) {
   if (item.projectSlug) assert.ok(slugs.has(item.projectSlug), item.projectSlug);
 }
+for (const { projectSlug, example } of experience) {
+  if (!example) continue;
+  const project = projects.find((p) => p.slug === projectSlug);
+  assert.ok(projectSections(project).some((s) => s.id === example.chapter), projectSlug);
+  const path = "/work/" + projectSlug + "#" + example.chapter;
+  includes(home, '<a href="' + path + '">' + escape(example.label) + "</a>");
+  includes(full, "[" + example.label + "](https://davidantwi.vercel.app" + path + ")");
+}
 for (const item of [...building, ...notebook]) {
   if (item.slug) assert.ok(slugs.has(item.slug), item.slug);
 }
@@ -153,6 +161,22 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
     }
     const sections = study.sections.map(({ id }) => id);
     assert.equal(new Set(sections).size, sections.length, slug + " duplicate chapter");
+    assert.deepEqual(
+      sections,
+      [...study.walkthrough, ...study.notes].map((s) => s.id),
+    );
+    assert.equal(study.walkthrough[0].id, "challenge", slug + " start with the question");
+    assert.equal(study.walkthrough.at(-1).id, "status", slug + " end with current status");
+    assert.ok(
+      study.walkthrough.some((s) => s.id === "architecture" && s.blueprint === blueprint),
+      slug,
+    );
+    for (const { value, label, to } of study.results) {
+      assert.ok(sections.includes(to), slug + " needs a section explaining " + value);
+      const result = value + " " + label;
+      includes(html, '<a href="#' + to + '">' + escape(result) + "</a>");
+      includes(markdown, "[" + result + "](https://davidantwi.vercel.app/work/" + slug + "#" + to + ")");
+    }
     for (const chapter of [
       "demo",
       "challenge",
@@ -174,8 +198,17 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
     }
   } else {
     assert.ok(blueprint.summary && blueprint.caption, slug + " missing project context");
+    assert.ok(blueprint.question && blueprint.intro, slug + " missing walkthrough setup");
+    const passages = [
+      blueprint.summary,
+      blueprint.question,
+      blueprint.intro,
+      blueprint.example,
+      blueprint.caption,
+    ];
+    assert.equal(new Set(passages).size, passages.length, slug + " repeats its setup");
     if (code) assert.ok(blueprint.source, slug + " missing a code example");
-    for (const sentence of [blueprint.summary, blueprint.caption]) {
+    for (const sentence of passages) {
       includes(markdown, sentence);
       includes(html, escape(sentence));
     }
@@ -188,6 +221,7 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
     after = [],
     source,
     interactive,
+    exercise,
     demoLink,
     table,
     kicker,
@@ -201,6 +235,25 @@ for (const { slug, title, case: study, stage, cover, code, blueprint } of projec
     for (const sentence of [title, ...body, ...after, ...(kicker ? [kicker] : [])]) {
       includes(markdown, sentence);
       includes(html, escape(sentence));
+    }
+    if (exercise) {
+      const { question, columns, scenarios } = exercise;
+      assert.ok(scenarios.length >= 2, slug + " needs a comparison");
+      assert.equal(new Set(scenarios.map((s) => s.label)).size, scenarios.length, slug);
+      assert.equal(columns.length, 3);
+      includes(markdown, question);
+      includes(html, escape(question));
+      for (const { label, rows, answer, reason } of scenarios) {
+        assert.ok(label && rows.length && answer && reason, slug + " incomplete example");
+        for (const row of rows) {
+          assert.equal(row.length, columns.length);
+          includes(markdown, row.join(" | "));
+        }
+        for (const sentence of [label, answer, reason, ...columns, ...rows.flat()]) {
+          includes(markdown, sentence);
+          includes(html, escape(sentence));
+        }
+      }
     }
     if (demoLink) {
       includes(markdown, `[${demoLink}](https://davidantwi.vercel.app/work/${slug}#demo)`);

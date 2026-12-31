@@ -23,6 +23,7 @@
   line-height: 1.06;
   margin-bottom: 20px;
 }
+.project-guide #guide-question:focus,
 .chapters section > h2[tabindex="-1"]:focus {
   outline: none;
 }

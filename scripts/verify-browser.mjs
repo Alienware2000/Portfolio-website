@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
-import { profile, caseStudies, guides, projects, notebook } from "../src/data/profile.js";
+import { profile, caseStudies, guides, projects, notebook, experience } from "../src/data/profile.js";
 import { messages } from "../src/data/blueprint.js";
 import { filmFrames } from "../src/components/wake.js";
 
@@ -71,6 +71,10 @@ try {
     ['.actions a[aria-label="X"]', profile.x],
   ]) {
     assert.equal(await page.locator(selector).first().getAttribute("href"), url);
+  }
+  for (const { example, projectSlug } of experience.filter((job) => job.example)) {
+    const link = page.locator('#experience a[href="/work/' + projectSlug + '#' + example.chapter + '"]');
+    assert.equal(await link.textContent(), example.label);
   }
   await page.click(".cv");
   await scan(page, "Resume", "dialog");
@@ -365,17 +369,51 @@ try {
       assert.equal(await page.locator(".eli-row").count(), 3);
       assert.equal(await page.locator(".eli-row[aria-pressed=true]").count(), 1);
     }
+    // Results must lead directly to the supporting chapter, including
+    // experiments that start out folded. Exercise the same route on a phone.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const results = page.locator("#results a");
+    assert.equal(await results.count(), article.results.length);
+    for (const [i, result] of article.results.entries()) {
+      const target = page.locator(".chapters > #" + result.to);
+      const link = results.nth(i);
+      assert.equal(await link.getAttribute("href"), "#" + result.to);
+      await link.click();
+      assert.equal(new URL(page.url()).hash, "#" + result.to);
+      assert.ok(
+        await target.evaluate((el) => el.contains(document.activeElement)),
+        project.slug + " result focus",
+      );
+      if (article.notes.some((s) => s.id === result.to)) {
+        assert.ok(await target.locator("details").evaluate((d) => d.open), project.slug + " folded result");
+      }
+    }
+    for (const { id, exercise } of article.sections.filter((s) => s.exercise)) {
+      await page.selectOption(".choose-chapter select", id);
+      const figure = page.locator("#" + id + " .worked-example");
+      for (const [i, scenario] of exercise.scenarios.entries()) {
+        const button = figure.getByRole("button").nth(i);
+        await button.click();
+        assert.equal(await button.getAttribute("aria-pressed"), "true");
+        assert.equal(await figure.locator("[aria-pressed=true]").count(), 1);
+        assert.equal(
+          await figure.locator(".worked-result").innerText(),
+          scenario.answer + " " + scenario.reason,
+        );
+        assert.deepEqual(await figure.locator("tbody tr > *").allTextContents(), scenario.rows.flat());
+      }
+    }
     for (const width of [320, 390, 820, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForSelector(width <= 640 ? ".arch .vertical" : ".arch .wide");
       const overflow = await page
-        .locator(".arch .part")
+        .locator(".arch .part, #results a, .worked-example")
         .evaluateAll((parts) =>
           parts
             .filter((p) => p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2)
             .map((p) => p.innerText),
         );
-      assert.deepEqual(overflow, [], project.slug + " blueprint clipping at " + width);
+      assert.deepEqual(overflow, [], project.slug + " walkthrough clipping at " + width);
       assert.ok(
         await page.locator(".case-sheet").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         project.slug + " overflow at " + width,
@@ -428,6 +466,13 @@ try {
   assert.equal(await page.locator(".index-rows details").count(), projects.length);
   await page.fill("#search-index", "Komet");
   assert.match(await page.innerText(".index-rows"), /In development/);
+  const komet = page.locator('.index-rows details:has(a[href="/work/komet"])');
+  await komet.locator("summary").click();
+  assert.ok(await komet.getByRole("link", { name: "Project guide" }).isVisible());
+  assert.equal(
+    await komet.getByRole("link", { name: "Blueprint" }).getAttribute("href"),
+    "/work/komet#architecture",
+  );
 
   // Every short project has its own attributable story, full transport
   // and stable chapter links. Use the real index to exercise history, too.
@@ -444,6 +489,9 @@ try {
     await page.waitForSelector(".project-guide");
     assert.equal(await page.locator(".project-guide h1").innerText(), project.title);
     assert.equal(await page.locator(".guide-role p").textContent(), blueprint.ownership);
+    assert.equal(await page.locator("#guide-question").innerText(), blueprint.question);
+    assert.equal(await page.locator("#architecture > p").first().innerText(), blueprint.intro);
+    assert.equal(await page.locator(".arch figcaption").innerText(), blueprint.caption);
     await scan(page, project.title, "dialog");
     await openBlueprint(".guide-topline");
     await checkBlueprint(project);
@@ -568,6 +616,12 @@ try {
   assert.equal(await shared.locator(".article-index").count(), 0, "Default index repeats articles");
   await filter.getByRole("button", { name: "Engineering notes" }).click();
   assert.equal(await shared.locator(".index-rows details").count(), caseStudies.length);
+  for (const { slug, case: study } of caseStudies) {
+    const row = shared.locator('.index-rows details:has(a[href="/work/' + slug + '#challenge"])');
+    assert.equal(await row.locator(".index-entry > p").textContent(), study.oneLiner);
+    assert.equal(await row.locator('.article-index a[href="/work/' + slug + '#architecture"]').count(), 1);
+    assert.equal(await row.locator(".article-index a").count(), 2 + study.relatedNotes.length);
+  }
   const droneEntry = shared.locator('.index-rows details:has(a[href="/work/drone-swarm#challenge"])');
   await droneEntry.locator("summary").click();
   await droneEntry.locator('a[href="/work/drone-swarm#comparison"]').click();

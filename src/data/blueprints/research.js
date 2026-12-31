@@ -2,100 +2,111 @@ import { built, defineBlueprint, part, step } from "./define.js";
 
 export default {
   ocura: defineBlueprint({
+    question: "Who gets to finish their sentence?",
+    intro:
+      "You ask Ocura to find a blue bag. Then you ask what’s on the table. Halfway through the answer, the camera catches the bag. It might be out of view in a second. Should the assistant interrupt?",
     summary:
-      "Ocura was our hackathon prototype for people who are blind or have low vision. A person could ask the smart glasses a question without losing an object search already in progress.",
+      "We built a voice assistant for people who are blind or have low vision. The prototype used a laptop camera and microphone so we could try interactions we wanted on smart glasses.",
     ownership:
-      "I connected Gemini to the camera feed, streamed the spoken responses and built the background search that pauses and resumes around a question.",
+      "I connected Gemini to the camera feed and streamed the answers into speech. On a follow-up branch I wrote the background object search and the rules for interruptions. A teammate wired the search into the app.",
     caption:
-      "The demo showed that a search could survive an interruption. Whether it would reliably find objects in everyday settings is still an open question.",
-    trace: "Interrupt a search",
+      "The search keeps running during a question. What changes is who has priority on the speaker. If Ocura is talking, the alert can cut in. If the person is talking, a chime plays and the spoken alert waits for a pause.",
+    trace: "Follow an interruption",
     example:
-      "Imagine asking the glasses to look for a blue bag, then asking what’s on the table before the bag comes into view.",
+      "The assistant is describing a table when the blue bag appears. Watch how the two tasks share one speaker.",
     grid: ["voice task search", "audio vision glasses"],
-    narrow: ["voice glasses", "task vision", "search audio"],
+    narrow: ["voice audio", "task vision", "search glasses"],
     nodes: [
       part(
         "voice",
         "mic",
         "Question",
         "Voice input",
-        "A spoken question can arrive while the glasses are still looking for something else.",
+        "A spoken question can arrive while the assistant is still looking for something else.",
       ),
       built(
         "task",
         "switchboard",
         "Task control",
         "Python",
-        "I keep the search target around when the foreground question takes over, so a person needn’t repeat it.",
+        "I give the two tasks a queue for search results. A detection can wait there until the program is ready to decide who speaks next.",
       ),
       built(
         "search",
         "inspect",
         "Object search",
         "Background task",
-        "The search can yield to a question and then look for the same object in new views of the scene.",
+        "My search checks two frames per second by default. It looks for two detections in a row at medium or high confidence. A miss resets the count.",
       ),
       part(
         "glasses",
-        "glasses",
-        "Glasses",
-        "Camera feed",
-        "The camera supplies a changing view as the wearer turns toward different parts of the room.",
+        "camera",
+        "Camera",
+        "Live frames",
+        "One task needs the view when the question ends. The search needs a sequence of views as the camera moves.",
       ),
       built(
         "vision",
-        "camera",
+        "glasses",
         "Scene query",
         "Gemini",
-        "I paired the question with the camera view for the vision model. The model supplies a description for the speech pipeline.",
+        "I pair the spoken question with a single frame and send both to the vision model. The answer can start coming back while the search is still running.",
       ),
       built(
         "audio",
         "speaker",
         "Spoken reply",
-        "Streaming TTS",
-        "I streamed the response into speech so the wearer could hear the answer while using the glasses.",
+        "Streaming speech",
+        "I gave an object alert higher priority than a scene description. The assistant can offer to resume an answer it interrupted.",
       ),
     ],
     steps: [
       step(
-        "Keep the new question separate",
-        "The request about the table arrives while the search for a bag is active.",
+        "Ask about the table",
+        "The new question reaches the task controller. The search for the blue bag stays active.",
         ["voice", "task", "question"],
       ),
       step(
-        "Hold the search",
-        "The background task pauses with its target intact. The new question gets the next turn.",
-        ["task", "search", "pause"],
-      ),
-      step(
         "Look at the table",
-        "The vision model receives the current view and the question together.",
-        ["glasses", "vision", "frame"],
+        "The vision model receives the current frame and the question together.",
+        ["glasses", "vision", "view"],
         ["task", "vision", "prompt"],
       ),
+      step("Start speaking", "As the description comes back, the speech system starts reading it aloud.", [
+        "vision",
+        "audio",
+        "reply",
+      ]),
       step(
-        "Speak the answer",
-        "The response goes to the streaming speech system so the person can hear the description.",
-        ["vision", "audio", "reply"],
+        "Keep looking for the bag",
+        "The background search checks new frames while the answer plays. A single possible sighting isn’t enough.",
+        ["glasses", "search", "frames"],
       ),
       step(
-        "Return to the bag",
-        "When the reply ends, task control resumes the saved search. The person can keep looking for the bag without repeating the request.",
-        ["audio", "task", "done"],
+        "Report a match",
+        "Two consecutive checks identify the bag. The search puts a message in a queue for task control.",
+        ["search", "task", "found"],
+      ),
+      step(
+        "Interrupt the assistant",
+        "Ocura is speaking, so the bag alert takes priority over the table description. The assistant can offer to finish the description afterward.",
+        ["task", "audio", "alert"],
       ),
     ],
   }),
   "press-archive": defineBlueprint({
+    question: "How would you check a model’s reading of the news?",
+    intro:
+      "Imagine a headline praising a new policy and a story full of criticism from residents. Two readers could reasonably disagree about its tone. Whose answer should count when I grade the model?",
     summary:
       "I built a searchable archive of exported news articles. Researchers can trace a tone label back to the original story and compare the model’s judgment with human readings.",
     ownership:
       "I wrote the import and search pipeline, connected the article analyses to Claude and built the sampling and agreement views.",
     caption:
-      "If two people disagree on the same article, the definition of a label may need work. I compare human readings with each other as well as with the model.",
+      "Two sets of labels can have identical totals and disagree on every article. If I mark article A positive and B negative and you do the reverse, our counts match perfectly. Pairing judgments by article exposes both disagreements.",
     trace: "Audit a tone label",
     example:
-      "An article comes in as part of a larger export. Does the model assign the same tone as a person reading the full story?",
+      "Follow one story from a file containing many articles to a side-by-side comparison of the human and model labels.",
     grid: ["export parse .", "human archive model", ". review ."],
     narrow: ["export parse", "human archive", "review model"],
     nodes: [
@@ -168,6 +179,9 @@ export default {
     ],
   }),
   northline: defineBlueprint({
+    question: "Which numbers should move together?",
+    intro:
+      "Imagine two people entering the same fund, amount and number of years. One picks a risk preference of three out of ten, the other eight. Should they see different projections?",
     source: {
       url: "https://github.com/Goldman-Sachs-Emerging-Leaders-Group2/Goldman-Emerging-Leaders-Group2/blob/746adc851492c9188b7ac46f690af27cf0942cf6/src/main/java/com/goldmansachs/els/service/CalculationService.java#L28-L54",
       label: "Read the projection calculation",
@@ -177,10 +191,10 @@ export default {
     ownership:
       "I wrote the Java and Spring Boot calculation API, implemented the fund risk comparison and rewrote the React dashboard.",
     caption:
-      "Changing the risk preference can change how well a fund matches. The projection for that same fund stays put because it depends on a different set of inputs.",
+      "Both people see the same projection. To check that the two calculations stay independent, change only the preference. If the projected value also changes, the software is letting a personal choice alter a market assumption.",
     trace: "Compare two funds",
     example:
-      "Hold an initial amount and time horizon fixed. Change the selected fund and follow the two calculations back to the dashboard.",
+      "Trace the inputs to the two columns in the dashboard. Look for where the risk preference enters the calculation.",
     grid: ["form input model", "risk view ."],
     narrow: ["form input", "risk model", "view ."],
     nodes: [
@@ -241,15 +255,18 @@ export default {
     ],
   }),
   "seto-lab": defineBlueprint({
+    question: "How do you tap a pin on a spinning globe?",
+    intro:
+      "Hold a globe up to a light. Two pins on opposite sides could cast a shadow in exactly the same spot. A tap on a flat screen has the same ambiguity.",
     summary:
       "I explored nine directions for a Yale research lab’s website. One idea let readers rotate a globe to find field sites. Another let them compare satellite images of a place across years.",
     ownership:
       "I prototyped the globe, the site selection gestures and the image comparisons. The research and imagery were the source material for the designs.",
     caption:
-      "A pin on the far side of the globe can sit right under your finger in a flat image. I include the Earth in the hit test so it can block that pin.",
+      "The trick is to include the globe itself in the hit test. Imagine a line from your eye through the tap. If that line meets Earth before a pin, the pin is hidden. That test is called raycasting.",
     trace: "Pick a field site",
     example:
-      "A reader drags the Earth around and taps a field site. How does the prototype tell a tap from the end of a spin?",
+      "Spin the map, lift your finger, then tap a field site. Only the tap should open a pin, and only if you can see it.",
     grid: ["sites globe touch", ". focus hit"],
     narrow: ["sites globe", "hit touch", "focus ."],
     nodes: [
@@ -313,15 +330,18 @@ export default {
     ],
   }),
   "roll-call": defineBlueprint({
+    question: "Can a transcript be 98% right and miss a speaker entirely?",
+    intro:
+      "Imagine a minute of conversation. One person speaks for 59 seconds. Someone else cuts in for one second to say “I disagree.” The transcript gets every word right and gives the whole minute to the first person.",
     summary:
       "I built a local test bench for four speech services. I wanted to know when a transcript got the words right but credited them to the wrong person.",
     ownership:
       "I built the audio preparation, provider adapters, waveform labeling tool and scoring code. The speech models came from the four services.",
     caption:
-      "Imagine a minute of speech with a one-second interruption. A service can credit all 60 seconds to one person and score 59 out of 60 on speaker time. I report each speaker separately.",
+      "The service gets 59 out of 60 seconds right overall and zero out of one for the second speaker. Scoring each person separately makes that failure visible. The task of deciding who spoke when is called speaker diarization.",
     trace: "Score an interruption",
     example:
-      "One person cuts in for just a moment. A service gets every word but assigns the interruption to the first speaker.",
+      "Follow the one-second interruption through two checks. Who got credit for the time, and who got credit for the words?",
     grid: ["audio runs labels", ". score words"],
     narrow: ["audio runs", "score labels", ". words"],
     nodes: [

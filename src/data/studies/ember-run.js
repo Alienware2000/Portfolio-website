@@ -4,14 +4,17 @@ export default {
   scope: "Solo developer · Aug 2026 · Playable browser prototype",
   results: [
     {
+      to: "status",
       value: "6",
       label: "playable characters with different movement abilities",
     },
     {
+      to: "status",
       value: "3",
       label: "chapters, each ending in a boss fight",
     },
     {
+      to: "decisions",
       value: "20 Hz",
       label: "target sampling rate for the ghost replay",
     },
@@ -19,30 +22,35 @@ export default {
   sections: [
     {
       id: "challenge",
-      nav: "The run",
+      nav: "The missing half second",
       title: "Racing my best run in a parkour game",
       body: [
-        "I can knock half a second off a run and have no idea which jump made the difference. In Ember Run, the parkour game I built in Phaser, I wanted to race a ghost of my best attempt and see exactly where it pulled ahead.",
-        "That meant solving two movement problems. My character had to be forgiving enough to control at speed. The ghost had to land in exactly the same spot every time.",
+        "I finish the level half a second slower than my best time. Was it the jump off the first roof, the landing, or the dash I wasted trying to catch up?",
+        "I built Ember Run, a browser game where chaining jumps, slides and dashes lets you run faster. Losing one jump can cost you speed for the next three. A stopwatch tells me I lost time. I wanted to see where.",
+        "So I gave myself someone to race. A translucent copy of my fastest run, usually called a ghost, starts beside me every time I try the level again.",
       ],
       demoLink: "Watch the first level",
     },
     {
       id: "solution",
-      nav: "Movement",
-      title: "A jump pressed a little too early",
+      nav: "Timing a jump",
+      title: "How late is too late to jump?",
       body: [
-        "Every linked jump, slide and dash raises the speed cap. Missing a jump costs the momentum it took several moves to build.",
-        "I gave the player a short window to jump after leaving a ledge. I also save a jump pressed just before landing and fire it on contact. I can tune an early input and a late one separately without changing the height of the jump.",
+        "Try running off a platform and hitting jump just as your feet leave it. If the game checks only whether you’re touching the ground, you can fall even when you’re sure you made the jump.",
+        "I give the player 110 milliseconds of grace after leaving a ledge. Game developers call this coyote time. I also remember an early jump press for 140 milliseconds so the game can use it on landing. That’s input buffering.",
+        "Both changes make a jump more forgiving without changing how high the character can jump. They also mean that replaying the keys requires getting the timing exactly right.",
       ],
     },
     {
       id: "architecture",
-      nav: "Recording",
+      nav: "Recording a run",
+      after: [
+        "My physics engine, Phaser, can take slightly different steps depending on how quickly frames arrive. Replaying the same keys could put the character a few pixels off. At the edge of a roof, that’s the difference between landing and falling.",
+        "I record where the character ended up, which way they faced and which animation was playing. The ghost can follow those positions without running a second collision simulation.",
+      ],
       title: "What should the ghost remember?",
       body: [
-        "I could record the keys I pressed and feed them through the physics engine again. But a small difference in frame timing can turn a landing on the edge of a platform into a fall.",
-        "I saved the outcome of each move instead. The live player collides with the world. The ghost just needs to be at the right position when the clock reaches that moment.",
+        "The live player and the ghost take different paths through the game. Follow one jump from the key press to the saved run.",
       ],
       blueprint: {
         ownership:
@@ -179,23 +187,24 @@ export default {
     },
     {
       id: "decisions",
-      nav: "Replay",
+      nav: "Drawing between frames",
       title: "The jump the ghost should never make",
       body: [
-        "I record at most one sample every 50 milliseconds. At 225 ms, halfway between samples at 200 and 250 ms, I draw the ghost halfway between the two positions.",
-        "Now imagine a fall followed by a respawn. Fill in all the positions between those two frames and the ghost flies backward through the level. Scrub from 450 to 500 ms in the example.",
+        "I save a sample at most once every 50 milliseconds. The screen can draw several frames between two samples. At 225 milliseconds, for example, I put the ghost halfway between the positions I saved at 200 and 250. Filling in those missing positions is called interpolation.",
+        "There’s a catch. If the character falls and reappears at a checkpoint, drawing the places in between makes it look like they flew backward across the gap. Drag the clock from 450 to 500 milliseconds to see the exception.",
       ],
       interactive: "ghost",
       after: [
-        "I add the absolute horizontal and vertical changes. When the sum exceeds 250 pixels, I hold the old pose until the next sample and snap to the checkpoint.",
+        "I add the number of pixels moved horizontally and vertically, ignoring direction. If the total exceeds 250, I hold the last pose until the next sample, then jump straight to the new position.",
+        "That cutoff is a shortcut. If I add a dash that can travel that far between samples, I’d want to record the return to a checkpoint as its own event. Then the ghost could tell a very fast move from a teleport.",
       ],
     },
     {
       id: "status",
-      nav: "Try a run",
-      title: "The second lap",
+      nav: "Racing the replay",
+      title: "Finding the lost time",
       body: [
-        "There are six playable characters and three chapters in the prototype. Try the same level twice. Watch the gap on the first landing and you can see what the final time alone leaves out.",
+        "The prototype has six characters with different abilities and three chapters, each ending in a boss fight. Try the same level twice with the same character. If you’re level with the ghost at takeoff but behind after the landing, you know which part of the run to practice.",
       ],
     },
   ],

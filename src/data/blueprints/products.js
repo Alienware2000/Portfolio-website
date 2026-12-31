@@ -2,15 +2,18 @@ import { built, defineBlueprint, part, step } from "./define.js";
 
 export default {
   resonance: defineBlueprint({
+    question: "What should the app do when it hears nothing it knows?",
+    intro:
+      "Imagine trying to identify a song in a noisy café. A short clip comes back blank. Did the microphone fail, did the search fail, or did the catalog have no match?",
     summary:
       "A browser prototype for the moment you hear a song and want its name. The browser records a short sample and the page displays the match or lets you try again.",
     ownership:
       "I worked on the recording and lookup flow. The browser captures audio and my server route handles the request to AudD, which identifies the song.",
     caption:
-      "A quiet clip and a broken microphone can both leave the screen empty. I kept “no match” separate from recording and service errors so the next step makes sense.",
+      "An empty search result is a valid answer. I can ask for a clearer sample when the catalog finds nothing. Asking for another recording won’t help someone who still needs to grant microphone access.",
     trace: "Name a song",
     example:
-      "A listener hears a song in a café. Follow one short recording from microphone permission to the result screen.",
+      "Follow a successful recording that produces no match. Look for the point where the app knows it can offer another try.",
     grid: ["mic clip route", ". result service"],
     narrow: ["mic clip", "service route", "result ."],
     nodes: [
@@ -79,15 +82,18 @@ export default {
     ],
   }),
   "african-allied-health-network": defineBlueprint({
+    question: "How do two people find the same conversation?",
+    intro:
+      "Suppose member 42 messages member 17 after a talk. Later, 17 opens 42’s profile to reply. If the app searches for the sender first each time, it sees two different pairs.",
     summary:
       "I built a private, installable web app for an allied health summit. Members can find one another by specialty or affiliation, connect and exchange direct messages.",
     ownership:
       "I built the member directory, approval and invitation flows, connections and real-time messaging using Next.js and Supabase.",
     caption:
-      "If A opens B’s profile, the pair is A, B. If B opens A’s, sorting gives A, B again. Both look up the same thread. The people in this example are fictional.",
+      "Sorting the IDs turns both requests into the same pair, (17, 42). This is a way of giving a conversation a canonical key, one spelling for every way a pair might arrive. The order of individual messages still matters.",
     trace: "Find a conversation",
     example:
-      "Two attendees message each other after the summit. Why should opening the chat from either profile lead back to the same thread?",
+      "Start a chat from one profile, then follow the lookup when the other person opens it from theirs.",
     grid: ["people directory pair", ". chat store"],
     narrow: ["people directory", "store pair", "chat ."],
     nodes: [
@@ -151,15 +157,17 @@ export default {
     ],
   }),
   "apo-skincare": defineBlueprint({
+    question: "Does the checkout know which bottle you picked?",
+    intro:
+      "Start on the 15 ml bottle. Switch to 30 ml, then tap Buy. The picture can update correctly while the button underneath still leads to the smaller bottle.",
     summary:
       "A skincare storefront sold a product in two sizes. A shopper’s choice on the product page needed to carry through to the right item at checkout.",
     ownership:
       "I connected the 15 ml and 30 ml options to separate Stripe Payment Links and prepared the storefront for Vercel with clean URLs and image sizing.",
     caption:
-      "This shows the Payment Links version I worked on. Stripe hosted that checkout. The store later changed its checkout implementation.",
+      "I used the selected size to choose between two hosted checkout links. A good test here is to switch sizes twice and check the item on Stripe’s page each time. That tests the handoff all the way to the cart. This was the version I built before the store changed checkout systems.",
     trace: "Choose a bottle size",
-    example:
-      "A shopper switches from the smaller bottle to the larger one just before checking out. Which page should open?",
+    example: "Trace the 30 ml selection from the shared product page to the item Stripe shows.",
     grid: ["page size .", ". link checkout"],
     narrow: ["page size", "checkout link"],
     nodes: [
@@ -211,6 +219,9 @@ export default {
     ],
   }),
   "hjc-portal": defineBlueprint({
+    question: "Which pickup list has the right arrival time?",
+    intro:
+      "Imagine a driver prints a pickup sheet at noon. Five minutes later a coordinator moves an arrival from 2 pm to 4 pm. The driver’s sheet still looks official. How could staff check it?",
     source: {
       url: "https://github.com/Alienware2000/HJC-Portal/blob/f0d77605e66d35cfba7f923fcab539550257baa1/src/actions/exports.ts#L52-L91",
       label: "See how exports are assembled",
@@ -220,10 +231,9 @@ export default {
     ownership:
       "I built the portal’s role-based workflows, itinerary editing, change history and PDF and CSV exports.",
     caption:
-      "A PDF printed before a flight change still has the old time. The portal keeps the correction and its history so staff can export a fresh pickup list.",
+      "An export is a snapshot. Staff can trace a correction in the activity history and generate a new list from the saved itinerary. A copy that has already left the portal still needs to be replaced.",
     trace: "Change an arrival",
-    example:
-      "A fictional attendee’s arrival time changes. How does that edit make it into a new pickup list?",
+    example: "Follow the two-hour change through the permission check, the shared record and a fresh export.",
     grid: ["staff edit store", ". history export"],
     narrow: ["staff edit", "history store", ". export"],
     nodes: [
@@ -283,74 +293,78 @@ export default {
     ],
   }),
   "yart-match": defineBlueprint({
+    question: "Does a gallery of favorites tell you what you prefer?",
+    intro:
+      "Say you liked ten paintings from the 1800s and five from the 1900s. Two thirds of your favorites are from the earlier period. Does that mean you were more likely to like a painting from that era?",
     summary:
-      "Our team turned the Yale University Art Gallery collection into a swipe-and-match app. I wanted the profile to say more than how many works someone liked.",
+      "Our team made a swipe-and-match app with art from the Yale University Art Gallery. On my version of the profile, you could look back at your choices and see which centuries filled your collection.",
     ownership:
-      "I built the profile page, the Django statistics API and the era chart. I also worked on the frontend redesign. The collection and matching experience were shared project context.",
+      "I built the original profile page, its Django statistics endpoint and the chart in React. A teammate later redesigned the profile and moved liked works to a separate page. This diagram follows my April version.",
     caption:
-      "Ten likes for nineteenth-century art mean different things if you’ve seen twelve works from that era or two hundred. The chart counts likes, so it can’t separate taste from what you’ve been shown.",
-    trace: "Put a like on the chart",
+      "Suppose you saw 100 paintings from the 1800s and only ten from the 1900s. Your like rates are 10% and 50%. The chart answers “What did I collect?” To answer “What did I tend to like?” I’d need the number of works you saw from each era.",
+    trace: "Follow one swipe",
     example:
-      "A visitor likes a painting and opens their profile. How does the painting’s era show up in the picture of their taste?",
-    grid: ["art likes api", ". profile chart"],
-    narrow: ["art likes", "chart api", "profile ."],
+      "You like a painting from 1870. The profile loads two answers in parallel. Only one needs to know when the artist painted it.",
+    grid: ["art likes api", ". chart profile"],
+    narrow: ["art .", "likes api", "chart profile"],
     nodes: [
       part(
         "art",
         "painting",
         "Artwork",
         "Gallery data",
-        "The collection supplies artworks and the period information behind the profile breakdown.",
+        "The artwork record includes a date. In this example the visitor sees a painting from 1870.",
       ),
       part(
         "likes",
         "gallery",
-        "Liked works",
-        "Swipe history",
-        "The matching flow records which works a visitor liked. Those choices form the input to the statistics view.",
+        "Swipes",
+        "Likes and passes",
+        "The app stores a choice against an artwork. It can return the works someone liked or count all their decisions.",
       ),
       built(
         "api",
         "server",
         "Profile stats",
         "Django REST",
-        "I built the API that supplies the visitor’s statistics to the profile, including the data used for the era breakdown.",
+        "My endpoint counts likes and passes across the visitor’s history. It divides likes by the sum of both counts to get an overall like rate.",
       ),
       built(
         "chart",
         "chart",
         "Era chart",
         "React",
-        "My chart turns the distribution of liked works across periods into a visual comparison.",
+        "I group the returned favorites by century in the browser. A date I can’t interpret goes in an unknown group. Each bar shows a share of the favorites loaded.",
       ),
       built(
         "profile",
         "people",
         "Profile page",
         "React",
-        "I brought the chart and the other profile statistics together so a visitor can look back at their choices.",
+        "The page requests the liked works and the statistics at the same time. The original profile showed the overall rate beside the era breakdown.",
       ),
     ],
     steps: [
+      step("Save the swipe", "Liking the painting adds one decision to the visitor’s history.", [
+        "art",
+        "likes",
+        "like",
+      ]),
       step(
-        "Save a preference",
-        "A visitor likes a painting. The work joins the set of choices available to the profile.",
-        ["art", "likes", "like"],
+        "Read two sets of data",
+        "The server counts both likes and passes. Separately, the browser gets a list of liked works with their dates.",
+        ["likes", "api", "votes"],
+        ["likes", "chart", "dates"],
       ),
       step(
-        "Ask for a breakdown",
-        "The statistics endpoint uses that visitor’s liked works to supply the profile data.",
-        ["likes", "api", "works"],
+        "Count the favorites",
+        "The browser puts 1870 in the 19th century. Ten of the fifteen favorites now fall in that group, so that bar reads 67%.",
+        ["chart", "profile", "eras"],
       ),
       step(
-        "Compare eras",
-        "The chart uses the period breakdown to show how the visitor’s choices are distributed.",
-        ["api", "chart", "eras"],
-      ),
-      step(
-        "Put the chart in context",
-        "The visitor can read the chart alongside the rest of their profile instead of flipping back through every painting.",
-        ["chart", "profile", "chart"],
+        "Compare the denominators",
+        "The server’s overall rate counts likes divided by all swipes. The 67% bar divides by favorites alone. You’d need a third calculation to compare tastes by era.",
+        ["api", "profile", "rate"],
       ),
     ],
   }),

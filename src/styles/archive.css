@@ -79,9 +79,17 @@
   width: fit-content;
   min-height: 34px;
 }
-.article-index a:first-child {
+.article-index > div {
+  display: flex;
+  gap: 2px 22px;
+  flex-wrap: wrap;
   font-size: 17px;
   font-weight: 650;
+}
+.article-index .eyebrow {
+  color: var(--muted);
+  margin: 14px 0 2px;
+  font-size: 13px;
 }
 .article-index svg {
   flex: none;

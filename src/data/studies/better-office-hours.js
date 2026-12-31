@@ -5,10 +5,12 @@ export default {
     "I built the voice interaction, whiteboard and document workspace on a team project · Sep to Oct 2026",
   results: [
     {
+      to: "status",
       value: "1st place",
       label: "YaleAI × SpaceXAI Cursor Build Challenge",
     },
     {
+      to: "challenge",
       value: "2 days",
       label: "to the winning prototype",
     },

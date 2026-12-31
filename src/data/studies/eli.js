@@ -4,14 +4,17 @@ export default {
   scope: "Solo hackathon project · Yale Computer Society Grokathon · Nov 2026",
   results: [
     {
+      to: "status",
       value: "1st place",
       label: "Yale Computer Society × SpaceX Super Intelligence Grokathon",
     },
     {
+      to: "challenge",
       value: "3",
       label: "campus feeds connected in the prototype",
     },
     {
+      to: "architecture",
       value: "5",
       label: "card types for events, meals, deadlines, plans and updates",
     },

@@ -46,10 +46,22 @@ export default function Experience() {
               ))}
             </div>
             {job.projectSlug && (
-              <StudyLink slug={job.projectSlug} className="inline-flex items-center gap-2 mt-4 text-ember">
-                {projectBySlug.get(job.projectSlug).case ? "Case study" : "Blueprint"}{" "}
-                <ArrowRight size={16} />
-              </StudyLink>
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-ember">
+                <StudyLink slug={job.projectSlug} className="inline-flex items-center gap-2">
+                  {projectBySlug.get(job.projectSlug).case ? "Case study" : "Project guide"}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </StudyLink>
+                {job.example && (
+                  <StudyLink
+                    slug={job.projectSlug}
+                    chapter={job.example.chapter}
+                    className="inline-flex items-center gap-2"
+                  >
+                    {job.example.label}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </StudyLink>
+                )}
+              </div>
             )}
           </div>
         </details>

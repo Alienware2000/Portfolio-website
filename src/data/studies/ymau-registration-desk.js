@@ -6,16 +6,19 @@ export default {
   scope: "Lead Developer · Yale Model African Union · Aug 2026 to present",
   results: [
     {
+      to: "status",
       value: ymauScale.signups,
       label: "delegate sign-ups for YMAU VI",
     },
     {
+      to: "status",
       value: ymauScale.delegations,
       label: "delegations",
     },
     {
-      value: "3",
-      label: "site languages, including French and Amharic",
+      to: "solution",
+      value: "13.7 GB",
+      label: "outgoing traffic against a monthly allowance of 5.5 GB",
     },
   ],
   ongoing: true,
@@ -27,7 +30,7 @@ export default {
       demoLink: "Try the staff desk with sample data",
       body: [
         "Imagine you’re going to Yale Model African Union, a conference where students represent different countries. You start an application today, upload a letter tomorrow and pay with your school next week. When should the organizers count you as registered?",
-        "I built the portal students use to apply and the original desk the organizers use to track them. Both look at the same information. Keeping those two views in sync got expensive enough that, in October, students lost the ability to upload documents.",
+        "The conference site introduces the event in English, French and Amharic. I built the application portal and the original desk where organizers review those applications. Keeping the desk up to date used so much data that in October, students lost the ability to upload documents.",
       ],
     },
     {

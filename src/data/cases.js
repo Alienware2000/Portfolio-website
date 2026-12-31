@@ -27,7 +27,6 @@ function study(article) {
     notes,
     relatedNotes: (recommended.length ? recommended : notes).slice(0, 3),
     noteTitle: chapter("challenge").title,
-    opening: chapter("challenge").body[0],
     arch: chapter("architecture").blueprint,
     media: article.sections.flatMap((s) => s.media ?? []),
     comparison: chapter("comparison")?.comparison,

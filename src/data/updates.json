@@ -15,7 +15,7 @@
     "date": "2026-12-13",
     "tag": "Drone swarm",
     "slug": "drone-swarm",
-    "text": "I ran 1,920 simulated flights with a lidar brake and 1,920 without it. The brake cut crashes from 276 to 14, but timeouts rose from 73 to 178."
+    "text": "In my first test, crashes fell from 276 to 14 per 1,920 simulations and timeouts rose from 73 to 178. I later found an error in the simulator’s position estimates and reran this test."
   },
   {
     "date": "2026-12-13",

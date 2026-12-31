@@ -4,14 +4,17 @@ export default {
   scope: "Chief Technology Officer · Yale Africa Innovation Symposium · Aug 2026 to present",
   results: [
     {
+      to: "campus",
       value: "375",
       label: "requests accepted in a local shared-network test",
     },
     {
+      to: "decisions",
       value: "100 → 5",
       label: "worker runs for 300 simulated receipts",
     },
     {
+      to: "cutoff",
       value: "476",
       label: "automated tests at the release checkpoint",
     },
@@ -32,7 +35,7 @@ export default {
       nav: "Confirming payment",
       title: "What if you close the checkout tab?",
       body: [
-        "First I needed a reliable way to tell whether someone had paid. When a guest reviews a ticket, I save a reservation with the price they saw. Stripe uses that amount at checkout.",
+        "First I needed a reliable way to tell whether someone had paid. When the database reserves the ticket, I save its price. Stripe uses that amount at checkout, even if the ticket price changes while the guest pays.",
         "A success page can’t be the record of payment. A guest might close the tab before the page loads. Instead, Stripe sends our server a signed message called a webhook. It can reach us even after the guest leaves.",
         "Sometimes the same message arrives twice. I match it to the reservation so a repeat delivery finds the purchase we already recorded. One payment still buys one ticket.",
       ],
@@ -263,6 +266,21 @@ export default {
       body: [
         "Sales opened on November 15. Staff can check a pass from a phone, see whether a guest has access to that activity and spot a second scan at the same door. I’m maintaining checkout and check-in through the event.",
         "For the guest who changed plans, the answer is simple. Their original pass still gets them into the conference. The gala refund only changes the answer at the gala door.",
+      ],
+    },
+    {
+      id: "cutoff",
+      optional: true,
+      nav: "The price change",
+      kicker: "December 7, 2026",
+      title: "Which price do you pay at midnight?",
+      body: [
+        "Suppose two guests click Buy just before early bird pricing ends. One already has a reservation. The other request is still waiting for the database. Both guests pay after midnight. Should they pay the same price?",
+        "The important moment is when the system actually reserves the ticket. Once it does, I save the price with the reservation. Retrying that request after midnight has to bring back the same price. A new reservation made after the cutoff gets the regular price.",
+        "The December release passed 476 automated tests. I also tested the boundary locally with two database sessions. One held a lock, which made the other wait to reserve a ticket. I let the cutoff pass, then released the lock. The waiting request got the regular price. A reservation made before the cutoff kept its early bird price.",
+      ],
+      after: [
+        "That’s why it matters where the code reads the clock. Check the time before waiting and the price can be out of date by the time the database can act.",
       ],
     },
     {

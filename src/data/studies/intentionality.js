@@ -35,10 +35,6 @@ export default {
         "Google Calendar and Canvas bring in the deadlines. I added a scratch space for thoughts like “redo question three.” Kofi, the planning assistant, suggests tasks from those notes. The planner checks their structure before showing them.",
         "I made the conversion reversible. If a thought turns out to be a question for office hours, I can put it back without keeping a made-up task on my calendar.",
       ],
-      source: {
-        label: "Read the task parser",
-        url: "https://github.com/Alienware2000/intentionality/blob/9cdcc3eea284da46009bf78a3d369973fcedaccc/app/api/ai/daily-plan/parse/route.ts#L172-L224",
-      },
     },
     {
       id: "architecture",
@@ -198,10 +194,6 @@ export default {
         "I used the saved start time, capped the award at the planned duration and made a session eligible halfway through. Move the timer from minute 14 to 15, then from 29 to 30.",
       ],
       interactive: "focus",
-      source: {
-        label: "See the XP calculation",
-        url: "https://github.com/Alienware2000/intentionality/blob/9cdcc3eea284da46009bf78a3d369973fcedaccc/app/lib/gamification.ts#L277-L362",
-      },
       after: [
         "The first minute that qualifies earns 9 XP. At 29 minutes the session earns 17. Finishing earns 23, including a five-point bonus. I can reward time spent in a session. I can’t tell how much of it I spent paying attention.",
       ],
@@ -214,10 +206,6 @@ export default {
         "Planning and chat try Gemini first. Insights try Groq first. Each has a fallback provider and a daily limit per student.",
         "After three consecutive failures, a circuit breaker takes that provider out of rotation for a minute. The counter lives in memory, so two server instances can disagree about which provider is healthy.",
       ],
-      source: {
-        label: "Inspect the provider router",
-        url: "https://github.com/Alienware2000/intentionality/blob/9cdcc3eea284da46009bf78a3d369973fcedaccc/app/lib/ai-router.ts",
-      },
       optional: true,
     },
     {

@@ -285,7 +285,6 @@ export const projects = [
     tags: ["Next.js", "TypeScript", "Supabase", "LLMs"],
     live: "https://intentionality.io",
     preview: true,
-    code: "https://github.com/Alienware2000/intentionality",
   },
   {
     title: "Cloud Coding Agent",
